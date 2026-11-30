@@ -39,11 +39,28 @@ export function cheminSansLangue(chemin: string): string {
   return chemin.startsWith('/en/') ? chemin.slice(3) : chemin
 }
 
-/** Un chemin de l'application, dans la langue voulue. `/` reste `/` en français. */
+/**
+ * Un chemin de l'application, dans la langue voulue, **barre oblique finale
+ * comprise**.
+ *
+ * ⚠️ Elle n'est pas cosmétique : Render applique sa réécriture avant de
+ * résoudre l'index d'un dossier, donc `/boutique` sert le gabarit de l'accueil
+ * et `/boutique/` la page pré-rendue. Les fiches la portaient déjà à la main ;
+ * la navigation basse, elle, appelait `lien('/boutique')` et `lien('/hebergements')`.
+ * Google a exploré `/en/boutique` le 27 novembre 2026 et l'a rangée en doublon.
+ * La poser ici la pose partout, une fois.
+ */
 export function cheminEn(langue: Langue, chemin: string): string {
   const nu = cheminSansLangue(chemin)
-  if (langue === 'fr') return nu
-  return nu === '/' ? '/en/' : `${PREFIXE.en}${nu}`
+  return avecBarreFinale(langue === 'fr' ? nu : `${PREFIXE.en}${nu}`)
+}
+
+/** La barre va à la fin du chemin, jamais après une requête ou une ancre. */
+function avecBarreFinale(chemin: string): string {
+  const coupe = chemin.search(/[?#]/)
+  const base = coupe === -1 ? chemin : chemin.slice(0, coupe)
+  const suite = coupe === -1 ? '' : chemin.slice(coupe)
+  return base.endsWith('/') ? chemin : `${base}/${suite}`
 }
 
 /** Les chemins de l'application qui existent dans les deux langues. */
