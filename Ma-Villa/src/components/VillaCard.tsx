@@ -3,6 +3,7 @@ import Badge from './ui/Badge'
 import Inclinable from './ui/Inclinable'
 import type { VillaResume } from '../types'
 import { fcfa, noteLisible } from '../lib/format'
+import { lieu } from '../lib/lieu'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../i18n/hebergement'
 import { METIER } from '../i18n/metier'
@@ -116,9 +117,13 @@ export default function VillaCard({ villa, isFavori, onToggleFavori, prioritaire
             )}
           </div>
 
+          {/* Le quartier avec la ville : à Dakar, « Yoff » ou « Malika plage »
+              décide du choix bien plus que « Dakar », et c'est ce que les gens
+              tapent dans Google. `lieu()` retire la répétition quand le
+              propriétaire a écrit la ville dans le quartier. */}
           <p className="carte-villa-ville">
             <IconeLieu />
-            {villa.ville}
+            {lieu(villa.quartier, villa.ville)}
           </p>
 
           {equipements.length > 0 && (

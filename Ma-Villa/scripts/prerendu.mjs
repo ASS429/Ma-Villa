@@ -291,7 +291,10 @@ function pageVilla(villa) {
     donnees,
     // Pour le corps lisible sans JavaScript et pour `lastmod`.
     nom: villa.nom,
-    lieu: ville,
+    // Le quartier aussi dans le corps et dans le texte des liens : c'est le
+    // seul endroit où un moteur le lit avant d'exécuter le JavaScript.
+    libelle: ou ? `${villa.nom} — ${ou}` : villa.nom,
+    lieu: ou || ville,
     // Le point final appartient à la description, pas à un élément de liste.
     prix: prix.trim().replace(/\.$/, ''),
     prixNombre: villa.prix_min != null ? Number(villa.prix_min) : null,
