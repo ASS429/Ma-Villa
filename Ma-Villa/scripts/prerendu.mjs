@@ -35,7 +35,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { enSlug } from './villes.mjs'
+import { enSlug, lieuCourt } from './villes.mjs'
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -149,6 +149,7 @@ function resumer(texte, max = 155) {
   return coupe.slice(0, coupe.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…'
 }
 
+
 /* ── Récupération des villas ──────────────────────────────────── */
 
 async function toutesLesVillas() {
@@ -235,13 +236,18 @@ async function toutesLesOeuvres() {
 
 function pageVilla(villa) {
   const ville = villa.ville ?? ''
-  const titre = `${villa.nom}${ville ? ` — ${ville}` : ''} — PasseTemps`
+  // Le quartier d'abord : c'est ce que le visiteur tape (« chambre à louer
+  // malika plage »), et c'est ce qui manquait aux titres jusqu'au 11 décembre
+  // 2026. Le titre rendu par l'application doit dire la même chose — voir
+  // `VillaDetail.tsx`, qui emploie `lieu()` de `src/lib/lieu.ts`.
+  const ou = lieuCourt(villa.quartier, villa.ville)
+  const titre = `${villa.nom}${ou ? ` — ${ou}` : ''} — PasseTemps`
 
   const prix = villa.prix_min != null
     ? `À partir de ${fcfa(villa.prix_min)}${villa.prix_min_unite ? ` / ${UNITE[villa.prix_min_unite] ?? villa.prix_min_unite}` : ''}. `
     : ''
 
-  const description = resumer(prix + (villa.description || `Location à ${ville}, au Sénégal.`))
+  const description = resumer((ou ? `${ou}. ` : '') + prix + (villa.description || `Location à ${ville}, au Sénégal.`))
   const photo = villa.photos?.[0]?.url
 
   // schema.org : `Product` avec une offre, parce que c'est le type que les
@@ -373,6 +379,7 @@ const enAnglais = (chemin) => (chemin ? `en/${chemin}` : 'en')
 
 function jumelleVilla(villa, fr) {
   const ville = villa.ville ?? ''
+  const ou = lieuCourt(villa.quartier, villa.ville)
   const prix = villa.prix_min != null
     ? `From ${fcfa(villa.prix_min)}${villa.prix_min_unite ? ` / ${UNITE_EN[villa.prix_min_unite] ?? villa.prix_min_unite}` : ''}. `
     : ''
@@ -382,7 +389,7 @@ function jumelleVilla(villa, fr) {
     langue: 'en',
     chemin: enAnglais(fr.chemin),
     jumelle: fr.chemin,
-    description: resumer(prix + (villa.description || `To rent in ${ville}, Senegal.`)),
+    description: resumer((ou ? `${ou}. ` : '') + prix + (villa.description || `To rent in ${ville}, Senegal.`)),
     prix: prix.trim().replace(/\.$/, ''),
     donnees: fr.donnees.offers
       ? { ...fr.donnees, offers: { ...fr.donnees.offers, url: `${SITE}/${enAnglais(fr.chemin)}/` } }
@@ -427,14 +434,14 @@ function jumelleDestination(ville, fichesEn, fr) {
 /** Les pages fixes en anglais, par chemin français. Les légales n'y sont pas. */
 const FIXES_EN = {
   '': {
-    titre: 'PasseTemps — Villas, residences and rooms in Senegal',
-    description: 'Rent a villa, a residence, an apartment or a room in Senegal — Saly, Mbour, Dakar. '
-      + 'Prices shown, live availability.',
+    titre: 'Furnished rooms and studios to rent in Senegal — PasseTemps',
+    description: 'Furnished rooms, studios, apartments and villas to rent in Senegal — Dakar, Thiès, Saly, '
+      + 'Ngaparou. Prices shown in FCFA, by the night or by the day.',
   },
   hebergements: {
-    titre: 'All places to stay — PasseTemps',
-    description: 'Browse the villas, residences, apartments and rooms available in Senegal. '
-      + 'Filter by town, dates, budget and amenities.',
+    titre: 'Furnished places to rent in Dakar, Thiès and Saly — PasseTemps',
+    description: 'Furnished rooms, studios, apartments and villas to rent in Senegal — Dakar, Thiès, Saly, '
+      + 'Ngaparou. Filter by town, dates, budget and type of place.',
   },
   boutique: {
     titre: 'Shop — Senegalese crafts and makers — PasseTemps',
@@ -473,15 +480,7 @@ function jumelleFixe(fr) {
     langue: 'en',
     chemin: enAnglais(fr.chemin),
     jumelle: fr.chemin,
-    donnees: fr.donnees
-      ? {
-          ...fr.donnees,
-          inLanguage: 'en',
-          ...(fr.donnees.potentialAction
-            ? { potentialAction: { ...fr.donnees.potentialAction, target: `${SITE}/en/hebergements?ville={search_term_string}` } }
-            : {}),
-        }
-      : undefined,
+    donnees: fr.donnees ? { ...fr.donnees, inLanguage: 'en' } : undefined,
   }
 }
 
@@ -535,22 +534,26 @@ function pageDestination(ville, fiches) {
 const PAGES_FIXES = [
   {
     chemin: '',
-    titre: 'PasseTemps — Villas, résidences et chambres au Sénégal',
-    description: 'Louez une villa, une résidence, un appartement ou une chambre au Sénégal — Saly, '
-      + 'Mbour, Dakar. Tarifs affichés, disponibilités en temps réel.',
+    // ⚠️ Jumeau de `seo.titre` et `seo.description` de `src/i18n/accueil.ts` :
+    // l'application réécrit ces deux balises au rendu, et c'est sa version que
+    // Google retient. Mbour n'a plus d'annonce ; Thiès est notre première page.
+    titre: 'Chambres et studios meublés à louer au Sénégal — PasseTemps',
+    description: 'Chambres, studios, appartements et villas meublés à louer au Sénégal — Dakar, Thiès, '
+      + 'Saly, Ngaparou. Tarifs affichés en FCFA, à la nuitée comme à la journée.',
     donnees: {
       '@context': 'https://schema.org',
       '@graph': [
+        // Pas de `potentialAction` : Google a retiré la boîte de recherche de
+        // liens de site le 21 novembre 2024 et archivé la documentation. Le
+        // balisage ne rapportait plus rien, et il laissait une trace — Google
+        // avait indexé `/hebergements?ville={search_term_string}`, le gabarit
+        // littéral, vu une fois dans les résultats en novembre 2026. Le
+        // `WebSite` reste : c'est lui qui porte le nom du site.
         {
           '@type': 'WebSite',
           name: 'PasseTemps',
           url: SITE,
           inLanguage: 'fr',
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: `${SITE}/hebergements?ville={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-          },
         },
         // Les comptes de PasseTemps : c'est par `sameAs` que Google relie le
         // site à ses profils. Le groupe WhatsApp n'est pas un profil.
@@ -577,9 +580,10 @@ const PAGES_FIXES = [
   },
   {
     chemin: 'hebergements',
-    titre: 'Tous les hébergements — PasseTemps',
-    description: 'Parcourez les villas, résidences, appartements et chambres '
-      + 'disponibles au Sénégal. Filtrez par ville, dates, budget et équipements.',
+    // Jumeau de `liste.titreTout` et `liste.seoTout` de `src/i18n/recherche.ts`.
+    titre: 'Hébergements meublés à louer à Dakar, Thiès et Saly — PasseTemps',
+    description: 'Chambres, studios, appartements et villas meublés à louer au Sénégal — Dakar, Thiès, '
+      + 'Saly, Ngaparou. Filtrez par ville, dates, budget et type de logement.',
   },
   {
     // Retirée du plan de site quand la boutique est fermée : voir toutesLesOeuvres().

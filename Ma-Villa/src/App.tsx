@@ -341,8 +341,14 @@ function Home() {
   const t = TEXTES_ACCUEIL[langue]
   return (
     <div style={{ background: 'var(--bg)', color: 'var(--text-1)' }}>
+      {/* Pas de `potentialAction` : Google a retiré la boîte de recherche de
+          liens de site le 21 novembre 2024 et archivé la documentation. Le
+          balisage ne rapportait plus rien, et il laissait une trace — Google
+          avait indexé `/hebergements?ville={search_term_string}`, le gabarit
+          littéral, vu une fois dans les résultats en novembre 2026. Le
+          `WebSite` reste : c'est lui qui porte le nom du site. */}
       <Seo
-        titre="PasseTemps"
+        titre={t.seo.titre}
         description={t.seo.description}
         chemin={lien('/')}
         donneesStructurees={{
@@ -351,11 +357,6 @@ function Home() {
           name: 'PasseTemps',
           description: t.seo.site,
           inLanguage: langue,
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: `${window.location.origin}${lien('/hebergements')}?ville={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-          },
         }}
       />
 

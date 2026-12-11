@@ -439,8 +439,16 @@ export default function VillaDetail() {
   const classeDate = `w-full rounded-xl px-4 py-2.5 text-sm th-input-field${isDark ? ' [color-scheme:dark]' : ''}`
   const photoPartage = villa.photos.find((p) => !estVideo(p.url))?.url
 
+  // Le quartier entre dans le titre et la description de la fiche : c'est lui
+  // que le visiteur tape. En novembre 2026, l'annonce de Malika plage a fait
+  // 111 impressions pour 1 clic avec un titre qui ne disait que « Dakar »,
+  // quand la requête était « chambre à louer malika plage ». `lieu()` évite
+  // « Thies, Thiès » quand le propriétaire a écrit deux fois la même chose.
+  const ouSeo = lieu(villa.quartier, villa.ville)
+  const titreSeo = [villa.nom, ouSeo].filter(Boolean).join(' — ')
+
   const descriptionSeo = [
-    t.seoA(villa.nom, villa.ville),
+    t.seoA(villa.nom, ouSeo || villa.ville),
     villa.prix_min != null ? t.seoAPartirDe(fcfa(villa.prix_min)) : null,
     note ? t.seoNote(note, villa.avis_count ?? 0) : null,
     (villa.description ?? '').slice(0, 100),
@@ -589,7 +597,7 @@ export default function VillaDetail() {
           référence qui n'existe que pour mener ailleurs, en écrasant au rendu
           la bonne canonique écrite par le pré-rendu. */}
       <Seo
-        titre={`${villa.nom} — ${villa.ville}`}
+        titre={titreSeo}
         description={descriptionSeo}
         image={photoPartage}
         chemin={lien(`/hebergements/${villa.id}/`)}

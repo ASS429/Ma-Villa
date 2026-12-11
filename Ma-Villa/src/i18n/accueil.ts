@@ -2,7 +2,20 @@
 
 const fr = {
   seo: {
-    description: 'Louez une villa, une résidence, un appartement ou une chambre au Sénégal — Saly, Mbour, Dakar. Tarifs affichés, disponibilités en temps réel.',
+    /**
+     * Le titre de l'onglet et du résultat Google.
+     *
+     * ⚠️ Il doit rester le jumeau de la page d'accueil de `scripts/prerendu.mjs` :
+     * c'est le titre **rendu** qui fait foi pour Google, et jusqu'au 11 décembre
+     * 2026 l'accueil passait `titre="PasseTemps"` — le composant `Seo` n'ajoute
+     * pas le suffixe quand le titre est déjà la marque, si bien que notre page
+     * la plus vue (690 impressions en novembre) n'annonçait qu'un seul mot.
+     *
+     * L'ordre des mots suit la demande mesurée : « chambre » et « studio
+     * meublé » avant « villa » — cf. l'export Search Console de novembre.
+     */
+    titre: 'Chambres et studios meublés à louer au Sénégal',
+    description: 'Chambres, studios, appartements et villas meublés à louer au Sénégal — Dakar, Thiès, Saly, Ngaparou. Tarifs affichés en FCFA, à la nuitée comme à la journée.',
     site: 'Villas, résidences, appartements et chambres à louer au Sénégal',
   },
   hero: {
@@ -47,7 +60,8 @@ const fr = {
 
 const en: typeof fr = {
   seo: {
-    description: 'Rent a villa, a residence, an apartment or a room in Senegal — Saly, Mbour, Dakar. Prices shown, live availability.',
+    titre: 'Furnished rooms and studios to rent in Senegal',
+    description: 'Furnished rooms, studios, apartments and villas to rent in Senegal — Dakar, Thiès, Saly, Ngaparou. Prices shown in FCFA, by the night or by the day.',
     site: 'Villas, residences, apartments and rooms to rent in Senegal',
   },
   hero: {
