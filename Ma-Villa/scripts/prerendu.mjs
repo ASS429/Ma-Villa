@@ -422,7 +422,8 @@ function jumelleDestination(ville, fichesEn, fr) {
     langue: 'en',
     chemin: enAnglais(fr.chemin),
     jumelle: fr.chemin,
-    titre: `Places to stay in ${ville} — PasseTemps`,
+    // Jumeau de `destination.titre` de `src/i18n/recherche.ts`.
+    titre: `Furnished places to rent in ${ville} — PasseTemps`,
     description,
     nom: `Places to stay in ${ville}`,
     libelle: `${ville} — ${n} place${n > 1 ? 's' : ''}`,
@@ -500,7 +501,9 @@ function pageDestination(ville, fiches) {
     .filter((p) => p != null)
     .sort((a, b) => a - b)[0]
 
-  const titre = `Hébergements à ${ville} — PasseTemps`
+  // Jumeau de `destination.titre` de `src/i18n/recherche.ts` : les mots de la
+  // demande, pas ceux du catalogue.
+  const titre = `Hébergements meublés à louer à ${ville} — PasseTemps`
   const description = resumer(
     `${fiches.length} hébergement${fiches.length > 1 ? 's' : ''} à louer à ${ville}`
     + `${plancher != null ? `, à partir de ${fcfa(plancher)}` : ''}`

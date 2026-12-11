@@ -126,7 +126,11 @@ const fr = {
     description: (n: number, ville: string, plancher: string | null) =>
       `${n} hébergement${n > 1 ? 's' : ''} à louer à ${ville}${plancher ? `, à partir de ${plancher}` : ''} — villas, résidences, appartements et chambres, tarifs affichés en FCFA.`,
     descriptionVide: (ville: string) => `Villas, résidences, appartements et chambres à louer à ${ville}, au Sénégal.`,
-    titre: (ville: string) => `Hébergements à ${ville}`,
+    // « Hébergements à Dakar » ne contenait aucun mot de la demande : les gens
+    // tapent « chambre meublée à louer », « studio meublé thies ». Même mesure
+    // qu'ailleurs en novembre 2026 — Dakar faisait 106 impressions pour 2,8 %
+    // de clics quand Thiès, mieux servi, en faisait 6,1 %.
+    titre: (ville: string) => `Hébergements meublés à louer à ${ville}`,
     eyebrow: 'Destination',
     aucune: (ville: string) => `Aucune annonce à ${ville} pour le moment.`,
     affiner: (ville: string) => `Affiner la recherche à ${ville}`,
@@ -252,7 +256,7 @@ const en: typeof fr = {
     description: (n: number, ville: string, plancher: string | null) =>
       `${n} place${n > 1 ? 's' : ''} to rent in ${ville}${plancher ? `, from ${plancher}` : ''} — villas, residences, apartments and rooms, prices shown in FCFA.`,
     descriptionVide: (ville: string) => `Villas, residences, apartments and rooms to rent in ${ville}, Senegal.`,
-    titre: (ville: string) => `Places to stay in ${ville}`,
+    titre: (ville: string) => `Furnished places to rent in ${ville}`,
     eyebrow: 'Destination',
     aucune: (ville: string) => `No listing in ${ville} for now.`,
     affiner: (ville: string) => `Refine the search in ${ville}`,
