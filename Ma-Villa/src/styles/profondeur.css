@@ -179,6 +179,50 @@
   from { opacity: 0; transform: scale(1.008); }
 }
 
+/* Paquet de connexion (15 déc., d'après « Atelier », vidéo 6). Chaque carte
+   garde son nom d'un écran à l'autre : en passant de la connexion à
+   l'inscription, le navigateur fait glisser la carte de devant derrière et
+   l'autre devant. Le cadre coupe l'image le temps du trajet, sinon le grand
+   formulaire déborderait de la petite carte qu'il devient. */
+.carte-connexion { view-transition-name: carte-connexion; }
+.carte-inscription { view-transition-name: carte-inscription; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(carte-connexion),
+  ::view-transition-group(carte-inscription) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-out);
+  }
+}
+::view-transition-image-pair(carte-connexion),
+::view-transition-image-pair(carte-inscription) {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+}
+
+/* La carte de derrière : 48 px visibles au-dessus de celle de devant, assez
+   pour un doigt ; plus étroite et légèrement de biais, comme posée sur la pile. */
+.carte-auth-derriere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px var(--space-2);
+  min-height: 64px;
+  margin: 0 var(--space-4) calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + var(--space-4));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--accent-bg);
+  font: var(--t-body-sm);
+  text-decoration: none;
+  transform: rotate(-1.2deg);
+  transition: transform var(--dur) var(--ease);
+}
+.carte-auth-derriere:hover { transform: rotate(-1.2deg) translateY(-3px); }
+.carte-auth-derriere:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.carte-auth-action { color: var(--accent); font-weight: 600; }
+
 /* ════════════════════════════════════════════════════════════════
    5. VERRE ET RELIEF DE SURFACE
    ════════════════════════════════════════════════════════════════ */

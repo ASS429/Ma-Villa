@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, Navigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import CoquilleAuth, { AlerteAuth } from '../components/CoquilleAuth'
 import FloatingInput from '../components/FloatingInput'
@@ -67,14 +67,8 @@ export default function Register() {
     <CoquilleAuth
       titre={t.titre}
       sousTitre={t.sousTitre}
-      pied={
-        <>
-          {t.dejaUnCompte}{' '}
-          <Link to={lien('/login')} className="th-text-1 font-medium hover:underline underline-offset-4">
-            {t.seConnecter}
-          </Link>
-        </>
-      }
+      carte="inscription"
+      autre={{ carte: 'connexion', question: t.dejaUnCompte, action: t.seConnecter, vers: lien('/login') }}
     >
       <Seo
         titre={t.titre}

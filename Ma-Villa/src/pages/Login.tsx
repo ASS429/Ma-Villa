@@ -81,14 +81,8 @@ export default function Login() {
     <CoquilleAuth
       titre={t.titre}
       sousTitre={t.sousTitre}
-      pied={
-        <>
-          {t.pasDeCompte}{' '}
-          <Link to={lien('/register')} className="th-text-1 font-medium hover:underline underline-offset-4">
-            {t.inscrire}
-          </Link>
-        </>
-      }
+      carte="connexion"
+      autre={{ carte: 'inscription', question: t.pasDeCompte, action: t.inscrire, vers: lien('/register') }}
     >
       <Seo titre={t.titre} description={t.seoDescription} chemin={lien('/login')} />
 
