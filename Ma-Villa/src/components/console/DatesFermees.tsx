@@ -132,7 +132,8 @@ export default function DatesFermees({ logementId }: { logementId: number }) {
           className="rounded-xl p-4 flex flex-col gap-3"
           style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}
         >
-          <div className="grid grid-cols-2 gap-3">
+          {/* Côte à côte seulement s'il y a la place, sinon « jj/mm/aaaa » est coupé. */}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <div>
               <label htmlFor={`fermer-debut-${logementId}`} className="text-xs mb-1 block" style={{ color: 'var(--text-3)' }}>Du</label>
               <input

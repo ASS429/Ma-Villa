@@ -534,7 +534,9 @@ export default function VillaDetail() {
   // Les mêmes champs pour le formulaire en ligne et pour le message WhatsApp.
   const champsSejour = (
     <>
-      <div className="grid grid-cols-2 gap-3">
+      {/* Côte à côte seulement s'il y a la place : dans la colonne de
+          l'ordinateur (118 px chacun), « jj/mm/aaaa » était coupé. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
         <div>
           <label htmlFor="r-debut" className="text-xs th-text-2 mb-1.5 block">{t.arrivee}</label>
           <input
