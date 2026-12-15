@@ -13,7 +13,7 @@ import Hero from './components/Hero'
 import FondHero from './components/FondHero'
 import VillaCard from './components/VillaCard'
 import ScrollReveal from './components/ScrollReveal'
-import ChoixCategorie from './components/recherche/ChoixCategorie'
+import CartesCategories from './components/recherche/CartesCategories'
 import Destinations from './components/Destinations'
 import Footer from './components/Footer'
 import NavigationBasse from './components/app/NavigationBasse'
@@ -379,7 +379,7 @@ function Home() {
           savoir ce qu'on loue oblige à filtrer ensuite dans un catalogue
           mélangé, où une chambre à la nuitée côtoie un studio au mois. */}
       <section className="px-6 md:px-12 lg:px-16 py-16" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <ScrollReveal className="mb-8">
             <p
               className="mb-2"
@@ -391,7 +391,7 @@ function Home() {
               {t.categories.titre}
             </h2>
           </ScrollReveal>
-          <ChoixCategorie />
+          <CartesCategories />
         </div>
       </section>
 

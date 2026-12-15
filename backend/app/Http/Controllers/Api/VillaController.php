@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VillaRequest;
+use App\Models\Categorie;
 use App\Models\Logement;
 use App\Models\Reservation;
 use App\Models\Tarif;
@@ -181,6 +182,37 @@ class VillaController extends Controller
         });
 
         return response()->json($destinations);
+    }
+
+    /**
+     * Les types de logement de l'accueil, en cartes (15 décembre 2026) : pour
+     * chacun, le nombre d'annonces publiées et la photo de la plus récente.
+     *
+     * Une catégorie sans annonce publiée n'est pas renvoyée : une carte qui
+     * mène à une liste vide use la confiance, comme une ville sans offre.
+     */
+    public function categoriesVitrine(): JsonResponse
+    {
+        $cartes = Categorie::actives()->get(['id', 'cle'])->map(function (Categorie $categorie) {
+            $annonces = Villa::where('statut', 'validee')
+                ->whereHas('logements', fn ($q) => $q->where('categorie_id', $categorie->id));
+
+            $nb = (clone $annonces)->count();
+            if ($nb === 0) {
+                return null;
+            }
+
+            $vitrine = (clone $annonces)->has('photos')->with('photos')
+                ->latest('villas.created_at')->orderByDesc('villas.id')->first();
+
+            return [
+                'cle'   => $categorie->cle,
+                'nb'    => $nb,
+                'photo' => $vitrine?->photos->first()?->url,
+            ];
+        })->filter()->values();
+
+        return response()->json($cartes);
     }
 
     /** Prix le plus bas de la villa ; $defaut place les villas sans tarif en fin de tri. */

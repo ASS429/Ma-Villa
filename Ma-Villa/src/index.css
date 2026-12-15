@@ -2073,6 +2073,72 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .choix-categorie.est-compact .categorie-promesse,
 .choix-categorie.est-compact .categorie-fleche { display: none; }
 
+/* Cartes de l'accueil (15 déc.) : une photo d'une vraie annonce par catégorie.
+   Le texte est sous la photo, pas dessus : les destinations, juste en dessous,
+   posent déjà leur nom sur l'image, et deux sections identiques à la suite se
+   liraient comme une seule. Au téléphone, la rangée déborde jusqu'aux bords
+   de l'écran et la carte suivante dépasse : c'est elle qui dit « faites glisser ». */
+.cartes-categories {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(72%, 17rem);
+  gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-5) var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-5);
+  scrollbar-width: none;
+  list-style: none;
+}
+.cartes-categories::-webkit-scrollbar { display: none; }
+.cartes-categories > li { scroll-snap-align: start; }
+
+/* Mêmes marges que la section (px-12) pour déborder jusqu'aux bords. */
+@media (min-width: 768px) {
+  .cartes-categories {
+    margin: 0 calc(-1 * var(--space-7));
+    padding: 0 var(--space-7) var(--space-2);
+    scroll-padding-inline: var(--space-7);
+  }
+}
+/* Sur ordinateur, une seule rangée de colonnes égales : une grille à
+   colonnes fixes laissait une case vide au bout de la ligne. */
+@media (min-width: 1024px) {
+  .cartes-categories {
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.carte-categorie {
+  display: block;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-press);
+}
+.carte-categorie:active { transform: scale(0.98); }
+.carte-categorie:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.carte-categorie-photo {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.carte-categorie-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
+.carte-categorie:hover .carte-categorie-photo img { transform: scale(1.04); }
+
+.carte-categorie-nom { margin: var(--space-3) 0 0; font: var(--t-h3); color: var(--text-1); }
+.carte-categorie-detail { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
+
 /* ════════════════════════════════════════════════════════════════
    TUNNEL DE PAIEMENT — planche 12
 

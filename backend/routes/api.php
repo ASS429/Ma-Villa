@@ -67,6 +67,7 @@ Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show']);
 
 Route::get('/villas', [VillaController::class, 'index']);
 Route::get('/destinations', [VillaController::class, 'destinations']);
+Route::get('/categories/vitrine', [VillaController::class, 'categoriesVitrine']);
 Route::get('/villas/{villa}', [VillaController::class, 'show']);
 Route::get('/villas/{villa}/occupation', [VillaController::class, 'occupation']);
 Route::get('/villas/{villa}/logements', [LogementController::class, 'index']);
