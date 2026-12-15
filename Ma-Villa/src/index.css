@@ -3057,6 +3057,28 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
 .galerie-diapo > img,
 .galerie-diapo > video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* Fiche au téléphone (15 déc., d'après l'appli de voyage de la vidéo 4) : la
+   photo reste sous l'en-tête collant et le contenu glisse par-dessus, sur une
+   feuille aux coins arrondis. L'en-tête mesure 2 × 16 px de marge, 44 px de
+   boutons et 1 px de bordure, plus l'encoche. Pas de poignée : la feuille ne
+   se tire pas, elle n'en promet pas. */
+@layer components {
+  @media (max-width: 767px) {
+    .fiche-photos {
+      position: sticky;
+      top: calc(var(--space-4) * 2 + 44px + 1px + var(--safe-t));
+    }
+    .fiche-feuille {
+      position: relative;
+      z-index: 1;
+      margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+      padding: var(--space-5) var(--space-5) 0;
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      background: var(--bg);
+    }
+  }
+}
+
 /* Le pavé qui tient la place de la carte d'une fiche, jusqu'au toucher. */
 .carte-pave {
   display: flex;

@@ -21,12 +21,13 @@ import { messageErreur } from '../../lib/erreurs'
 import NotFound from '../NotFound'
 import { fcfa, dateCourte, noteLisible, aujourdhui, ajouterJours } from '../../lib/format'
 import { prixSejour } from '../../lib/prix'
-import { type Occupation, type VillaDetail as Villa } from '../../types'
+import { type Occupation, type TypeTarif, type VillaDetail as Villa } from '../../types'
 import { lieu } from '../../lib/lieu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
 import { modeReservation } from '../../lib/ouverture'
-import { MapPin } from 'lucide-react'
+import { CalendarDays, House, MapPin, Users } from 'lucide-react'
+import { useMetier } from '../../i18n/metier'
 
 /* ─── Utilitaires ────────────────────────────────────────────── */
 
@@ -155,9 +156,13 @@ function Galerie({ photos, onAgrandir }: {
     )
   }
 
+  // Au téléphone, la photo prend toute la largeur (les -mx-6 -mt-8 annulent
+  // les marges du conteneur) et reste sous l'en-tête : le contenu glisse
+  // par-dessus (`.fiche-photos`, `.fiche-feuille`). Les vignettes n'y sont
+  // plus : on glisse au doigt, le compteur dit où l'on en est.
   return (
-    <div className="mb-8">
-      <div className="relative aspect-video rounded-2xl overflow-hidden mb-3" style={{ background: 'var(--bg-elevated)' }}>
+    <div className="fiche-photos -mx-6 -mt-8 md:mx-0 md:mt-0 md:mb-8">
+      <div className="relative aspect-[4/3] md:aspect-video md:rounded-2xl overflow-hidden md:mb-3" style={{ background: 'var(--bg-elevated)' }}>
         <div
           ref={piste}
           className="galerie-piste"
@@ -196,7 +201,7 @@ function Galerie({ photos, onAgrandir }: {
       </div>
 
       {photos.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="hidden md:flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {photos.map((p, i) => (
             <button
               key={i}
@@ -216,6 +221,38 @@ function Galerie({ photos, onAgrandir }: {
         </div>
       )}
     </div>
+  )
+}
+
+/* ─── Repères ────────────────────────────────────────────────── */
+
+const ORDRE_FORMULES: TypeTarif[] = ['nuitee', 'journee', 'demi_journee', 'pass']
+
+/** Ce qu'on cherche d'un coup d'œil avant de lire : pour combien, quoi, à quel rythme. */
+function Reperes({ logements }: { logements: Villa['logements'] }) {
+  const m = useMetier()
+  const t = TEXTES_HEBERGEMENT[useLangue().langue].fiche
+  if (logements.length === 0) return null
+
+  const personnes = Math.max(...logements.map((l) => l.capacite || 0))
+  const formules = ORDRE_FORMULES.filter((f) => logements.some((l) => l.tarifs.some((x) => x.type_tarif === f)))
+  const reperes = [
+    // Le plus grand logement, pas la somme : plusieurs logements ne se
+    // louent pas forcément ensemble.
+    personnes > 0 ? { Icone: Users, texte: t.jusqua(m.personnes(personnes)) + (logements.length > 1 ? t.parLogement : '') } : null,
+    { Icone: House, texte: logements.length > 1 ? t.nLogements(logements.length) : m.logement[logements[0].type] },
+    formules.length > 0 ? { Icone: CalendarDays, texte: formules.map((f) => m.tarif[f]).join(' · ') } : null,
+  ].filter((r) => r !== null)
+
+  return (
+    <ul className="flex flex-wrap gap-2 mb-6">
+      {reperes.map(({ Icone, texte }) => (
+        <li key={texte} className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm th-text-2 th-card">
+          <Icone size={16} aria-hidden="true" style={{ color: 'var(--accent)' }} />
+          {texte}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -704,7 +741,7 @@ export default function VillaDetail() {
       <div className="max-w-5xl mx-auto px-6 py-8 md:py-10 pb-28 lg:pb-10">
         <Galerie photos={villa.photos} onAgrandir={setLightboxIdx} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className={`grid grid-cols-1 lg:grid-cols-3 gap-10${villa.photos.length ? ' fiche-feuille' : ''}`}>
           {/* Colonne gauche */}
           <div className="lg:col-span-2">
             <div className="flex items-start justify-between mb-2 gap-4">
@@ -760,6 +797,8 @@ export default function VillaDetail() {
                 </span>
               )}
             </div>
+
+            <Reperes logements={villa.logements} />
 
             {/* Le numéro du propriétaire n'est plus affiché ici. Publié, il
                 permettait de convenir d'un séjour hors plateforme : la
