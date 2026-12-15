@@ -68,7 +68,7 @@ function Contenu({ famille }: { famille: FamillePrestation }) {
         </h1>
         <p className="th-text-2 leading-relaxed max-w-2xl mb-8">{page.intro}</p>
 
-        <ol className="grid gap-4 md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {t.etapes(delai, famille).map((etape, i) => (
             <li key={i} className="rounded-2xl px-5 py-5 th-card flex gap-4">
               <span

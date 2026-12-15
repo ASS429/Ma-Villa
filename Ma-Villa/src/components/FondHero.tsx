@@ -59,6 +59,11 @@ export default function FondHero() {
         style={{ background: 'linear-gradient(180deg, rgba(20,14,10,.55) 0%, rgba(20,14,10,.35) 45%, rgba(20,14,10,.62) 100%)' }}
         aria-hidden="true"
       />
+
+      {/* Le soleil se couche à mesure qu'on descend : un voile chaud, piloté
+          par le défilement lui-même (profondeur.css, « 11 »). Sans prise en
+          charge ou sans mouvement, il reste invisible. */}
+      <div className="absolute inset-0 hero-couchant" aria-hidden="true" />
     </>
   )
 }

@@ -1895,6 +1895,47 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 }
 .nav-basse-onglet span { font-size: 11px; }
 .nav-basse-onglet.est-actif { color: var(--accent); font-weight: 600; }
+
+/* L'icône de l'onglet qui devient actif fait un petit saut : le doigt voit
+   que l'appui a porté. Joué une fois, à l'arrivée de la classe. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-basse-onglet.est-actif svg { animation: onglet-saut 360ms var(--ease-out); }
+}
+@keyframes onglet-saut {
+  0%   { transform: translateY(0) scale(.86); }
+  55%  { transform: translateY(-3px) scale(1.08); }
+  100% { transform: none; }
+}
+
+/* ── Le bas de l'écran se replie quand on lit ─────────────────
+   En descendant, la navigation basse s'efface et la barre d'une fiche
+   descend à sa place ; en remontant, tout revient (NavigationBasse pose
+   `data-chrome`). `translate`, pas `transform` : les deux se composent, et
+   les états `:active` gardent le leur. Sans mouvement : le même repli, net. */
+.nav-basse,
+.barre-action-fiche { transition: translate var(--dur-nav) var(--ease-out); }
+/* Au clavier, la barre revient dès qu'on y entre. */
+@media (max-width: 767px) {
+  [data-chrome="replie"] .nav-basse:not(:focus-within) { translate: 0 100%; }
+  [data-chrome="replie"] .barre-action-fiche,
+  [data-chrome="replie"] .flottant { translate: 0 var(--nav-h); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-basse, .barre-action-fiche { transition: none; }
+}
+
+/* Changement d'onglet en fondu (profondeur.css) : la barre, elle, ne bouge
+   pas — nommée, elle sort du fondu de la page. */
+.nav-basse { view-transition-name: nav-basse; }
+
+/* Le héros remplit l'écran visible, moins la navigation basse sur
+   téléphone : la recherche, son objet, passait à moitié dessous (audit du
+   15 novembre, confirmé le 15 décembre 2026). `svh` : la hauteur avec les
+   barres du navigateur affichées, celle du premier regard. */
+.hero-ecran { min-height: 100vh; min-height: 100svh; }
+@media (max-width: 767px) {
+  .hero-ecran { min-height: calc(100svh - var(--nav-h) - var(--safe-b)); }
+}
 .nav-basse-onglet:active { transform: scale(0.94); }
 .nav-basse-onglet:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
@@ -2170,11 +2211,12 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   align-items: flex-end;
   gap: var(--space-3);
   pointer-events: none;
-  transform: translateY(calc(-1 * var(--flottant-souleve, 0px)));
-  transition: transform var(--dur-slow) var(--ease-out),
+  transition: translate var(--dur-nav) var(--ease-out),
               opacity var(--dur) var(--ease),
               visibility 0s linear var(--dur);
 }
+/* Effacé tant que la recherche de l'accueil passe dessous (ContactFlottant). */
+.flottant.est-efface { opacity: 0; visibility: hidden; }
 /* Seuls le rond et, dépliés, les liens prennent le doigt : la colonne qui
    les porte reste transparente aux clics, sinon elle cachait la page même repliée. */
 .flottant-bouton,
@@ -2987,3 +3029,61 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
   .publication-espace { display: none; }
   .publication-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   GALERIE DE LA FICHE — une piste qu'on glisse au doigt
+   L'accroche du navigateur (`scroll-snap`) fait tout le travail : élan,
+   arrêt photo par photo, clavier une fois la piste prise au focus. Aucune
+   bibliothèque, aucun calcul de geste. Une photo hors écran ne se charge
+   qu'à l'approche (`loading="lazy"`).
+   ════════════════════════════════════════════════════════════════ */
+
+.galerie-piste {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.galerie-piste::-webkit-scrollbar { display: none; }
+.galerie-piste:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.galerie-diapo {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.galerie-diapo > img,
+.galerie-diapo > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Le pavé qui tient la place de la carte d'une fiche, jusqu'au toucher. */
+.carte-pave {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 160px;
+  padding: var(--space-5);
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.carte-pave:hover { background: var(--accent-bg); }
+.carte-pave:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.carte-pave-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--r-full);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.carte-pave-titre { font: var(--t-label); font-weight: 600; }
+.carte-pave-detail { font: var(--t-caption); color: var(--text-3); }

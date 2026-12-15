@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
@@ -26,6 +26,7 @@ import { lieu } from '../../lib/lieu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
 import { modeReservation } from '../../lib/ouverture'
+import { MapPin } from 'lucide-react'
 
 /* ─── Utilitaires ────────────────────────────────────────────── */
 
@@ -129,7 +130,22 @@ function Galerie({ photos, onAgrandir }: {
   onAgrandir: (i: number) => void
 }) {
   const [idx, setIdx] = useState(0)
+  const piste = useRef<HTMLDivElement>(null)
   const t = TEXTES_HEBERGEMENT[useLangue().langue].fiche
+
+  // Les photos se glissent au doigt (accroche native, `.galerie-piste`) :
+  // il fallait viser des vignettes de 64 px. Le compteur suit la piste ;
+  // une vignette, elle, fait défiler la piste.
+  const suivre = () => {
+    const el = piste.current
+    if (el) setIdx(Math.round(el.scrollLeft / el.clientWidth))
+  }
+  const montrer = (i: number) => {
+    const el = piste.current
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el?.scrollTo({ left: i * el.clientWidth, behavior: reduit ? 'auto' : 'smooth' })
+    setIdx(i)
+  }
 
   if (photos.length === 0) {
     return (
@@ -139,24 +155,38 @@ function Galerie({ photos, onAgrandir }: {
     )
   }
 
-  const courante = photos[idx]
-  const video = estVideo(courante.url)
-
   return (
     <div className="mb-8">
-      <div className="relative aspect-video rounded-2xl overflow-hidden mb-3 group" style={{ background: 'var(--bg-elevated)' }}>
-        {video ? (
-          <video key={courante.url} src={courante.url} className="w-full h-full object-cover" controls autoPlay loop muted playsInline />
-        ) : (
-          <img
-            src={courante.url}
-            alt={courante.alt || t.photo(idx + 1)}
-            className="w-full h-full object-cover cursor-zoom-in"
-            onClick={() => onAgrandir(idx)}
-            fetchPriority="high"
-            decoding="async"
-          />
-        )}
+      <div className="relative aspect-video rounded-2xl overflow-hidden mb-3" style={{ background: 'var(--bg-elevated)' }}>
+        <div
+          ref={piste}
+          className="galerie-piste"
+          onScroll={suivre}
+          tabIndex={photos.length > 1 ? 0 : undefined}
+          role="group"
+          aria-label={t.photoSur(idx + 1, photos.length)}
+        >
+          {photos.map((p, i) => (
+            <div key={i} className="galerie-diapo">
+              {estVideo(p.url) ? (
+                // Une seule vidéo vivante : celle qu'on regarde.
+                i === idx
+                  ? <video src={p.url} controls autoPlay loop muted playsInline />
+                  : <span className="w-full h-full flex items-center justify-center text-3xl th-text-1">▶</span>
+              ) : (
+                <img
+                  src={p.url}
+                  alt={p.alt || t.photo(i + 1)}
+                  className="cursor-zoom-in"
+                  onClick={() => onAgrandir(i)}
+                  {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
+                  decoding="async"
+                  draggable={false}
+                />
+              )}
+            </div>
+          ))}
+        </div>
 
         {photos.length > 1 && (
           <div className="absolute top-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full backdrop-blur-sm">
@@ -170,7 +200,7 @@ function Galerie({ photos, onAgrandir }: {
           {photos.map((p, i) => (
             <button
               key={i}
-              onClick={() => setIdx(i)}
+              onClick={() => montrer(i)}
               className={`shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${i === idx ? 'opacity-100' : 'opacity-50 hover:opacity-80'}`}
               style={{ borderColor: i === idx ? 'var(--accent)' : 'transparent' }}
               aria-label={t.voirPhoto(i + 1)}
@@ -232,6 +262,7 @@ export default function VillaDetail() {
 
   const [occupation, setOccupation] = useState<Occupation>({})
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+  const [carteOuverte, setCarteOuverte] = useState(false)
   const [estFavori, setEstFavori] = useState(false)
   const [peutNoter, setPeutNoter] = useState(false)
 
@@ -753,14 +784,25 @@ export default function VillaDetail() {
                 {villa.position_approximative && (
                   <p className="text-sm th-text-2 mb-3">{t.localisationApprochee([villa.quartier, villa.ville].filter(Boolean).join(", "))}</p>
                 )}
+                {/* La carte ne se charge qu'au toucher : 770 Ko chez OpenStreetMap
+                    (mesuré le 15 novembre), plus que tout le reste de la fiche,
+                    sur un forfait payé au volume. Au visiteur de décider. */}
                 <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
+                  {!carteOuverte ? (
+                    <button type="button" className="carte-pave" onClick={() => setCarteOuverte(true)}>
+                      <span className="carte-pave-icone"><MapPin size={20} aria-hidden="true" /></span>
+                      <span className="carte-pave-titre">{t.afficherCarte}</span>
+                      <span className="carte-pave-detail">{t.afficherCarteDetail}</span>
+                    </button>
+                  ) : (
                   <iframe
                     src={villa.position_approximative
                       ? `https://www.openstreetmap.org/export/embed.html?bbox=${villa.longitude - 0.025}%2C${villa.latitude - 0.02}%2C${villa.longitude + 0.025}%2C${villa.latitude + 0.02}&layer=mapnik`
                       : `https://www.openstreetmap.org/export/embed.html?bbox=${villa.longitude - 0.01}%2C${villa.latitude - 0.01}%2C${villa.longitude + 0.01}%2C${villa.latitude + 0.01}&layer=mapnik&marker=${villa.latitude}%2C${villa.longitude}`}
                     width="100%" height="280" style={{ border: 0, display: 'block' }}
-                    loading="lazy" title={t.localisationDe(villa.nom)}
+                    title={t.localisationDe(villa.nom)}
                   />
+                  )}
                 </div>
               </section>
             )}

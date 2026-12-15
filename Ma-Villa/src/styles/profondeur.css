@@ -451,7 +451,89 @@
 }
 
 /* ════════════════════════════════════════════════════════════════
-   11. MOUVEMENT RÉDUIT
+   11. DÉFILEMENT RACONTÉ (15 décembre 2026)
+
+   L'animation suit le doigt au lieu de se déclencher : sa progression
+   *est* la position de défilement (« scroll scrub »). Le navigateur la
+   calcule lui-même (`animation-timeline`), hors du fil JavaScript : zéro
+   kilo-octet, zéro écouteur. GSAP ou Lenis faisaient la même chose pour
+   30 à 60 Ko et un défilement détourné — écartés (outils-reperes).
+
+   Là où ce n'est pas géré (Firefox, vieux Safari) : le `@supports` tombe,
+   et la page est exactement celle d'avant. `transform` et `opacity`
+   seulement, comme partout dans ce fichier.
+   ════════════════════════════════════════════════════════════════ */
+
+/* Héros : un voile chaud monte quand on descend — le soleil se couche sur
+   la Petite-Côte. Deuxième couche du héros, avec la parallaxe. */
+.hero-couchant {
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--gold-soft) 28%, transparent) 0%,
+    color-mix(in srgb, var(--accent-soft) 40%, transparent) 55%,
+    color-mix(in srgb, var(--accent) 62%, transparent) 100%);
+}
+
+/* « Comment ça marche » : chaque numéro s'allume en montant vers le milieu
+   de l'écran ; le fil qui mène à l'étape suivante se remplit de même. Le
+   numéro allumé est un calque posé sur l'autre (`content: attr()`, texte de
+   remplacement vide : un lecteur d'écran ne le lit pas deux fois). */
+@layer components {
+  .recit-etape,
+  .recit-numero { position: relative; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-couchant {
+      animation: couchant linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+
+    .recit-numero::after {
+      content: attr(data-n) / "";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: inherit;
+      background: var(--accent);
+      color: var(--on-accent);
+      opacity: 0;
+      animation: allumer linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 50%;
+    }
+
+    /* Le fil : au téléphone seulement, où les étapes s'empilent. À
+       l'ordinateur, trois numéros allumés suffisent — et trois calques. */
+    @media (max-width: 767px) {
+      .recit-etape:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: calc(var(--space-5) + 21px);
+        width: 2px;
+        height: 1.25rem; /* l'écart `gap-5` entre deux étapes */
+        border-radius: 1px;
+        background: var(--accent);
+        transform-origin: top;
+        animation: fil linear both;
+        animation-timeline: view();
+        animation-range: entry 100% cover 50%;
+      }
+    }
+  }
+}
+
+@keyframes couchant { to { opacity: .75; } }
+@keyframes allumer  { to { opacity: 1; } }
+@keyframes fil      { from { transform: scaleY(0); } }
+
+/* ════════════════════════════════════════════════════════════════
+   12. MOUVEMENT RÉDUIT
 
    Un seul bloc, en fin de fichier, qui neutralise tout ce qui précède.
    Le produit doit rester entier — c'est la condition posée en tête.

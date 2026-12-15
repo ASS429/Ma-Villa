@@ -1449,6 +1449,9 @@
 
 .oeuvre-corps {
   display: grid;
+  /* Sans colonne déclarée, la colonne implicite s'élargit au contenu : la
+     fiche dépassait l'écran de 16 px à 360 px (mesuré le 15 décembre 2026). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 @media (min-width: 900px) {

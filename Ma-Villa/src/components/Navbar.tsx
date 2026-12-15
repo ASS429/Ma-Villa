@@ -90,8 +90,10 @@ export default function Navbar() {
         >
           <Marque taille="md" sombre={transparent} onClick={close} />
 
-          {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-7">
+          {/* Desktop links — à partir de 1 024 px seulement : à 768, liens et
+              boutons faisaient 860 px, et « S'inscrire » sortait de l'écran
+              (mesuré le 15 décembre 2026). En dessous, le menu à tiroir. */}
+          <div className="hidden lg:flex items-center gap-7">
             <NavLink to={lien('/hebergements/')} className={`text-sm transition-colors ${navTextClass}`}>
               {t.hebergements}
             </NavLink>
@@ -113,7 +115,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop right */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <ChoixLangue compact style={{ color: transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)' }} />
             {/* Theme toggle */}
             <button
@@ -168,7 +170,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile: theme toggle + hamburger */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <ChoixLangue compact style={{ color: transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)' }} />
             <button
               onClick={toggleTheme}
@@ -193,7 +195,7 @@ export default function Navbar() {
 
       {/* Mobile overlay */}
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden" onClick={close}>
+        <div className="fixed inset-0 z-50 lg:hidden" onClick={close}>
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div
             className="absolute top-0 right-0 h-full w-72 flex flex-col"

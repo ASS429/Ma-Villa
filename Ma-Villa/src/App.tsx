@@ -232,22 +232,27 @@ function CommentCaMarche() {
           </h2>
         </ScrollReveal>
 
-        <ScrollReveal className="sr-stagger grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Un récit au défilement (profondeur.css, « 11 ») : chaque numéro
+            s'allume en montant vers le milieu de l'écran, et un fil relie
+            l'étape à la suivante au téléphone. Sans prise en charge, la
+            liste d'avant, à l'identique. */}
+        <ScrollReveal as="ol" className="sr-stagger recit-etapes grid grid-cols-1 md:grid-cols-3 gap-5">
           {etapes.map(({ n, titre, texte }) => (
-            <div
+            <li
               key={n}
-              className="rounded-2xl px-6 py-8"
+              className="recit-etape rounded-2xl px-6 py-8"
               style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
             >
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 font-semibold"
+                className="recit-numero w-11 h-11 rounded-xl flex items-center justify-center mb-5 font-semibold"
+                data-n={n}
                 style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}
               >
                 {n}
               </div>
               <p className="font-semibold mb-2 th-text-1">{titre}</p>
               <p className="text-sm th-text-2 leading-relaxed">{texte}</p>
-            </div>
+            </li>
           ))}
         </ScrollReveal>
       </div>
@@ -360,7 +365,7 @@ function Home() {
         }}
       />
 
-      <div className="min-h-screen flex flex-col relative overflow-hidden">
+      <div className="hero-ecran flex flex-col relative overflow-hidden">
         <FondHero />
         <div className="relative z-10 flex flex-col flex-1">
           <Navbar />

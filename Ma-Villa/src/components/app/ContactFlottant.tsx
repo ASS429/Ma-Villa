@@ -40,30 +40,24 @@ export default function ContactFlottant() {
   const ouvert = ouvertSur === brut
   const racine = useRef<HTMLDivElement>(null)
   const bouton = useRef<HTMLButtonElement>(null)
-  const [souleve, setSouleve] = useState(0)
-  const souleveActuel = useRef(0)
+  const [gene, setGene] = useState(false)
 
   // Ce qui ne doit pas passer sous le bouton (la recherche de l'accueil, qui
-  // occupe le bas du premier écran) le fait monter d'autant, le temps qu'il
-  // est dessous. Marqué `data-evite-flottant` là où il est rendu.
+  // occupe le bas du premier écran) l'efface le temps qu'il est dessous.
+  // Marqué `data-evite-flottant` là où il est rendu. Il montait d'autant
+  // jusqu'au 15 décembre 2026, et retombait alors sur le sous-titre du héros.
   useEffect(() => {
     let image = 0
     const mesurer = () => {
       image = 0
       const b = bouton.current?.getBoundingClientRect()
       if (!b) return
-      const haut = b.top + souleveActuel.current
-      const bas = b.bottom + souleveActuel.current
-      let besoin = 0
+      let dessous = false
       document.querySelectorAll<HTMLElement>('[data-evite-flottant]').forEach((el) => {
         const r = el.getBoundingClientRect()
-        if (r.width === 0 || r.right <= b.left || r.left >= b.right) return
-        if (r.top < bas && r.bottom > haut) besoin = Math.max(besoin, Math.ceil(bas - r.top + 12))
+        if (r.width > 0 && r.right > b.left && r.left < b.right && r.top < b.bottom && r.bottom > b.top) dessous = true
       })
-      if (besoin !== souleveActuel.current) {
-        souleveActuel.current = besoin
-        setSouleve(besoin)
-      }
+      setGene(dessous)
     }
     const demander = () => { if (!image) image = requestAnimationFrame(mesurer) }
     demander()
@@ -126,8 +120,7 @@ export default function ContactFlottant() {
   return (
     <div
       ref={racine}
-      className={`flottant${ouvert ? ' est-ouvert' : ''}`}
-      style={{ '--flottant-souleve': `${souleve}px` } as CSSProperties}
+      className={`flottant${ouvert ? ' est-ouvert' : gene ? ' est-efface' : ''}`}
     >
       <button
         ref={bouton}

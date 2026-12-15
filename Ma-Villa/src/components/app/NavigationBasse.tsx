@@ -1,4 +1,6 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { useEffect, type MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Home, Search, CalendarDays, User, Palette } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
@@ -28,6 +30,36 @@ export default function NavigationBasse() {
   // Les règles se lisent sur le chemin sans sa langue : `/en/boutique/…`
   // obéit aux mêmes que `/boutique/…`.
   const pathname = cheminSansLangue(brut)
+  const masquee = sansChassis(pathname)
+  const naviguer = useNavigate()
+
+  // En descendant, on lit : la barre s'efface (et la barre d'une fiche
+  // descend à sa place) ; en remontant, en haut ou au bout de la page, elle
+  // revient. Sur une fiche, trois barres prenaient le quart bas de l'écran.
+  // Le style lit `data-chrome` (index.css) ; sans téléphone, il ne fait rien.
+  useEffect(() => {
+    if (masquee) return
+    const racine = document.documentElement
+    let dernier = window.scrollY
+    let image = 0
+    const lire = () => {
+      image = 0
+      const y = window.scrollY
+      const ecart = y - dernier
+      if (Math.abs(ecart) < 8) return
+      dernier = y
+      const auBout = y + window.innerHeight >= racine.scrollHeight - 4
+      if (ecart > 0 && y > 120 && !auBout) racine.dataset.chrome = 'replie'
+      else delete racine.dataset.chrome
+    }
+    const demander = () => { if (!image) image = requestAnimationFrame(lire) }
+    window.addEventListener('scroll', demander, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', demander)
+      cancelAnimationFrame(image)
+      delete racine.dataset.chrome
+    }
+  }, [brut, masquee])
 
   // Le tunnel de paiement et les feuilles occupent l'écran : y superposer une
   // barre de navigation invite à abandonner au moment de payer.
@@ -41,7 +73,27 @@ export default function NavigationBasse() {
   // La console d'administration a son propre menu : « Explorer » ou
   // « Réservations » du voyageur y menaient hors de la console, et son
   // « Réservations » à elle se confondait avec celui-ci.
-  if (sansChassis(pathname)) return null
+  if (masquee) return null
+
+  // Retoucher l'onglet où l'on est remonte en haut, comme dans une
+  // application ; changer d'onglet passe par un fondu natif (View
+  // Transitions, styles dans profondeur.css), là où le navigateur le sait.
+  const toucher = (e: MouseEvent<HTMLAnchorElement>, to: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    // La page même de l'onglet, pas son préfixe : sur une fiche, « Recherche »
+    // est allumé, et le retoucher doit ramener à la liste, pas en haut.
+    const sansBarre = (c: string) => c.split('?')[0].replace(/\/$/, '')
+    const actif = sansBarre(to) === sansBarre(brut)
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (actif && window.scrollY > 0) {
+      e.preventDefault()
+      window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' })
+      return
+    }
+    if (actif || reduit || !document.startViewTransition) return
+    e.preventDefault()
+    document.startViewTransition(() => flushSync(() => naviguer(to)))
+  }
 
   const espace = user ? '/dashboard' : lien('/login')
 
@@ -72,6 +124,7 @@ export default function NavigationBasse() {
           key={to + libelle}
           to={to}
           end={exact}
+          onClick={(e) => toucher(e, to)}
           className={({ isActive }) => `nav-basse-onglet${isActive ? ' est-actif' : ''}`}
         >
           <Icone size={22} strokeWidth={1.9} aria-hidden="true" />

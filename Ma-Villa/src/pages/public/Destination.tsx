@@ -70,7 +70,7 @@ export default function Destination() {
       <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text-1)' }}>
         <PageHeader />
         <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }, (_, i) => <VillaCardSkeleton key={i} />)}
           </div>
         </div>
@@ -142,11 +142,11 @@ export default function Destination() {
         )}
 
         {chargement ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }, (_, i) => <VillaCardSkeleton key={i} />)}
           </div>
         ) : villas.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {villas.map((villa, i) => (
               <VillaCard key={villa.id} villa={villa} prioritaire={i < 3} />
             ))}

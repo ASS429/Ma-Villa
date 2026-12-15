@@ -88,7 +88,7 @@ function Contenu() {
           <h2 className="text-2xl md:text-3xl font-normal th-text-1 mb-2" style={{ letterSpacing: '-0.02em' }}>{t.ouLoger}</h2>
           <p className="th-text-2 mb-8">{t.ouLogerSous}</p>
 
-          <div className="grid gap-4 md:grid-cols-3 mb-12">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 mb-12">
             {SITES.map((site) => (
               <div key={site.cle} className="rounded-2xl px-5 py-6 th-card">
                 <p className="font-semibold th-text-1 mb-2 flex items-center gap-2">
@@ -129,7 +129,7 @@ function Contenu() {
                 </div>
               </div>
             ) : catalogue.chargement || !catalogue.donnees ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {[1, 2].map((n) => <div key={n} className="skeleton" style={{ height: 260, borderRadius: 'var(--r-lg)' }} />)}
               </div>
             ) : (
@@ -169,7 +169,7 @@ function Contenu() {
 
       {/* ── Les billets, et ce que nous ne sommes pas ───────── */}
       <section className="px-6 py-14" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="max-w-6xl mx-auto grid gap-6 md:grid-cols-2">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="panneau">
             <h2 className="panneau-titre"><Ticket size={17} aria-hidden="true" /> {t.billets}</h2>
             <p className="text-sm th-text-2 leading-relaxed mb-3">
@@ -202,7 +202,7 @@ function SeDeplacer({ t }: { t: TextesJoj }) {
         <p className="th-text-2 leading-relaxed max-w-3xl mb-10">{d.intro}</p>
 
         <h3 className="text-lg font-semibold th-text-1 mb-4">{d.allerAuxSites}</h3>
-        <div className="grid gap-4 md:grid-cols-3 mb-10">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 mb-10">
           {d.poles.map((pole) => (
             <div key={pole.nom} className="rounded-2xl px-5 py-6 th-card min-w-0">
               <p className="font-semibold th-text-1 mb-4 flex items-center gap-2">
@@ -236,11 +236,11 @@ function SeDeplacer({ t }: { t: TextesJoj }) {
           ))}
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="panneau">
             <h3 className="panneau-titre"><Bus size={17} aria-hidden="true" /> {d.navettes}</h3>
             <p className="text-sm th-text-2 leading-relaxed mb-3">{d.navettesTexte}</p>
-            <ul className="text-sm th-text-2 leading-relaxed grid gap-1 sm:grid-cols-2 sm:gap-x-6">
+            <ul className="text-sm th-text-2 leading-relaxed grid grid-cols-1 gap-1 sm:grid-cols-2 sm:gap-x-6">
               {d.departs.map((depart) => <li key={depart}>{depart}</li>)}
             </ul>
           </div>
@@ -298,11 +298,11 @@ function LogementsDe({ ville, t }: { ville: string; t: TextesJoj }) {
           <Button variante="secondaire" onClick={reessayer}>{t.reessayer}</Button>
         </div>
       ) : chargement ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: PAR_VILLE }, (_, i) => <VillaCardSkeleton key={i} />)}
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {villas.map((villa) => <VillaCard key={villa.id} villa={villa} />)}
         </div>
       )}
