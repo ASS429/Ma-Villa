@@ -1,5 +1,5 @@
-import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
-import { Routes, Route, Navigate, Link, useParams, useLocation } from 'react-router-dom'
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
+import { Routes, Route, Navigate, Link, useParams, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { useToast } from './context/ToastContext'
 import { useConfig } from './context/ConfigContext'
@@ -429,6 +429,22 @@ function RedirectionHebergements() {
   return <Navigate to={{ pathname: '/hebergements', search }} replace />
 }
 
+/**
+ * Une nouvelle page s'ouvre en haut. Le routeur ne le fait pas : depuis une
+ * fiche lue jusqu'en bas, « Recherche » ouvrait la liste au même endroit, au
+ * milieu des résultats (mesuré le 15 décembre 2026). Le retour arrière
+ * (`POP`) est laissé au navigateur, et une ancre (`#…`) à son cible.
+ */
+function RemonterEnHaut() {
+  const { pathname, hash } = useLocation()
+  const type = useNavigationType()
+  useLayoutEffect(() => {
+    // `instant` : `html` défile en douceur, et une page neuve n'a pas à glisser.
+    if (type !== 'POP' && !hash) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash, type])
+  return null
+}
+
 /** Le lien d'évitement, dans la langue de la page. */
 function LienEvitement() {
   const { langue } = useLangue()
@@ -509,6 +525,7 @@ export default function App() {
           traverser toute la navigation à chaque changement de page. Il n'est
           visible qu'une fois au focus — c'est sa seule raison d'exister. */}
       <LienEvitement />
+      <RemonterEnHaut />
 
       {/* Point de repère principal : sans lui, un lecteur d'écran n'offre
           aucun raccourci vers le contenu et il faut tout parcourir. */}
