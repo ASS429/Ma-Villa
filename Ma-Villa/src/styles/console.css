@@ -1356,6 +1356,12 @@
 .boutique-recherche svg { color: var(--text-3); flex: none; }
 .boutique-affinages { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .boutique-affinages select { min-width: 160px; }
+/* .champ-controle prend toute la largeur : les deux listes s'empilaient à côté
+   de la recherche, même à 1280 px. Côte à côte dès qu'il y a la place. */
+@media (min-width: 640px) {
+  .boutique-affinages { flex: none; }
+  .boutique-affinages select { width: auto; }
+}
 
 .boutique-compte {
   margin: 0 0 var(--space-4);
