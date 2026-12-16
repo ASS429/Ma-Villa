@@ -242,6 +242,22 @@ class VillaTest extends TestCase
     }
 
     /**
+     * Toutes les villes publiées, pas les six premières : l'accueil en tire
+     * le nombre d'annonces et de villes (16 décembre 2026).
+     */
+    public function test_destinations_n_oublie_pas_la_septieme_ville(): void
+    {
+        foreach (['Saly', 'Dakar', 'Thiès', 'Ngaparou', 'Somone', 'Keur Massar', 'Ziguinchor'] as $i => $ville) {
+            $this->villaAvec("Annonce $i", 20000)->update(['ville' => $ville]);
+        }
+
+        $data = $this->getJson('/api/destinations')->assertOk()->json();
+
+        $this->assertCount(7, $data);
+        $this->assertContains('Ziguinchor', array_column($data, 'ville'));
+    }
+
+    /**
      * « À partir de » porte sur la ville entière, pas sur l'annonce qui
      * l'illustre.
      *

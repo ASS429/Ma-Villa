@@ -171,8 +171,10 @@ export function TitreBascule({
       /^\s+$/.test(m) || !m ? m : <span key={k} className="mot" style={{ '--i': i++ } as CSSProperties}>{m}</span>
     )
 
+  // Safari perd l'espace entre deux mots `inline-block` en fin de ligne
+  // (« auSénégal ») : le nom du titre est donné en entier.
   return (
-    <Balise ref={el} id={id} className={`titre-bascule ${className}${etat}`} style={{ ...style, '--n': `${(avant + (accent ?? '') + apres).split(/\s+/).filter(Boolean).length}` } as CSSProperties}>
+    <Balise ref={el} id={id} aria-label={avant + (accent ?? '') + apres} className={`titre-bascule ${className}${etat}`} style={{ ...style, '--n': `${(avant + (accent ?? '') + apres).split(/\s+/).filter(Boolean).length}` } as CSSProperties}>
       {mots(avant)}
       {accent && <em>{mots(accent)}</em>}
       {mots(apres)}

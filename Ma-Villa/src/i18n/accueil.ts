@@ -26,6 +26,11 @@ const fr = {
     paiement: (moyens: string) => ` Paiement ${moyens}.`,
     paiementBientot: (moyens: string) => ` Paiement ${moyens} bientôt disponible.`,
     ou: ' ou ',
+    chiffres: {
+      hebergements: (n: number): string => (n > 1 ? 'hébergements' : 'hébergement'),
+      villes: (n: number): string => (n > 1 ? 'villes' : 'ville'),
+      des: 'dès',
+    },
   },
   categories: { eyebrow: 'Par catégorie', titre: 'Que cherchez-vous ?' },
   /* La journée racontée : les formules au temps, ce qu'Airbnb ne sait pas
@@ -63,7 +68,7 @@ const fr = {
     profitezFerme: { titre: 'Profitez', texte: 'Votre séjour est confirmé : il ne reste plus qu’à partir.' },
   },
   arguments: [
-    { label: 'Partout au Sénégal', sub: 'Saly, Mbour, Dakar, Ziguinchor et plus encore' },
+    { label: 'Partout au Sénégal', sub: 'Saly, Dakar, Thiès, Ngaparou et plus encore' },
     { label: 'Annonces relues', sub: 'Chaque annonce est relue par notre équipe avant publication' },
     { label: 'Avis de vrais séjours', sub: 'Seuls les clients ayant séjourné peuvent laisser une note' },
   ],
@@ -89,6 +94,11 @@ const en: typeof fr = {
     paiement: (moyens: string) => ` Pay with ${moyens}.`,
     paiementBientot: (moyens: string) => ` Payment with ${moyens} coming soon.`,
     ou: ' or ',
+    chiffres: {
+      hebergements: (n: number) => (n > 1 ? 'places' : 'place'),
+      villes: (n: number) => (n > 1 ? 'towns' : 'town'),
+      des: 'from',
+    },
   },
   categories: { eyebrow: 'By category', titre: 'What are you looking for?' },
   journee: {
@@ -122,7 +132,7 @@ const en: typeof fr = {
     profitezFerme: { titre: 'Enjoy', texte: 'Your stay is confirmed: all that is left is to pack.' },
   },
   arguments: [
-    { label: 'All over Senegal', sub: 'Saly, Mbour, Dakar, Ziguinchor and more' },
+    { label: 'All over Senegal', sub: 'Saly, Dakar, Thiès, Ngaparou and more' },
     { label: 'Reviewed listings', sub: 'Every listing is reviewed by our team before it goes live' },
     { label: 'Reviews from real stays', sub: 'Only guests who have stayed can leave a rating' },
   ],

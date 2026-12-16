@@ -142,7 +142,10 @@ class VillaController extends Controller
             ->selectRaw('ville, count(*) as nb')
             ->groupBy('ville')
             ->orderByDesc('nb')
-            ->limit(6)
+            ->orderBy('ville')
+            // Six coupait la septième ville (Ziguinchor, 16 déc. 2026), et
+            // l'accueil comptait 62 annonces au lieu de 63. Une borne reste.
+            ->limit(24)
             ->get();
 
         /*

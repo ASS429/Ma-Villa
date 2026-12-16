@@ -2,20 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { enSlug } from '../lib/villes'
-import api from '../services/api'
 import { useRequete } from '../lib/useRequete'
+import { chargerDestinations } from '../lib/destinations'
 import { fcfa } from '../lib/format'
 import ScrollReveal from './ScrollReveal'
 import { TitreBascule } from './Effets'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
-
-interface Destination {
-  ville: string
-  nb: number
-  prix_min: number | string | null
-  photo: string | null
-}
 
 /**
  * Accès par destination — planche 03, en accordéon depuis le 16 décembre 2026
@@ -30,10 +23,7 @@ interface Destination {
  * vers une page vide dès son premier clic.
  */
 export default function Destinations() {
-  const { donnees, chargement } = useRequete<Destination[]>(
-    async (signal) => (await api.get('/destinations', { signal })).data,
-    'destinations'
-  )
+  const { donnees, chargement } = useRequete(chargerDestinations, 'destinations')
   const [ouverte, setOuverte] = useState(0)
 
   const destinations = donnees ?? []

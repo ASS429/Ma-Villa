@@ -597,6 +597,28 @@ textarea.champ-controle {
   gap: var(--space-1);
 }
 
+/* Le champ répond (16 déc. 2026) : le bord se marque au survol, le libellé
+   prend l'accent tant qu'on écrit dedans, et une erreur arrive en glissant
+   pendant que le champ fautif tressaille une fois. Le message porte
+   l'information ; le mouvement ne fait que la montrer. Même chose pour les
+   champs de la publication d'annonce, qui ont leur propre balisage. */
+.champ-label,
+.publication-panneau .champ > span { transition: color var(--dur) var(--ease); }
+.champ:focus-within > .champ-label,
+.publication-panneau .champ:focus-within > span { color: var(--accent); }
+.champ-controle:hover:not(:focus, :disabled, [aria-invalid='true']),
+.publication-panneau .champ :is(input, select, textarea):hover:not(:focus, :disabled) {
+  border-color: var(--border-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .champ-erreur { animation: surgir 320ms var(--ease-out) both; }
+  .champ-controle[aria-invalid='true'] { animation: champ-tressaille 360ms var(--ease-out); }
+}
+@keyframes champ-tressaille {
+  20%, 60% { translate: -4px 0; }
+  40%, 80% { translate: 4px 0; }
+}
+
 /* ════════════════════════════════════════════════════════════════
    PRIMITIFS — surfaces
    ════════════════════════════════════════════════════════════════ */
@@ -2099,6 +2121,62 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   will-change: transform;
   transform: translate3d(0, var(--parallaxe-y, 0), 0) scale(var(--parallaxe-echelle, 1));
 }
+
+/* Héros, 16 déc. 2026. Les chiffres de l'offre sous la recherche (à partir
+   de la tablette), la photo qui se pose au chargement, et une invitation à
+   descendre qui bat trois fois puis se tait. Rien n'y porte d'information
+   que la page ne donne ailleurs. */
+.hero-chiffres { display: none; }
+@media (min-width: 768px) {
+  .hero-chiffres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) 0;
+    margin-top: var(--space-5);
+    font: var(--t-body-sm);
+    color: color-mix(in srgb, var(--nuit-texte) 80%, transparent);
+  }
+  .hero-chiffres li + li {
+    margin-left: var(--space-5);
+    padding-left: var(--space-5);
+    border-left: 1px solid color-mix(in srgb, var(--nuit-texte) 30%, transparent);
+  }
+  .hero-chiffres strong {
+    font: 500 1.5rem/1 var(--font-display);
+    font-variant-numeric: lining-nums;
+    color: var(--nuit-texte);
+  }
+}
+
+@layer components {
+  .hero-defiler { position: absolute; left: 50%; bottom: var(--space-5); }
+}
+.hero-defiler { display: none; }
+@media (min-width: 1024px) and (min-height: 700px) {
+  .hero-defiler {
+    display: block;
+    width: 1px;
+    height: 2.75rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--nuit-texte) 25%, transparent);
+  }
+  .hero-defiler::after {
+    content: '';
+    display: block;
+    height: 40%;
+    background: var(--nuit-texte);
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-parallaxe { animation: hero-se-pose 2.4s var(--ease-out) both; }
+  .hero-apparait { animation: surgir 600ms var(--ease-out) both; }
+  .hero-defiler::after { animation: hero-defiler 1.8s var(--ease-out) 1.2s 3 both; }
+}
+@keyframes hero-se-pose { from { scale: 1.08; } }
+@keyframes hero-defiler { to { transform: translateY(260%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-parallaxe { transform: none; }
