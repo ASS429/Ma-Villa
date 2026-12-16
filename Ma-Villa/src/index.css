@@ -1732,8 +1732,22 @@ html.video-mode[data-theme="dark"] {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5) calc(var(--space-4) + var(--safe-b));
   border-top: 1px solid var(--border);
+}
+/* Le bouton qui applique prend la place restante et peut passer sur deux
+   lignes : à 320 px, « Voir les 63 hébergements » sortait de l'écran. */
+.feuille-pied > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Sur la fiche, au téléphone, la barre d'action porte déjà le contact :
+   la bulle flottait juste au-dessus et masquait le contenu. */
+@media (max-width: 1023px) {
+  body:has(.barre-action-fiche) .flottant { display: none; }
 }
 
 /* — état vide — */
@@ -3801,6 +3815,22 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
       padding: var(--space-5) var(--space-5) 0;
       border-radius: var(--r-lg) var(--r-lg) 0 0;
       background: var(--bg);
+    }
+  }
+}
+
+/* La photo s'enfonce et s'assombrit à mesure que le contenu la recouvre
+   (`--p` posé par VillaDetail, de 0 à 1 sur la hauteur de la photo). */
+@media (prefers-reduced-motion: no-preference) {
+  .fiche-photos .galerie-diapo > img { scale: calc(1 + min(var(--p, 0), 1) * 0.1); }
+  @layer components {
+    .fiche-photo-cadre::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ciel-nuit-haut);
+      opacity: calc(min(var(--p, 0), 1) * 0.45);
+      pointer-events: none;
     }
   }
 }

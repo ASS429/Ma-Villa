@@ -28,6 +28,8 @@ import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
 import { modeReservation } from '../../lib/ouverture'
 import { CalendarDays, House, MapPin, Users } from 'lucide-react'
 import { useMetier } from '../../i18n/metier'
+import { useProgression } from '../../lib/useProgression'
+import { TitreBascule } from '../../components/Effets'
 
 /* ─── Utilitaires ────────────────────────────────────────────── */
 
@@ -124,6 +126,9 @@ function Lightbox({ photos, idx, onClose, onPrev, onNext }: {
   )
 }
 
+/** Au téléphone la photo est collée sous l'en-tête : sa position ne dit rien, le défilement si. */
+const recouverte = (r: DOMRect) => scrollY / Math.max(1, r.height)
+
 /* ─── Galerie ────────────────────────────────────────────────── */
 
 function Galerie({ photos, onAgrandir }: {
@@ -132,6 +137,9 @@ function Galerie({ photos, onAgrandir }: {
 }) {
   const [idx, setIdx] = useState(0)
   const piste = useRef<HTMLDivElement>(null)
+  // La photo s'enfonce et s'assombrit pendant que le contenu passe dessus (index.css, « Fiche au téléphone »).
+  const cadre = useRef<HTMLDivElement>(null)
+  useProgression(cadre, recouverte)
   const t = TEXTES_HEBERGEMENT[useLangue().langue].fiche
 
   // Les photos se glissent au doigt (accroche native, `.galerie-piste`) :
@@ -161,8 +169,8 @@ function Galerie({ photos, onAgrandir }: {
   // par-dessus (`.fiche-photos`, `.fiche-feuille`). Les vignettes n'y sont
   // plus : on glisse au doigt, le compteur dit où l'on en est.
   return (
-    <div className="fiche-photos -mx-6 -mt-8 md:mx-0 md:mt-0 md:mb-8">
-      <div className="relative aspect-[4/3] md:aspect-video md:rounded-2xl overflow-hidden md:mb-3" style={{ background: 'var(--bg-elevated)' }}>
+    <div ref={cadre} className="fiche-photos -mx-6 -mt-8 md:mx-0 md:mt-0 md:mb-8">
+      <div className="fiche-photo-cadre relative aspect-[4/3] md:aspect-video md:rounded-2xl overflow-hidden md:mb-3" style={{ background: 'var(--bg-elevated)' }}>
         <div
           ref={piste}
           className="galerie-piste"
@@ -819,7 +827,7 @@ export default function VillaDetail() {
 
             {villa.latitude && villa.longitude && (
               <section className="mb-10">
-                <h2 className="text-lg font-medium mb-4">{t.localisation}</h2>
+                <TitreBascule avant={t.localisation} className="text-lg font-medium mb-4" />
                 {/* Une position approchée (centre du quartier) n'a pas de
                     marqueur : il désignerait une maison qui n'est pas la bonne. */}
                 {villa.position_approximative && (
@@ -851,7 +859,7 @@ export default function VillaDetail() {
             {/* Logements et tarifs — approche B : la grille, pour comparer.
                 Cliquer un prix renseigne le panneau de réservation (approche A). */}
             <section className="mb-10">
-              <h2 className="text-lg font-medium mb-2">{t.logementsTarifs}</h2>
+              <TitreBascule avant={t.logementsTarifs} className="text-lg font-medium mb-2" />
               <p className="text-sm th-text-2 mb-4">
                 {t.selectionnez}
               </p>
@@ -959,7 +967,7 @@ export default function VillaDetail() {
                 </p>
               )}
 
-              <h2 className="text-lg font-medium mb-5">{t.reserver}</h2>
+              <TitreBascule avant={t.reserver} className="text-lg font-medium mb-5" />
 
               {user && user.role !== 'client' ? (
                 <p className="th-text-3 text-sm text-center py-6">
