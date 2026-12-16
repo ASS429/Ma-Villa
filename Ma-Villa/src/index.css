@@ -1133,19 +1133,21 @@ h1.display, .text-display {
   transform: translateY(0);
 }
 
+/* `translate` et non `transform` : révélée, la carte gardait `transform: none`
+   plus spécifique que `.carte-villa:active`, et l'appui ne répondait plus. */
 .sr-stagger > * {
   opacity: 0;
-  transform: translateY(20px);
+  translate: 0 20px;
   transition: opacity 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+              translate 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
-.sr-stagger.sr-visible > *:nth-child(1)    { opacity: 1; transform: none; transition-delay: 0ms; }
-.sr-stagger.sr-visible > *:nth-child(2)    { opacity: 1; transform: none; transition-delay: 80ms; }
-.sr-stagger.sr-visible > *:nth-child(3)    { opacity: 1; transform: none; transition-delay: 160ms; }
-.sr-stagger.sr-visible > *:nth-child(4)    { opacity: 1; transform: none; transition-delay: 240ms; }
-.sr-stagger.sr-visible > *:nth-child(5)    { opacity: 1; transform: none; transition-delay: 320ms; }
-.sr-stagger.sr-visible > *:nth-child(6)    { opacity: 1; transform: none; transition-delay: 400ms; }
-.sr-stagger.sr-visible > *:nth-child(n+7)  { opacity: 1; transform: none; transition-delay: 480ms; }
+.sr-stagger.sr-visible > *:nth-child(1)    { opacity: 1; translate: none; transition-delay: 0ms; }
+.sr-stagger.sr-visible > *:nth-child(2)    { opacity: 1; translate: none; transition-delay: 80ms; }
+.sr-stagger.sr-visible > *:nth-child(3)    { opacity: 1; translate: none; transition-delay: 160ms; }
+.sr-stagger.sr-visible > *:nth-child(4)    { opacity: 1; translate: none; transition-delay: 240ms; }
+.sr-stagger.sr-visible > *:nth-child(5)    { opacity: 1; translate: none; transition-delay: 320ms; }
+.sr-stagger.sr-visible > *:nth-child(6)    { opacity: 1; translate: none; transition-delay: 400ms; }
+.sr-stagger.sr-visible > *:nth-child(n+7)  { opacity: 1; translate: none; transition-delay: 480ms; }
 
 /* ─── Card lift ──────────────────────────────────────────────── */
 
