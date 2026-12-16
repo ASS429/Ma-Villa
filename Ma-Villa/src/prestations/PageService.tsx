@@ -5,6 +5,8 @@ import Footer from '../components/Footer'
 import Seo from '../components/Seo'
 import Button from '../components/ui/Button'
 import PageGardee from '../components/PageGardee'
+import ScrollReveal from '../components/ScrollReveal'
+import { TitreBascule } from '../components/Effets'
 import { useConfig } from '../context/ConfigContext'
 import { useOuverture, estVisible } from '../lib/ouverture'
 import { lienWhatsApp } from '../lib/contact'
@@ -60,28 +62,27 @@ function Contenu({ famille }: { famille: FamillePrestation }) {
       <PageHeader />
 
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-12 md:pt-14">
-        <p className="text-xs uppercase tracking-widest font-semibold mb-3" style={{ color: 'var(--accent)' }}>
+        <p className="mb-3" style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase', color: 'var(--accent)' }}>
           {page.eyebrow}
         </p>
-        <h1 className="text-3xl md:text-5xl font-normal th-text-1 mb-5 max-w-3xl" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-          {page.titre}
-        </h1>
+        {/* Même voix que les autres pages de tête : la fonte d'affichage, et les mots qui se relèvent. */}
+        <TitreBascule
+          as="h1"
+          immediat
+          avant={page.titre}
+          className="th-text-1 mb-5 max-w-3xl"
+          style={{ font: 'var(--t-h1)', letterSpacing: 'var(--t-h1-ls)' }}
+        />
         <p className="th-text-2 leading-relaxed max-w-2xl mb-8">{page.intro}</p>
 
-        <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ScrollReveal as="ol" className="sr-stagger grid grid-cols-1 gap-4 md:grid-cols-3">
           {t.etapes(delai, famille).map((etape, i) => (
             <li key={i} className="rounded-2xl px-5 py-5 th-card flex gap-4">
-              <span
-                className="w-9 h-9 rounded-xl flex items-center justify-center font-semibold flex-none"
-                style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}
-                aria-hidden="true"
-              >
-                {i + 1}
-              </span>
+              <span className="etape-numero" aria-hidden="true">{i + 1}</span>
               <span className="text-sm th-text-2 leading-relaxed">{etape}</span>
             </li>
           ))}
-        </ol>
+        </ScrollReveal>
       </section>
 
       <section className="px-6 py-14" style={{ borderTop: '1px solid var(--border)' }}>
@@ -98,13 +99,13 @@ function Contenu({ famille }: { famille: FamillePrestation }) {
           ) : catalogue.chargement || !catalogue.donnees ? (
             <div className="skeleton" style={{ height: 320, borderRadius: 'var(--r-lg)' }} />
           ) : (
-            <>
+            <ScrollReveal>
               {/* Le véhicule d'abord : on choisit mieux un trajet en voyant la voiture. */}
               {Object.entries(catalogue.donnees.vehicules ?? {})
                 .filter(([cle]) => catalogue.donnees?.catalogue.some((p) => p.famille === famille && p.vehicule === cle))
                 .map(([cle, v]) => <FicheVehicule key={cle} vehicule={v} />)}
               <ListePrestations catalogue={catalogue.donnees} familles={[famille]} onChoisir={choisir} />
-            </>
+            </ScrollReveal>
           )}
 
           <p className="text-sm th-text-2 leading-relaxed mt-6 flex gap-2 items-start">
@@ -116,7 +117,7 @@ function Contenu({ famille }: { famille: FamillePrestation }) {
 
       <section id="demande" className="px-6 py-14" style={{ borderTop: '1px solid var(--border)', scrollMarginTop: '5rem' }}>
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-normal th-text-1 mb-2" style={{ letterSpacing: '-0.02em' }}>{t.formulaire}</h2>
+          <TitreBascule avant={t.formulaire} className="th-text-1 mb-2" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
           <p className="th-text-2 mb-6">{t.formulaireSous(delai, famille)}</p>
           {catalogue.donnees && (
             <DemandeService

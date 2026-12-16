@@ -2267,6 +2267,20 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 }
 @keyframes destination-apparait { from { opacity: 0; } }
 
+/* Numéro d'étape des pages de service : chiffres d'affichage, alignés (sinon « 1 » se lit « I »). */
+.etape-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--r-md);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 500 1.375rem/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
 /* Les autres villes, en pastilles à photo : la visite ne s'arrête pas en bas de page. */
 .autres-villes { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .autre-ville {
