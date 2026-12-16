@@ -41,10 +41,7 @@ class ReservationController extends Controller
         // Le client n'est chargé que par colonnes : son téléphone n'apparaît
         // qu'une fois la réservation confirmée, via `revelerLesCoordonnees()`.
         $client = 'client:id,name,email';
-
-        // Une photo par logement, la première : l'espace personnel montre où
-        // l'on va, pas seulement son nom. La limite vaut par villa (Laravel 11+).
-        $couverture = ['logement.villa.photos' => fn ($q) => $q->select(['id', 'photoable_id', 'photoable_type', 'url', 'alt', 'ordre'])->limit(1)];
+        $couverture = $this->couverture();
 
         $reservations = $user->role === 'proprietaire'
             ? Reservation::whereHas('logement.villa', fn($q) => $q->where('user_id', $user->id))
@@ -200,13 +197,23 @@ class ReservationController extends Controller
         return response()->json($reservation, 201);
     }
 
+    /**
+     * Une photo par logement, la première : l'espace personnel et la
+     * conversation montrent où l'on va, pas seulement son nom. La limite vaut
+     * par villa (Laravel 11+).
+     */
+    private function couverture(): array
+    {
+        return ['logement.villa.photos' => fn ($q) => $q->select(['id', 'photoable_id', 'photoable_type', 'url', 'alt', 'ordre'])->limit(1)];
+    }
+
     public function show(Request $request, Reservation $reservation): JsonResponse
     {
         // Sans cette vérification, n'importe quel compte connecté lisait la
         // réservation de n'importe qui en incrémentant l'identifiant.
         $this->authorize('view', $reservation);
 
-        $reservation->load(['logement.villa', 'tarif', 'paiement', 'client:id,name,email,phone']);
+        $reservation->load(['logement.villa', 'tarif', 'paiement', 'client:id,name,email,phone', ...$this->couverture()]);
         $this->revelerLesCoordonnees($reservation, $request->user());
         $reservation->logement->villa->append('encaisse_par_la_plateforme');
 

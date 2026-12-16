@@ -24,7 +24,7 @@ interface Reservation {
   statut: string
   date_debut: string
   date_fin: string
-  logement?: { nom: string; villa?: { nom: string } }
+  logement?: { nom: string; villa?: { id?: number; nom: string; photos?: { url: string }[] } }
   client?: { name: string }
 }
 
@@ -92,6 +92,8 @@ export default function Conversation() {
 
   const villa = reservation?.logement?.villa?.nom
   const enTete = villa ?? 'Conversation'
+  const annonce = reservation?.logement?.villa
+  const photo = annonce?.id ? annonce.photos?.[0] : undefined
 
   return (
     <div className="conversation">
@@ -99,6 +101,11 @@ export default function Conversation() {
         <Link to="/dashboard/reservations" className="btn btn-discret btn-sm" aria-label="Retour aux réservations">
           <ArrowLeft size={17} aria-hidden="true" />
         </Link>
+        {photo && (
+          <Link to={`/hebergements/${annonce?.id}/`} className="conversation-photo" aria-label={`Voir l'annonce ${villa ?? ''}`}>
+            <img className="vignette-lieu" src={photo.url} alt="" loading="lazy" width={40} height={40} />
+          </Link>
+        )}
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="conversation-titre">{enTete}</p>
           {reservation && (
