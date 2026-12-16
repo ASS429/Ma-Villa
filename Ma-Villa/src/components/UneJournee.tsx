@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
 import { ButtonLink } from './ui/Button'
@@ -24,14 +25,44 @@ const SCENES = [
  * demi-journée, la journée, la nuit. La section le raconte au défilement :
  * une villa modélisée dans Blender (`illustrations/villa.py`), rendue à quatre
  * heures du jour, se fond d'une heure dans l'autre pendant que le ciel tourne
- * et que le soleil suit son arc (CSS natif, `profondeur.css` § 11).
+ * et que le soleil suit son arc (`profondeur.css` § 11).
  *
- * Aucun effet ne porte d'information : sans défilement piloté, ou mouvement
- * réduit, la scène reste au matin et les quatre moments se lisent tels quels.
+ * La progression est mesurée ici et non par `animation-timeline` : Safari
+ * d'iOS 18 et d'avant, Firefox et les vieux Samsung ne le connaissent pas,
+ * et la scène y restait figée au matin (signalé au téléphone le 16 déc.).
+ * Une variable `--p` (0 → 1) suffit : le CSS en tire le moment de chaque
+ * animation, mêmes images clés pour tous les navigateurs.
+ *
+ * Aucun effet ne porte d'information : en mouvement réduit, la scène reste
+ * au matin et les quatre moments se lisent tels quels.
  */
 export default function UneJournee() {
   const { langue, lien } = useLangue()
   const t = TEXTES_ACCUEIL[langue].journee
+  const recit = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = recit.current
+    if (!el) return
+    let image = 0
+    let avant = ''
+    const mesurer = () => {
+      image = 0
+      const r = el.getBoundingClientRect()
+      // 0 quand le haut du récit touche le haut de l'écran, 1 quand son bas touche le bas
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))).toFixed(4)
+      if (p !== avant) el.style.setProperty('--p', (avant = p))
+    }
+    const demander = () => { if (!image) image = requestAnimationFrame(mesurer) }
+    mesurer()
+    addEventListener('scroll', demander, { passive: true })
+    addEventListener('resize', demander)
+    return () => {
+      removeEventListener('scroll', demander)
+      removeEventListener('resize', demander)
+      cancelAnimationFrame(image)
+    }
+  }, [])
 
   return (
     <section className="journee" aria-labelledby="journee-titre">
@@ -43,7 +74,7 @@ export default function UneJournee() {
         <p className="journee-intro">{t.intro}</p>
       </div>
 
-      <div className="journee-recit">
+      <div ref={recit} className="journee-recit">
         <div className="journee-scene" aria-hidden="true">
           <div className="journee-ciel" />
           <div className="journee-astre"><span /></div>

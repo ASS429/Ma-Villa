@@ -576,38 +576,40 @@
    le ciel (ses couleurs, propriétés enregistrées), le soleil (rotation) et
    l'image de la villa (fondu entre quatre rendus de la même scène). Les
    moments arrivent vers 0, 1/3, 2/3 et 1 de la progression (index.css) :
-   chaque fondu se fait entre deux, pendant que le texte change. */
+   chaque fondu se fait entre deux, pendant que le texte change.
+
+   Pas d'`animation-timeline` ici, à la différence du reste du § 11 : la
+   scène restait figée sur les téléphones qui ne le gèrent pas (iOS 18 et
+   avant). `UneJournee.tsx` pose `--p`, la progression de 0 à 1 ; chaque
+   animation, d'une seconde et à l'arrêt, est placée à `--p` secondes par un
+   délai négatif. Les fondus ramènent `--p` à leur propre plage. */
 @property --ciel-haut { syntax: '<color>'; inherits: false; initial-value: #8FB9DF; }
 @property --ciel-bas  { syntax: '<color>'; inherits: false; initial-value: #F4D8BF; }
 @property --etoiles   { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --astre     { syntax: '<color>'; inherits: false; initial-value: #FFD873; }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .journee .journee-recit { view-timeline: --journee block; }
-
-    .journee .journee-ciel,
-    .journee .journee-astre,
-    .journee .journee-astre > span {
-      animation-timeline: --journee;
-      animation-range: contain 0% contain 100%;
-      animation-fill-mode: both;
-      animation-timing-function: linear;
-    }
-    .journee .journee-ciel { animation-name: journee-ciel; }
-    .journee .journee-astre { animation-name: journee-astre; }
-    .journee .journee-astre > span { animation-name: journee-astre-teinte; }
-
-    .journee .journee-midi,
-    .journee .journee-soir,
-    .journee .journee-nuit {
-      animation: journee-fondu linear both;
-      animation-timeline: --journee;
-    }
-    .journee .journee-midi { animation-range: contain 11% contain 23%; }
-    .journee .journee-soir { animation-range: contain 44% contain 56%; }
-    .journee .journee-nuit { animation-range: contain 77% contain 89%; }
+@media (prefers-reduced-motion: no-preference) {
+  .journee .journee-ciel,
+  .journee .journee-astre,
+  .journee .journee-astre > span,
+  .journee .journee-midi,
+  .journee .journee-soir,
+  .journee .journee-nuit {
+    animation-duration: 1s;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-play-state: paused;
+    animation-delay: calc(var(--p, 0) * -1s);
   }
+  .journee .journee-ciel { animation-name: journee-ciel; }
+  .journee .journee-astre { animation-name: journee-astre; }
+  .journee .journee-astre > span { animation-name: journee-astre-teinte; }
+  .journee .journee-midi,
+  .journee .journee-soir,
+  .journee .journee-nuit { animation-name: journee-fondu; }
+  .journee .journee-midi { animation-delay: calc(clamp(0, (var(--p, 0) - .11) / .12, 1) * -1s); }
+  .journee .journee-soir { animation-delay: calc(clamp(0, (var(--p, 0) - .44) / .12, 1) * -1s); }
+  .journee .journee-nuit { animation-delay: calc(clamp(0, (var(--p, 0) - .77) / .12, 1) * -1s); }
 }
 
 @keyframes journee-ciel {
