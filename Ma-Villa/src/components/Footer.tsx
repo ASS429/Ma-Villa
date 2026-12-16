@@ -12,6 +12,15 @@ import RESEAUX from '../reseaux.json'
 import COORDONNEES from '../coordonnees.json'
 import { lienWhatsApp } from '../lib/contact'
 
+/**
+ * Pied de page — 16 décembre 2026, d'après « CSS Footers #16 » (frontendjoe).
+ *
+ * La nuit de « Une journée au Sénégal » descend en vagues sur le bas de
+ * chaque page ; les quatre réseaux sont des boutons ronds en verre posés sur
+ * la crête, leur nom en bulle au survol et dans `aria-label`. Les deux liens
+ * WhatsApp restent écrits en toutes lettres dans leur colonne : ils
+ * auraient la même icône. Survoler un lien estompe ses voisins (index.css).
+ */
 export default function Footer() {
   const { user } = useAuth()
   const { joj } = useConfig()
@@ -22,19 +31,45 @@ export default function Footer() {
   // Un lien n'apparaît que si sa page existe pour la personne qui regarde.
   const services = useLiensServices()
   const vitrineJoj = estVisible(useOuverture(joj.actif))
+  const marques = RESEAUX.filter((r) => r.icone !== 'whatsapp')
 
   return (
-    <footer className="px-6 md:px-12 lg:px-16 py-12" style={{ borderTop: '1px solid var(--border)' }}>
+    <footer className="pied">
+      <div className="pied-vagues" aria-hidden="true">
+        <span className="pied-vague pied-vague-1" />
+        <span className="pied-vague pied-vague-2" />
+        <span className="pied-vague pied-vague-3" />
+      </div>
+      <div className="pied-corps px-6 md:px-12 lg:px-16 pb-12">
+      <ul className="pied-reseaux" aria-label={t.suivre}>
+        {marques.map((r) => {
+          const nom = langue === 'en' ? r.nom_en : r.nom
+          return (
+            <li key={r.cle}>
+              <a
+                href={r.url}
+                target="_blank"
+                rel={r.profil ? 'me noopener noreferrer' : 'noopener noreferrer'}
+                className="pied-reseau"
+                aria-label={nom}
+                data-bulle={nom}
+              >
+                <IconeReseau icone={r.icone} />
+              </a>
+            </li>
+          )
+        })}
+      </ul>
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-10">
           <div>
-            <Marque taille="md" />
+            <Marque taille="md" sombre />
             <p className="text-sm th-text-2 mt-2 max-w-xs leading-relaxed">
               {t.accroche}
             </p>
           </div>
 
-          <nav className="flex flex-wrap gap-x-12 gap-y-8 text-sm" aria-label={t.region}>
+          <nav className="pied-nav flex flex-wrap gap-x-12 gap-y-8 text-sm" aria-label={t.region}>
             <div className="flex flex-col gap-2.5">
               <p className="font-semibold th-text-1">{t.explorer}</p>
               <Link to={lien('/hebergements/')} className="th-text-2 hover:th-text-1 transition-colors">{t.tousLesHebergements}</Link>
@@ -78,8 +113,7 @@ export default function Footer() {
                 <span className="whitespace-nowrap">{COORDONNEES.whatsapp}</span>
               </a>
 
-              <p className="font-semibold th-text-1 mt-4">{t.suivre}</p>
-              {RESEAUX.map((r) => (
+              {RESEAUX.filter((r) => r.icone === 'whatsapp').map((r) => (
                 <a
                   key={r.cle}
                   href={r.url}
@@ -95,12 +129,13 @@ export default function Footer() {
           </nav>
         </div>
 
-        <p className="text-sm th-text-3 mt-10 pt-6" style={{ borderTop: '1px solid var(--border)' }}>
+        <p className="pied-legal pied-filet text-sm mt-10 pt-6">
           © {new Date().getFullYear()} PasseTemps · {t.pays}
         </p>
-        <p className="text-xs th-text-3 mt-1">
+        <p className="pied-legal text-xs mt-1">
           RCCM {COORDONNEES.entreprise.rccm} · NINEA {COORDONNEES.entreprise.ninea}
         </p>
+      </div>
       </div>
     </footer>
   )

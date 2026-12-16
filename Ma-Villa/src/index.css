@@ -2228,6 +2228,104 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .carte-categorie-detail { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
 
 /* ════════════════════════════════════════════════════════════════
+   PIED DE PAGE (16 déc., d'après « CSS Footers #16 »)
+
+   La nuit de « Une journée au Sénégal » : le pied redéfinit chez lui les
+   jetons de texte et de filet, et tout ce qu'il contient (`th-text-*`,
+   `hover:th-text-1`) passe sur la palette de nuit sans autre retouche, dans
+   les deux thèmes. Trois vagues en masque SVG, dont deux glissent en boucle
+   (le motif fait deux tuiles : `translateX(-50%)` retombe sur lui-même).
+   Après la bande de nuit des propriétaires, le creux des vagues prend sa
+   couleur, et la nuit continue sans couture.
+   ════════════════════════════════════════════════════════════════ */
+.pied {
+  --text-1: var(--nuit-texte);
+  --text-2: var(--nuit-texte-2);
+  --text-3: color-mix(in srgb, var(--nuit-texte-2) 72%, transparent);
+  --border: color-mix(in srgb, var(--nuit-texte) 14%, transparent);
+  color: var(--text-2);
+}
+.pied-vagues { height: 88px; overflow: hidden; }
+.proprio-nuit + .pied .pied-vagues { background: var(--ciel-nuit-bas); }
+@layer components {
+  .pied-vagues,
+  .pied-reseaux,
+  .pied-reseau { position: relative; }
+  .pied-vague { position: absolute; top: 0; bottom: 0; left: 0; }
+  .pied-reseau::after { position: absolute; bottom: calc(100% + 10px); left: 50%; }
+}
+.pied-vague {
+  width: 200%;
+  background: var(--ciel-nuit-bas);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60C240 20 480 20 720 60S1200 100 1440 60V100H0Z'/%3E%3C/svg%3E") 0 100% / 50% 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60C240 20 480 20 720 60S1200 100 1440 60V100H0Z'/%3E%3C/svg%3E") 0 100% / 50% 100% repeat-x;
+}
+.pied-vague-1 { opacity: .4; }
+.pied-vague-2 { top: 22px; opacity: .7; -webkit-mask-position: 30% 100%; mask-position: 30% 100%; }
+.pied-vague-3 { top: 44px; background: var(--ciel-nuit-haut); -webkit-mask-position: 65% 100%; mask-position: 65% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pied-vague-1 { animation: pied-houle 24s linear infinite; }
+  .pied-vague-2 { animation: pied-houle 16s linear infinite reverse; }
+}
+@keyframes pied-houle { to { transform: translateX(-50%); } }
+
+/* `flow-root` : la rangée des réseaux remonte sur la crête sans entraîner
+   le fond avec elle. */
+.pied-corps { display: flow-root; margin-top: -1px; background: var(--ciel-nuit-haut); }
+
+.pied-reseaux {
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-7)) 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+}
+.pied-reseau {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  border: 1px solid color-mix(in srgb, var(--nuit-texte) 22%, transparent);
+  /* Posé à cheval sur la crête : sur une page claire, la moitié du bouton est
+     sur le fond de page, d'où un verre teinté de nuit et non transparent. */
+  background: color-mix(in srgb, var(--ciel-nuit-bas) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--nuit-texte);
+  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.pied-reseau:hover { transform: scale(1.1); background: color-mix(in srgb, var(--ciel-nuit-bas) 92%, var(--nuit-texte)); }
+.pied-reseau:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pied-reseau::after {
+  content: attr(data-bulle);
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nuit-texte) 18%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ciel-nuit-haut) 94%, transparent);
+  color: var(--nuit-texte);
+  font: var(--t-caption);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 6px;
+  transition: opacity var(--dur) var(--ease), translate var(--dur) var(--ease);
+}
+.pied-reseau:hover::after,
+.pied-reseau:focus-visible::after { opacity: 1; translate: -50% 0; }
+
+/* Survoler un lien estompe ses voisins de colonne : l'œil suit celui-là. */
+@media (hover: hover) {
+  .pied-nav a { transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .pied-nav > div:has(a:hover) a:not(:hover) { opacity: .4; }
+}
+
+.pied-legal { color: var(--text-3); }
+.pied-filet { border-top: 1px solid var(--border); }
+
+/* ════════════════════════════════════════════════════════════════
    CONNEXION ET INSCRIPTION (16 déc.) — la mise en page ; les transitions
    d'un écran à l'autre sont dans profondeur.css § 4.
 
