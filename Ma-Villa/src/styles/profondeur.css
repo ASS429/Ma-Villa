@@ -572,6 +572,65 @@
   }
 }
 
+/* « Une journée au Sénégal » (16 déc.) : trois couches suivent le doigt —
+   le ciel (ses couleurs, propriétés enregistrées), le soleil (rotation) et
+   l'image de la villa (fondu entre quatre rendus de la même scène). Les
+   moments arrivent vers 0, 1/3, 2/3 et 1 de la progression (index.css) :
+   chaque fondu se fait entre deux, pendant que le texte change. */
+@property --ciel-haut { syntax: '<color>'; inherits: false; initial-value: #8FB9DF; }
+@property --ciel-bas  { syntax: '<color>'; inherits: false; initial-value: #F4D8BF; }
+@property --etoiles   { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --astre     { syntax: '<color>'; inherits: false; initial-value: #FFD873; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .journee .journee-recit { view-timeline: --journee block; }
+
+    .journee .journee-ciel,
+    .journee .journee-astre,
+    .journee .journee-astre > span {
+      animation-timeline: --journee;
+      animation-range: contain 0% contain 100%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .journee .journee-ciel { animation-name: journee-ciel; }
+    .journee .journee-astre { animation-name: journee-astre; }
+    .journee .journee-astre > span { animation-name: journee-astre-teinte; }
+
+    .journee .journee-midi,
+    .journee .journee-soir,
+    .journee .journee-nuit {
+      animation: journee-fondu linear both;
+      animation-timeline: --journee;
+    }
+    .journee .journee-midi { animation-range: contain 11% contain 23%; }
+    .journee .journee-soir { animation-range: contain 44% contain 56%; }
+    .journee .journee-nuit { animation-range: contain 77% contain 89%; }
+  }
+}
+
+@keyframes journee-ciel {
+  0%, 11%   { --ciel-haut: var(--ciel-matin-haut); --ciel-bas: var(--ciel-matin-bas); --etoiles: 0; }
+  23%, 44%  { --ciel-haut: var(--ciel-midi-haut);  --ciel-bas: var(--ciel-midi-bas);  --etoiles: 0; }
+  56%, 77%  { --ciel-haut: var(--ciel-soir-haut);  --ciel-bas: var(--ciel-soir-bas);  --etoiles: 0; }
+  89%, 100% { --ciel-haut: var(--ciel-nuit-haut);  --ciel-bas: var(--ciel-nuit-bas);  --etoiles: 1; }
+}
+@keyframes journee-astre {
+  0%      { transform: rotate(-62deg); }
+  33%     { transform: rotate(0deg); }
+  67%     { transform: rotate(62deg); }
+  89%, to { transform: rotate(150deg); }
+}
+/* Le soleil rougit au couchant puis s'éteint : derrière la villa, les
+   palmes laisseraient sinon voir un disque orange dans la nuit. */
+@keyframes journee-astre-teinte {
+  0%, 44% { --astre: var(--astre-jour); opacity: 1; }
+  60%, 72% { --astre: var(--astre-soir); opacity: 1; }
+  84%, to { --astre: var(--astre-soir); opacity: 0; }
+}
+@keyframes journee-fondu { from { opacity: 0; } to { opacity: 1; } }
+
 @keyframes couchant { to { opacity: .75; } }
 @keyframes allumer  { to { opacity: 1; } }
 @keyframes fil      { from { transform: scaleY(0); } }

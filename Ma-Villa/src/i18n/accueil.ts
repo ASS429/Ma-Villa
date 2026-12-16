@@ -28,6 +28,23 @@ const fr = {
     ou: ' ou ',
   },
   categories: { eyebrow: 'Par catégorie', titre: 'Que cherchez-vous ?' },
+  /* La journée racontée : les formules au temps, ce qu'Airbnb ne sait pas
+     représenter. Aucune formule promise ici n'est garantie partout : chaque
+     annonce dit les siennes, et le texte le dit aussi. */
+  journee: {
+    eyebrow: 'Une journée au Sénégal',
+    titreAvant: 'Louez ',
+    titreAccent: 'le temps',
+    titreApres: ' qu’il vous faut',
+    intro: 'À la demi-journée, à la journée ou à la nuit : chaque annonce dit ce qu’elle propose.',
+    moments: [
+      { heure: '9 h', formule: 'Demi-journée', titre: 'Une matinée au bord de l’eau', texte: 'Quelques heures pour la piscine, l’ombre et le calme, sans dormir sur place.' },
+      { heure: '13 h', formule: 'Journée', titre: 'La maison pour la journée', texte: 'Un anniversaire, un déjeuner en famille, une sortie entre amis : on arrive le matin, on repart le soir.' },
+      { heure: '19 h', formule: 'Nuitée', titre: 'Le soleil se couche, vous restez', texte: 'À la nuitée, pour un week-end, une semaine ou plus longtemps.' },
+      { heure: '23 h', formule: null, titre: 'Les lumières restent allumées', texte: 'Chaque annonce est relue par notre équipe avant d’être publiée, et seuls ceux qui ont séjourné laissent un avis.' },
+    ] as { heure: string; formule: string | null; titre: string; texte: string }[],
+    voir: 'Voir les hébergements',
+  },
   destinations: {
     eyebrow: 'Destinations',
     titre: 'Où allez-vous ?',
@@ -74,6 +91,20 @@ const en: typeof fr = {
     ou: ' or ',
   },
   categories: { eyebrow: 'By category', titre: 'What are you looking for?' },
+  journee: {
+    eyebrow: 'A day in Senegal',
+    titreAvant: 'Rent ',
+    titreAccent: 'the time',
+    titreApres: ' you need',
+    intro: 'By the half-day, the day or the night: every listing says what it offers.',
+    moments: [
+      { heure: '9 am', formule: 'Half-day', titre: 'A morning by the water', texte: 'A few hours for the pool, the shade and the quiet, without staying the night.' },
+      { heure: '1 pm', formule: 'Day', titre: 'The house for the day', texte: 'A birthday, a family lunch, a day out with friends: arrive in the morning, leave in the evening.' },
+      { heure: '7 pm', formule: 'Night', titre: 'The sun sets, you stay', texte: 'By the night, for a weekend, a week or longer.' },
+      { heure: '11 pm', formule: null, titre: 'The lights stay on', texte: 'Every listing is reviewed by our team before it goes live, and only guests who stayed can leave a review.' },
+    ],
+    voir: 'See all places',
+  },
   destinations: {
     eyebrow: 'Destinations',
     titre: 'Where are you going?',

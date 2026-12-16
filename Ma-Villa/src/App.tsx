@@ -15,6 +15,7 @@ import VillaCard from './components/VillaCard'
 import ScrollReveal from './components/ScrollReveal'
 import CartesCategories from './components/recherche/CartesCategories'
 import Destinations from './components/Destinations'
+import UneJournee from './components/UneJournee'
 import Footer from './components/Footer'
 import NavigationBasse from './components/app/NavigationBasse'
 import ContactFlottant from './components/app/ContactFlottant'
@@ -395,6 +396,7 @@ function Home() {
         </div>
       </section>
 
+      <UneJournee />
       <Destinations />
       <FeaturedVillas />
       <CommentCaMarche />
