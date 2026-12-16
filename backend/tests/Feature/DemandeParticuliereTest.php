@@ -159,6 +159,15 @@ class DemandeParticuliereTest extends TestCase
         $this->assertSame('+221 77 123 45 67', DemandeParticuliere::firstOrFail()->telephone);
     }
 
+    public function test_un_numero_incomplet_est_refuse(): void
+    {
+        $villa = Villa::factory()->validee()->create();
+
+        $this->postJson('/api/demandes-particulieres', $this->demande($villa, ['email' => null, 'telephone' => '12']))
+            ->assertStatus(422)->assertJsonValidationErrors(['telephone']);
+        $this->assertSame(0, DemandeParticuliere::count());
+    }
+
     public function test_un_besoin_ou_un_type_inconnu_est_refuse(): void
     {
         $villa = Villa::factory()->validee()->create();

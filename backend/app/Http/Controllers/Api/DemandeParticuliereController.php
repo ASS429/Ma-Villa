@@ -48,7 +48,9 @@ class DemandeParticuliereController extends Controller
             'message'           => 'required|string|min:5|max:2000',
             'nom'               => 'required|string|max:120',
             // L'un ou l'autre : sans contact, personne ne peut répondre.
-            'telephone'         => ['nullable', 'required_without:email', 'string', 'max:30', 'regex:/^[^\p{L}]+$/u'],
+            // Au moins huit chiffres, comme le devis et le rappel : « 12 » passait (16 déc. 2026),
+            // et l'équipe recevait une demande à laquelle elle ne pouvait pas répondre.
+            'telephone'         => ['nullable', 'required_without:email', 'string', 'max:30', 'regex:/^[^\p{L}]+$/u', Telephone::assezDeChiffres()],
             'email'             => 'nullable|required_without:telephone|email|max:160',
             'langue'            => 'sometimes|in:fr,en',
         ], [
