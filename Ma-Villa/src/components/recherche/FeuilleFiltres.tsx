@@ -87,21 +87,29 @@ export default function FeuilleFiltres({
             <div className="feuille-budget">
               <label>
                 <span className="champ-label">{t.minimum}</span>
-                <input
-                  type="number" min={0} inputMode="numeric" placeholder="0"
-                  className="champ-controle"
-                  value={brouillon.prix_min}
-                  onChange={(e) => setBrouillon({ ...brouillon, prix_min: e.target.value })}
-                />
+                <span className="champ-avec-unite">
+                  <input
+                    type="number" min={0} inputMode="numeric" placeholder="0"
+                    className="champ-controle"
+                    value={brouillon.prix_min}
+                    onChange={(e) => setBrouillon({ ...brouillon, prix_min: e.target.value })}
+                  />
+                  {/* Dans le libellé aussi : le lecteur d'écran annonce « Minimum FCFA ». */}
+                  <span className="champ-unite">FCFA</span>
+                </span>
               </label>
               <label>
                 <span className="champ-label">{t.maximum}</span>
-                <input
-                  type="number" min={0} inputMode="numeric" placeholder="500 000"
-                  className="champ-controle"
-                  value={brouillon.prix_max}
-                  onChange={(e) => setBrouillon({ ...brouillon, prix_max: e.target.value })}
-                />
+                <span className="champ-avec-unite">
+                  <input
+                    type="number" min={0} inputMode="numeric" placeholder="500 000"
+                    className="champ-controle"
+                    value={brouillon.prix_max}
+                    onChange={(e) => setBrouillon({ ...brouillon, prix_max: e.target.value })}
+                  />
+                  {/* Dans le libellé aussi : le lecteur d'écran annonce « Minimum FCFA ». */}
+                  <span className="champ-unite">FCFA</span>
+                </span>
               </label>
             </div>
             {(brouillon.prix_min || brouillon.prix_max) && (

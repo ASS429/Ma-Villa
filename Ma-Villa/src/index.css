@@ -596,6 +596,9 @@ textarea.champ-controle {
   resize: vertical;
   min-height: 96px;
 }
+/* Un libellé plus long que le champ finit en « … » : sans cela, Safari le
+   coupait au milieu d'une lettre (« aéroporl ») au téléphone de 320 px. */
+select:is(.champ-controle, .th-input-field) { text-overflow: ellipsis; }
 
 .champ-aide { font: var(--t-caption); color: var(--text-3); }
 .champ-erreur {
@@ -626,6 +629,113 @@ textarea.champ-controle {
 @keyframes champ-tressaille {
   20%, 60% { translate: -4px 0; }
   40%, 80% { translate: 4px 0; }
+}
+
+/* Un montant porte son unité dans le champ, à droite, là où l'œil la cherche
+   — sans elle, « 50 000 » se lisait aussi bien en euros. Empilés par la
+   grille plutôt que posés en absolu : rien à régler dans les couches. */
+.champ-avec-unite { display: grid; }
+.champ-avec-unite > * { grid-area: 1 / 1; }
+.champ-avec-unite > .champ-controle { padding-inline-end: 50px; }
+.champ-unite {
+  align-self: center;
+  justify-self: end;
+  margin-inline-end: 12px;
+  font: var(--t-caption);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+/* Listes déroulantes (16 déc. 2026). À la souris, sur les navigateurs qui le
+   permettent (Chromium 135+), la liste s'ouvre aux couleurs du site au lieu
+   de celles du système : bord, rayon, ombre, coche à droite, et une entrée
+   qui descend du champ. Au doigt, le sélecteur du téléphone reste — plus
+   grand, et c'est celui qu'on connaît. Ailleurs, la liste native : rien n'y
+   manque, ce n'est que de la tenue. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select),
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select)::picker(select) {
+      appearance: base-select;
+    }
+    /* Cette liste prend la largeur de l'option choisie, et non plus de la plus
+       longue : sans plancher, la barre de tri bougeait à chaque choix. */
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) {
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    select.th-input-field { min-inline-size: 9.5rem; }
+    .boutique-affinages select { min-inline-size: 12rem; }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select)::picker-icon {
+      margin-inline-start: auto;
+      color: var(--text-3);
+      transition: rotate var(--dur) var(--ease-out);
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select):open::picker-icon {
+      rotate: 180deg;
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select)::picker(select) {
+      margin-block: 6px;
+      padding: var(--space-1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: var(--bg-surface);
+      color: var(--text-1);
+      box-shadow: var(--shadow-lg);
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) option {
+      min-block-size: 40px;
+      padding: 8px 12px;
+      gap: var(--space-2);
+      border-radius: var(--r-sm);
+      font: var(--t-body-sm);
+      transition: background var(--dur-fast) var(--ease);
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) option:is(:hover, :focus) {
+      background: var(--bg-elevated);
+      outline: none;
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) option:checked {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    /* La coche à droite : à gauche, elle décalait chaque libellé de sa largeur. */
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+    :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select) optgroup {
+      padding-block-start: var(--space-1);
+      font: var(--t-caption);
+      font-weight: 600;
+      color: var(--text-3);
+    }
+
+    /* Une liste qu'on ouvre quelques fois par visite : elle descend du champ
+       en 200 ms, et se referme plus vite qu'elle ne s'ouvre. */
+    @media (prefers-reduced-motion: no-preference) {
+      :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select)::picker(select) {
+        opacity: 0;
+        translate: 0 -6px;
+        transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out),
+                    display 120ms allow-discrete, overlay 120ms allow-discrete;
+      }
+      :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select):open::picker(select) {
+        opacity: 1;
+        translate: 0;
+        transition-duration: 200ms;
+      }
+      @starting-style {
+        :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select):open::picker(select) {
+          opacity: 0;
+          translate: 0 -6px;
+        }
+      }
+    }
+  }
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1693,7 +1803,7 @@ html.video-mode[data-theme="dark"] {
   font: var(--t-body-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: background var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .pastille-filtre:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .pastille-filtre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1717,8 +1827,6 @@ html.video-mode[data-theme="dark"] {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(20, 14, 10, 0.5);
-  backdrop-filter: blur(2px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1736,18 +1844,38 @@ html.video-mode[data-theme="dark"] {
   background: var(--bg-surface);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   box-shadow: var(--shadow-xl);
-  animation: feuille-monte var(--dur-slow) var(--ease);
 }
-@keyframes feuille-monte { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* Le voile arrive avec la feuille au lieu de tomber d'un coup (16 déc. 2026).
+   Porté par un pseudo-élément : c'est son opacité qui s'anime, jamais le flou. */
+.feuille-fond::before {
+  content: '';
+  background: rgba(20, 14, 10, 0.5);
+  backdrop-filter: blur(2px);
+}
+@layer components {
+  .feuille-fond::before { position: absolute; inset: 0; }
+  .feuille { position: relative; }
+}
 
 @media (min-width: 640px) {
   .feuille-fond { align-items: center; }
   .feuille { border-radius: var(--r-lg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .feuille { animation: none; }
+/* Au téléphone, la feuille monte du bord de l'écran, comme celles du système ;
+   à l'écran large, elle se pose au centre. Elle disparaît sans délai : on
+   referme pour voir les résultats, pas pour regarder partir le panneau. */
+@media (prefers-reduced-motion: no-preference) {
+  .feuille-fond::before { animation: voile-arrive 240ms var(--ease-out) both; }
+  .feuille { animation: feuille-monte 420ms var(--ease-out) both; }
+  @media (min-width: 640px) {
+    .feuille { animation: feuille-se-pose 240ms var(--ease-out) both; }
+  }
 }
+@keyframes voile-arrive { from { opacity: 0; } }
+@keyframes feuille-monte { from { transform: translateY(100%); } }
+@keyframes feuille-se-pose { from { opacity: 0; transform: scale(.96); } }
 
 .feuille-entete {
   display: flex;
@@ -1778,7 +1906,13 @@ html.video-mode[data-theme="dark"] {
   gap: var(--space-6);
 }
 .feuille-section { display: flex; flex-direction: column; gap: var(--space-3); }
-.feuille-section-titre { margin: 0; font: var(--t-label); color: var(--text-2); }
+.feuille-section-titre {
+  margin: 0;
+  font: var(--t-eyebrow);
+  letter-spacing: var(--t-eyebrow-ls);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
 .feuille-budget { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .feuille-budget label { display: flex; flex-direction: column; gap: var(--space-2); }
 .feuille-pastilles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1792,15 +1926,22 @@ html.video-mode[data-theme="dark"] {
   color: var(--text-1);
   font: var(--t-body-sm);
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease);
 }
-.pastille-choix:hover { border-color: var(--border-strong); }
+@media (hover: hover) and (pointer: fine) {
+  .pastille-choix:hover { border-color: var(--border-strong); }
+}
 .pastille-choix:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pastille-choix.est-choisi {
   border-color: var(--accent);
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 500;
+}
+/* Le choix retenu se pose, comme dans le parcours de réservation. */
+@media (prefers-reduced-motion: no-preference) {
+  .pastille-choix.est-choisi { animation: choix-pose 280ms var(--ease-out); }
 }
 
 .feuille-pied {
@@ -2161,6 +2302,7 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .btn:active,
 .carte-villa:active,
 .pastille-choix:active,
+.pastille-filtre:active,
 .parcours-option:active {
   transform: scale(0.985);
   transition-duration: var(--dur-press);

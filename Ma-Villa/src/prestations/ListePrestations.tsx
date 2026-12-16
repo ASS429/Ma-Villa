@@ -1,6 +1,7 @@
 import { Bus, UtensilsCrossed } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Badge from '../components/ui/Badge'
+import ScrollReveal from '../components/ScrollReveal'
 import { fcfa } from '../lib/format'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_PRESTATIONS } from './textes'
@@ -44,7 +45,8 @@ export default function ListePrestations({
               <Icone size={17} aria-hidden="true" /> {catalogue.familles[famille]?.[langue] ?? famille}
               {catalogue.en_apercu?.includes(famille) && <Badge ton="warning">Aperçu</Badge>}
             </h3>
-            <ul className="flex flex-col">
+            {/* Les offres arrivent l'une après l'autre : on lit la liste au lieu de la recevoir d'un bloc. */}
+            <ScrollReveal as="ul" className="sr-stagger flex flex-col">
               {prestations.map((p, i) => (
                 <li
                   key={p.cle}
@@ -73,7 +75,7 @@ export default function ListePrestations({
                   </Button>
                 </li>
               ))}
-            </ul>
+            </ScrollReveal>
           </div>
         )
       })}

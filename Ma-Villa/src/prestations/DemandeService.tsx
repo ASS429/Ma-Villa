@@ -10,6 +10,7 @@ import { chiffresDuNumero } from '../lib/telephone'
 import { useLangue } from '../i18n/langue'
 import { Champ, ChampSelection, ChampZoneTexte } from '../components/ui/Champ'
 import Button from '../components/ui/Button'
+import { Etape } from '../components/BlocTarifaire'
 import { dateDuService, lienCarte, type Position } from './format'
 import { TEXTES_PRESTATIONS } from './textes'
 import type { CataloguePrestations, FamillePrestation, OrigineDemande } from '../types'
@@ -272,171 +273,180 @@ export default function DemandeService({
     )
   }
 
+  // Dix champs d'affilée lassaient : deux étapes numérotées, qui prennent leur
+  // coche une fois remplies, comme dans le parcours de réservation.
+  const demandeRemplie = Boolean(prestation && champs.date_service && champs.personnes && champs.lieu.trim())
+  const joignable = Boolean(champs.nom.trim() && champs.telephone.trim())
+
   return (
     <form className="panneau" onSubmit={envoyer} noValidate>
-      <div className="achat-champs" style={{ marginTop: 0 }}>
-        <ChampSelection
-          label={t.champs.prestation}
-          value={prestation}
-          onChange={(e) => { onPrestation(e.target.value); setErreurs((er) => ({ ...er, prestation: '' })) }}
-          erreur={erreurs.prestation}
-          required
-        >
-          <option value="">{t.choisirService}</option>
-          {familles.length === 1
-            // Une seule famille : un groupe d'options n'aurait qu'un titre à répéter.
-            ? proposees.map((p) => <option key={p.cle} value={p.cle}>{p.libelle[langue]}</option>)
-            : familles.map((f) => (
-              <optgroup key={f} label={catalogue.familles[f]?.[langue] ?? f}>
-                {proposees.filter((p) => p.famille === f).map((p) => (
-                  <option key={p.cle} value={p.cle}>{p.libelle[langue]}</option>
-                ))}
-              </optgroup>
-            ))}
-        </ChampSelection>
+      <div className="achat-champs parcours-suite" style={{ marginTop: 0 }}>
+        <Etape titre={t.groupes.demande} fait={demandeRemplie}>
+          <ChampSelection
+            label={t.champs.prestation}
+            value={prestation}
+            onChange={(e) => { onPrestation(e.target.value); setErreurs((er) => ({ ...er, prestation: '' })) }}
+            erreur={erreurs.prestation}
+            required
+          >
+            <option value="">{t.choisirService}</option>
+            {familles.length === 1
+              // Une seule famille : un groupe d'options n'aurait qu'un titre à répéter.
+              ? proposees.map((p) => <option key={p.cle} value={p.cle}>{p.libelle[langue]}</option>)
+              : familles.map((f) => (
+                <optgroup key={f} label={catalogue.familles[f]?.[langue] ?? f}>
+                  {proposees.filter((p) => p.famille === f).map((p) => (
+                    <option key={p.cle} value={p.cle}>{p.libelle[langue]}</option>
+                  ))}
+                </optgroup>
+              ))}
+          </ChampSelection>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Champ
-            label={t.champs.date}
-            type="date"
-            min={aujourdhui()}
-            value={champs.date_service}
-            onChange={maj('date_service')}
-            erreur={erreurs.date_service}
-            required
-          />
-          <Champ
-            label={choisie?.vol ? t.champs.heureVol : t.champs.heure}
-            type="time"
-            value={champs.heure}
-            onChange={maj('heure')}
-            erreur={erreurs.heure}
-            aide={vehicule ? t.vehicule.heure(vehicule.horaires[langue], vehicule.reservation[langue]) : undefined}
-          />
-          <Champ
-            label={t.champs.personnes}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={50}
-            value={champs.personnes}
-            onChange={maj('personnes')}
-            erreur={erreurs.personnes}
-            required
-          />
-          {choisie?.vol && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Champ
-              label={t.champs.vol}
-              value={champs.vol}
-              onChange={maj('vol')}
-              erreur={erreurs.vol}
-              maxLength={20}
-              autoCapitalize="characters"
+              label={t.champs.date}
+              type="date"
+              min={aujourdhui()}
+              value={champs.date_service}
+              onChange={maj('date_service')}
+              erreur={erreurs.date_service}
+              required
             />
-          )}
-        </div>
+            <Champ
+              label={choisie?.vol ? t.champs.heureVol : t.champs.heure}
+              type="time"
+              value={champs.heure}
+              onChange={maj('heure')}
+              erreur={erreurs.heure}
+              aide={vehicule ? t.vehicule.heure(vehicule.horaires[langue], vehicule.reservation[langue]) : undefined}
+            />
+            <Champ
+              label={t.champs.personnes}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={50}
+              value={champs.personnes}
+              onChange={maj('personnes')}
+              erreur={erreurs.personnes}
+              required
+            />
+            {choisie?.vol && (
+              <Champ
+                label={t.champs.vol}
+                value={champs.vol}
+                onChange={maj('vol')}
+                erreur={erreurs.vol}
+                maxLength={20}
+                autoCapitalize="characters"
+              />
+            )}
+          </div>
 
-        <div className="grid gap-2">
-          <Champ
-            label={t.champs.lieu}
-            aide={t.champs.lieuAide}
-            value={champs.lieu}
-            onChange={maj('lieu')}
-            erreur={erreurs.lieu}
-            maxLength={160}
-            required
-          />
-          {LOCALISATION_POSSIBLE && (
-            <div className="text-sm grid gap-1" aria-live="polite">
-              {position ? (
-                <>
-                  <p className="th-text-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin size={14} aria-hidden="true" style={{ color: 'var(--success)' }} />
-                      {t.champs.positionAjoutee(position.precision)}
-                    </span>
-                    <a href={lienCarte(position)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 th-text-1">
-                      {t.champs.positionVoir}
-                    </a>
-                    <button type="button" onClick={retirerPosition} className="underline underline-offset-2 th-text-2">
-                      {t.champs.positionRetirer}
-                    </button>
-                  </p>
-                  {position.precision !== null && position.precision > PRECISION_SUFFISANTE_M && (
-                    <p className="th-text-3">{t.champs.positionImprecise}</p>
-                  )}
-                </>
-              ) : (
-                <div>
-                  {/* `type="button"` : dans un formulaire, un bouton sans type l'enverrait.
-                      Pas de `chargement` non plus, son « Patientez… » n'existe qu'en français. */}
-                  <Button
-                    type="button"
-                    variante="secondaire"
-                    taille="sm"
-                    onClick={localiser}
-                    disabled={localisation === 'en_cours'}
-                    aria-busy={localisation === 'en_cours' || undefined}
-                    iconeAvant={<LocateFixed size={15} aria-hidden="true" />}
-                  >
-                    {localisation === 'en_cours' ? t.champs.positionEnCours : t.champs.positionBouton}
-                  </Button>
-                </div>
-              )}
-              {localisation === 'refusee' && <p style={{ color: 'var(--warning)' }}>{t.champs.positionRefusee}</p>}
-              {localisation === 'introuvable' && <p style={{ color: 'var(--warning)' }}>{t.champs.positionIntrouvable}</p>}
-            </div>
-          )}
-        </div>
+          <div className="grid gap-2">
+            <Champ
+              label={t.champs.lieu}
+              aide={t.champs.lieuAide}
+              value={champs.lieu}
+              onChange={maj('lieu')}
+              erreur={erreurs.lieu}
+              maxLength={160}
+              required
+            />
+            {LOCALISATION_POSSIBLE && (
+              <div className="text-sm grid gap-1" aria-live="polite">
+                {position ? (
+                  <>
+                    <p className="th-text-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin size={14} aria-hidden="true" style={{ color: 'var(--success)' }} />
+                        {t.champs.positionAjoutee(position.precision)}
+                      </span>
+                      <a href={lienCarte(position)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 th-text-1">
+                        {t.champs.positionVoir}
+                      </a>
+                      <button type="button" onClick={retirerPosition} className="underline underline-offset-2 th-text-2">
+                        {t.champs.positionRetirer}
+                      </button>
+                    </p>
+                    {position.precision !== null && position.precision > PRECISION_SUFFISANTE_M && (
+                      <p className="th-text-3">{t.champs.positionImprecise}</p>
+                    )}
+                  </>
+                ) : (
+                  <div>
+                    {/* `type="button"` : dans un formulaire, un bouton sans type l'enverrait.
+                        Pas de `chargement` non plus, son « Patientez… » n'existe qu'en français. */}
+                    <Button
+                      type="button"
+                      variante="secondaire"
+                      taille="sm"
+                      onClick={localiser}
+                      disabled={localisation === 'en_cours'}
+                      aria-busy={localisation === 'en_cours' || undefined}
+                      iconeAvant={<LocateFixed size={15} aria-hidden="true" />}
+                    >
+                      {localisation === 'en_cours' ? t.champs.positionEnCours : t.champs.positionBouton}
+                    </Button>
+                  </div>
+                )}
+                {localisation === 'refusee' && <p style={{ color: 'var(--warning)' }}>{t.champs.positionRefusee}</p>}
+                {localisation === 'introuvable' && <p style={{ color: 'var(--warning)' }}>{t.champs.positionIntrouvable}</p>}
+              </div>
+            )}
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Champ
-            label={t.champs.nom}
-            autoComplete="name"
-            value={champs.nom}
-            onChange={maj('nom')}
-            erreur={erreurs.nom}
-            maxLength={80}
-            required
+          <ChampZoneTexte
+            label={t.champs.message}
+            aide={t.champs.messageAide}
+            rows={3}
+            value={champs.message}
+            onChange={maj('message')}
+            erreur={erreurs.message}
+            maxLength={1000}
           />
-          <Champ
-            label={t.champs.telephone}
-            type="tel"
-            autoComplete="tel"
-            aide={t.champs.telephoneAide}
-            value={champs.telephone}
-            onChange={maj('telephone')}
-            erreur={erreurs.telephone}
-            maxLength={30}
-            required
-          />
-          <Champ
-            label={t.champs.email}
-            type="email"
-            autoComplete="email"
-            value={champs.email}
-            onChange={maj('email')}
-            erreur={erreurs.email}
-            maxLength={120}
-          />
-          <Champ
-            label={t.champs.delegation}
-            value={champs.delegation}
-            onChange={maj('delegation')}
-            erreur={erreurs.delegation}
-            maxLength={80}
-          />
-        </div>
+        </Etape>
 
-        <ChampZoneTexte
-          label={t.champs.message}
-          aide={t.champs.messageAide}
-          rows={3}
-          value={champs.message}
-          onChange={maj('message')}
-          erreur={erreurs.message}
-          maxLength={1000}
-        />
+        <Etape titre={t.groupes.joindre} fait={joignable}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Champ
+              label={t.champs.nom}
+              autoComplete="name"
+              value={champs.nom}
+              onChange={maj('nom')}
+              erreur={erreurs.nom}
+              maxLength={80}
+              required
+            />
+            <Champ
+              label={t.champs.telephone}
+              type="tel"
+              autoComplete="tel"
+              aide={t.champs.telephoneAide}
+              value={champs.telephone}
+              onChange={maj('telephone')}
+              erreur={erreurs.telephone}
+              maxLength={30}
+              required
+            />
+            <Champ
+              label={t.champs.email}
+              type="email"
+              autoComplete="email"
+              value={champs.email}
+              onChange={maj('email')}
+              erreur={erreurs.email}
+              maxLength={120}
+            />
+            <Champ
+              label={t.champs.delegation}
+              value={champs.delegation}
+              onChange={maj('delegation')}
+              erreur={erreurs.delegation}
+              maxLength={80}
+            />
+          </div>
+        </Etape>
 
         {/* Le champ piège. Hors de l'écran plutôt que `display: none`, que
             certains robots savent ignorer ; retiré du parcours au clavier et

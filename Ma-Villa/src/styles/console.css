@@ -1581,6 +1581,9 @@
 
 .achat-corps { display: flex; flex-direction: column; gap: var(--space-4); }
 .achat-champs { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-4); }
+/* Le formulaire de service en deux étapes : l'écart des champs à l'intérieur, de l'air entre elles. */
+.achat-champs > .parcours-etape { gap: var(--space-4); }
+.achat-champs > .parcours-etape + .parcours-etape { margin-top: var(--space-3); }
 
 .commande-resume { display: flex; align-items: center; gap: var(--space-3); }
 .commande-vignette {
@@ -1844,9 +1847,18 @@
   cursor: pointer;
   transition: border-color var(--dur) var(--ease),
               background var(--dur) var(--ease),
-              color var(--dur) var(--ease);
+              color var(--dur) var(--ease),
+              transform var(--dur-fast) var(--ease);
 }
-.categorie-pastille:hover { border-color: var(--border-strong); color: var(--text-1); }
+@media (hover: hover) and (pointer: fine) {
+  .categorie-pastille:hover { border-color: var(--border-strong); color: var(--text-1); }
+}
+/* La même réponse au doigt que les boutons (voir « Réponse au toucher » dans index.css). */
+.categorie-pastille:active {
+  transform: scale(0.985);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
+}
 .categorie-pastille.est-active {
   background: var(--accent);
   border-color: transparent;
@@ -2501,7 +2513,15 @@
 .fiche-vehicule { display: grid; gap: var(--space-5); margin-bottom: var(--space-6); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 860px) { .fiche-vehicule { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
 .fiche-vehicule-galerie { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.fiche-vehicule-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-md); background: var(--bg-elevated); }
+.fiche-vehicule-cadre { overflow: hidden; border-radius: var(--r-md); background: var(--bg-elevated); }
+.fiche-vehicule-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+  .fiche-vehicule-photo {
+    scale: calc(1.1 - .1 * var(--p, 1));
+    animation: photo-arrive 260ms var(--ease-out);
+  }
+}
+@keyframes photo-arrive { from { opacity: .3; } }
 .fiche-vehicule-vignettes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
 .fiche-vehicule-vignette { padding: 0; border: 2px solid transparent; border-radius: var(--r-sm); overflow: hidden; background: none; cursor: pointer; min-height: 44px; }
 .fiche-vehicule-vignette img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

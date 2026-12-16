@@ -4,6 +4,7 @@ import api from '../../services/api'
 import VillaCard from '../../components/VillaCard'
 import PageHeader from '../../components/PageHeader'
 import ScrollReveal from '../../components/ScrollReveal'
+import { TitreBascule } from '../../components/Effets'
 import BarreRecherche from '../../components/BarreRecherche'
 import Button from '../../components/ui/Button'
 import FiltresActifs from '../../components/recherche/FiltresActifs'
@@ -210,11 +211,17 @@ export default function Villas() {
           <p className="text-xs uppercase tracking-widest font-semibold mb-1" style={{ color: 'var(--accent)' }}>
             {pluriel ?? t.toutesAnnonces}
           </p>
-          <h1 className="text-xl md:text-3xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }}>
-            {pluriel
+          {/* Même voix que les autres pages de tête : la fonte d'affichage, à la
+              taille d'un h2 pour ne pas repousser la première annonce au téléphone. */}
+          <TitreBascule
+            as="h1"
+            immediat
+            avant={pluriel
               ? (filtres.ville ? t.categorieA(pluriel, filtres.ville) : t.categorieSenegal(pluriel))
               : t.disponibles}
-          </h1>
+            className="th-text-1"
+            style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}
+          />
         </div>
 
         {/* Changer de catégorie sans repasser par l'accueil : c'est la

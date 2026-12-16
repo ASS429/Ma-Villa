@@ -74,6 +74,8 @@ const fr = {
     message: 'Précisions (facultatif)',
     messageAide: 'Un régime alimentaire, un siège enfant, votre programme…',
   },
+  /** Le formulaire en deux temps : ce qu'on demande, puis comment répondre. */
+  groupes: { demande: 'Ce qu’il vous faut', joindre: 'Pour vous répondre' },
   choisirService: 'Choisissez un service',
   requis: 'Ce champ est requis.',
   telephoneCourt: 'Ce numéro est trop court.',
@@ -187,6 +189,7 @@ const en: typeof fr = {
     message: 'Details (optional)',
     messageAide: 'A diet, a child seat, your schedule…',
   },
+  groupes: { demande: 'What you need', joindre: 'How to reach you' },
   choisirService: 'Choose a service',
   requis: 'This field is required.',
   telephoneCourt: 'This number is too short.',
