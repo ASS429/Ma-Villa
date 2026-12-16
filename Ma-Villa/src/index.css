@@ -3050,6 +3050,13 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .proprio-nuit {
   margin-top: var(--space-9);  /* la villa déborde au-dessus de la bande */
   padding-bottom: var(--space-8);
+  background: linear-gradient(180deg, var(--ciel-nuit-haut), var(--ciel-nuit-bas));
+}
+.proprio-nuit-grille { display: grid; gap: var(--space-6); }
+/* Les étoiles fixes, sur un calque à elles pour s'allumer avec la nuit. */
+.proprio-nuit-grille::before {
+  content: '';
+  pointer-events: none;
   background:
     radial-gradient(1.5px 1.5px at 8% 30%, var(--ciel-etoile), transparent),
     radial-gradient(1px 1px at 22% 12%, var(--ciel-etoile), transparent),
@@ -3057,10 +3064,8 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
     radial-gradient(1px 1px at 55% 22%, var(--ciel-etoile), transparent),
     radial-gradient(1.5px 1.5px at 71% 48%, var(--ciel-etoile), transparent),
     radial-gradient(1px 1px at 93% 70%, var(--ciel-etoile), transparent),
-    radial-gradient(1px 1px at 4% 82%, var(--ciel-etoile), transparent),
-    linear-gradient(180deg, var(--ciel-nuit-haut), var(--ciel-nuit-bas));
+    radial-gradient(1px 1px at 4% 82%, var(--ciel-etoile), transparent);
 }
-.proprio-nuit-grille { display: grid; gap: var(--space-6); }
 .proprio-nuit-villa {
   display: block;
   width: min(100%, 30rem);
@@ -3089,7 +3094,8 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
    part, sous le contenu (`::before` ; `::after` est au projecteur). */
 @layer components {
   .proprio-nuit { position: relative; isolation: isolate; }
-  .proprio-nuit::before { position: absolute; inset: 0; z-index: -1; }
+  .proprio-nuit::before,
+  .proprio-nuit-grille::before { position: absolute; inset: 0; z-index: -1; }
   .proprio-nuit-villa,
   .proprio-nuit-image { position: relative; }
   .proprio-nuit-soir { position: absolute; inset: 0; }
@@ -3124,6 +3130,12 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
       radial-gradient(1.5px 1.5px at 11% 62%, var(--ciel-etoile), transparent);
     animation: scintiller 5s ease-in-out infinite;
   }
+  /* Les étoiles s'allument avec la nuit : les fixes d'abord, puis celles qui
+     scintillent, quand la villa est presque noire. Sur ces dernières,
+     `opacity` est au scintillement : l'allumage passe par `filter`, sur le
+     même calque. */
+  .proprio-nuit-grille::before { opacity: clamp(0, (var(--p, 1) - .4) / .5, 1); }
+  .proprio-nuit::before { filter: opacity(clamp(0, (var(--p, 1) - .6) / .4, 1)); }
 }
 @keyframes scintiller {
   0%, 100% { opacity: .25; }
