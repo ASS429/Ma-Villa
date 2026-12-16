@@ -16,6 +16,11 @@ import ScrollReveal from './components/ScrollReveal'
 import CartesCategories from './components/recherche/CartesCategories'
 import Destinations from './components/Destinations'
 import UneJournee from './components/UneJournee'
+import atoutSenegal from './assets/atouts/atout-senegal.webp'
+import atoutRelues from './assets/atouts/atout-relues.webp'
+import atoutAvis from './assets/atouts/atout-avis.webp'
+import nuit720 from './assets/journee/villa-nuit-720.webp'
+import nuit1080 from './assets/journee/villa-nuit-1080.webp'
 import Footer from './components/Footer'
 import NavigationBasse from './components/app/NavigationBasse'
 import ContactFlottant from './components/app/ContactFlottant'
@@ -225,10 +230,13 @@ function CommentCaMarche() {
     <section className="px-6 md:px-12 lg:px-16 py-20" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="max-w-6xl mx-auto">
         <ScrollReveal>
-          <p className="text-xs mb-2 uppercase tracking-widest font-semibold" style={{ color: 'var(--accent)' }}>
+          <p
+            className="mb-2"
+            style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase', color: 'var(--accent)' }}
+          >
             {t.eyebrow}
           </p>
-          <h2 className="text-3xl md:text-4xl font-normal th-text-1 mb-10" style={{ letterSpacing: '-0.02em' }}>
+          <h2 className="th-text-1 mb-10" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}>
             {t.titre}
           </h2>
         </ScrollReveal>
@@ -244,13 +252,7 @@ function CommentCaMarche() {
               className="recit-etape rounded-2xl px-6 py-8"
               style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
             >
-              <div
-                className="recit-numero w-11 h-11 rounded-xl flex items-center justify-center mb-5 font-semibold"
-                data-n={n}
-                style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}
-              >
-                {n}
-              </div>
+              <div className="recit-numero etape-chiffre mb-4" data-n={n}>{n}</div>
               <p className="font-semibold mb-2 th-text-1">{titre}</p>
               <p className="text-sm th-text-2 leading-relaxed">{texte}</p>
             </li>
@@ -265,36 +267,18 @@ function CommentCaMarche() {
 
 function Features() {
   const textes = TEXTES_ACCUEIL[useLangue().langue].arguments
-  const icones = [
-    {
-      svg: <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3c-4.97 0-9 4.03-9 9 0 2.39.94 4.57 2.46 6.18M12 3c4.97 0 9 4.03 9 9 0 2.39-.94 4.57-2.46 6.18M12 3v18M3 12h18" /></svg>,
-    },
-    {
-      svg: <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>,
-    },
-    {
-      svg: <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 8v-.5A2.5 2.5 0 0013.5 5h-3A2.5 2.5 0 008 7.5v9a2.5 2.5 0 002.5 2.5h3a2.5 2.5 0 002.5-2.5V16M12 12h9m0 0l-2.5-2.5M21 12l-2.5 2.5" /></svg>,
-    },
-  ]
-  const features = icones.map(({ svg }, i) => ({ svg, ...textes[i] }))
+  const features = [atoutSenegal, atoutRelues, atoutAvis].map((image, i) => ({ image, ...textes[i] }))
 
+  // Les objets viennent de illustrations/icones.py (Blender), comme la villa de
+  // la journée : on les reconnaît sans lire. Décoratifs, donc alt vide.
   return (
-    <section className="px-6 md:px-12 lg:px-16 py-20" style={{ borderTop: '1px solid var(--border)' }}>
+    <section className="px-6 md:px-12 lg:px-16 pt-24 pb-20" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="max-w-6xl mx-auto">
-        <ScrollReveal className="sr-stagger grid grid-cols-1 md:grid-cols-3 gap-5">
-          {features.map(({ svg, label, sub }) => (
-            <div
-              key={label}
-              className="rounded-2xl px-6 py-8 transition-all hover:-translate-y-1"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
-            >
-              <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
-                style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}
-              >
-                {svg}
-              </div>
-              <p className="font-semibold mb-2 th-text-1">{label}</p>
+        <ScrollReveal className="sr-stagger grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-16">
+          {features.map(({ image, label, sub }) => (
+            <div key={label} className="atout">
+              <img src={image} alt="" width={336} height={336} loading="lazy" decoding="async" className="atout-objet" />
+              <p className="atout-titre">{label}</p>
               <p className="text-sm th-text-2 leading-relaxed">{sub}</p>
             </div>
           ))}
@@ -314,19 +298,26 @@ function AppelProprietaires() {
   // propriétaire distrait ouvrait un compte client, puis l'espace de
   // publication le renvoyait à son tableau de bord (tour du 31 octobre 2026).
   const cible = user?.role === 'proprietaire' ? '/dashboard/villas/nouvelle' : lien('/register?role=proprietaire')
+  // La villa de 23 h (« Une journée au Sénégal ») : mêmes fichiers, déjà en
+  // cache pour qui a fait défiler la journée.
   return (
-    <section className="px-6 md:px-12 lg:px-16 py-20" style={{ borderTop: '1px solid var(--border)' }}>
-      <div className="max-w-6xl mx-auto">
-        <ScrollReveal className="rounded-2xl px-6 py-12 md:px-12 text-center th-card">
-          <p className="text-xs mb-3 uppercase tracking-widest font-semibold" style={{ color: 'var(--accent)' }}>
-            {t.eyebrow}
-          </p>
-          <h2 className="text-3xl md:text-4xl font-normal th-text-1 mb-4" style={{ letterSpacing: '-0.02em' }}>
-            {t.titre}
-          </h2>
-          <p className="text-sm th-text-2 max-w-xl mx-auto mb-8 leading-relaxed">
-            {t.texte}
-          </p>
+    <section className="proprio-nuit px-6 md:px-12 lg:px-16">
+      <div className="proprio-nuit-grille max-w-6xl mx-auto">
+        <img
+          src={nuit720}
+          srcSet={`${nuit720} 720w, ${nuit1080} 1080w`}
+          sizes="(min-width: 768px) 46vw, 92vw"
+          width={1080}
+          height={831}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="proprio-nuit-villa"
+        />
+        <ScrollReveal className="proprio-nuit-texte">
+          <p className="proprio-nuit-eyebrow">{t.eyebrow}</p>
+          <h2 className="proprio-nuit-titre">{t.titre}</h2>
+          <p className="proprio-nuit-intro">{t.texte}</p>
           {/* Seul endroit où « Publier mon hébergement » prend l'accent : c'est la
               section qui lui est consacrée, donc la conversion du parcours en
               cours. Ailleurs, elle reste secondaire pour ne pas détourner la

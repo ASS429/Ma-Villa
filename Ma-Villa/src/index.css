@@ -50,6 +50,8 @@
   --ciel-nuit-haut:  #0B1230;  --ciel-nuit-bas:  #26335F;
   --astre-jour:      #FFD873;  --astre-soir:     #FF9A4D;
   --ciel-etoile:     #FFFFFF;
+  /* L'encre de la bande de nuit des propriétaires, sur ce même ciel. */
+  --nuit-texte:      #F4EEE4;  --nuit-texte-2:    #C9CEE3;
   /* Les séries des graphiques du pilotage, dans cet ordre. Validées contre le
      fond clair : daltonisme (ΔE ≥ 16), vision normale (ΔE ≥ 24), contraste ≥ 3:1. */
   --serie-1:       #C4622D;
@@ -2282,6 +2284,72 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   .journee-moments { grid-column: 1; grid-row: 1; padding: 0; }
   .journee-moment { display: flex; align-items: center; min-height: 90vh; padding: 0; }
   .journee-moment:last-child { min-height: 100vh; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   LE BAS DE L'ACCUEIL (16 déc.) — étapes, atouts, propriétaires
+
+   Même langue que la journée : grands chiffres de la fonte display, objets
+   rendus dans Blender (illustrations/icones.py), et la villa de 23 h pour
+   finir, posée à cheval sur une bande de nuit.
+   ════════════════════════════════════════════════════════════════ */
+
+.etape-chiffre {
+  width: 44px;                 /* le fil du téléphone part de son milieu */
+  text-align: center;
+  font: 300 72px/.9 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: var(--accent);
+}
+
+.atout {
+  padding: 0 var(--space-5) var(--space-6);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.atout-objet { display: block; width: 112px; height: 112px; margin: -56px 0 var(--space-3) -10px; }
+.atout-titre { margin: 0 0 var(--space-2); font: 400 26px/1.15 var(--font-display); letter-spacing: -0.01em; color: var(--text-1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .atout-objet { transition: transform .4s var(--ease-out); }
+  .atout:hover .atout-objet { transform: translateY(-6px) rotate(-4deg); }
+}
+
+.proprio-nuit {
+  margin-top: var(--space-9);  /* la villa déborde au-dessus de la bande */
+  padding-bottom: var(--space-8);
+  background:
+    radial-gradient(1.5px 1.5px at 8% 30%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 22% 12%, var(--ciel-etoile), transparent),
+    radial-gradient(1.5px 1.5px at 37% 64%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 55% 22%, var(--ciel-etoile), transparent),
+    radial-gradient(1.5px 1.5px at 71% 48%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 93% 70%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 4% 82%, var(--ciel-etoile), transparent),
+    linear-gradient(180deg, var(--ciel-nuit-haut), var(--ciel-nuit-bas));
+}
+.proprio-nuit-grille { display: grid; gap: var(--space-6); }
+.proprio-nuit-villa {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  margin: calc(-1 * var(--space-9)) auto 0;
+}
+.proprio-nuit-eyebrow {
+  margin: 0 0 var(--space-3);
+  font: var(--t-eyebrow);
+  letter-spacing: var(--t-eyebrow-ls);
+  text-transform: uppercase;
+  color: var(--astre-jour);
+}
+.proprio-nuit-titre { margin: 0; max-width: 15ch; font: var(--t-h1); letter-spacing: var(--t-h1-ls); color: var(--nuit-texte); }
+.proprio-nuit-intro { margin: var(--space-4) 0 var(--space-6); max-width: 34rem; font: var(--t-body-lg); color: var(--nuit-texte-2); }
+
+@media (min-width: 768px) {
+  .proprio-nuit { padding-top: var(--space-8); }
+  .proprio-nuit-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-8); }
+  .proprio-nuit-villa { order: 2; align-self: start; width: 100%; margin: calc(-1 * (var(--space-9) + var(--space-8))) 0 0; }
 }
 
 /* ════════════════════════════════════════════════════════════════

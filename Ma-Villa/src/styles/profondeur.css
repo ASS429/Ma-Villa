@@ -536,15 +536,15 @@
       animation-range: 0 85vh;
     }
 
+    /* Le chiffre attend en filigrane et se remplit d'accent (16 déc.). */
+    .recit-etapes .recit-numero { color: var(--border-strong); }
     .recit-numero::after {
       content: attr(data-n) / "";
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
-      border-radius: inherit;
-      background: var(--accent);
-      color: var(--on-accent);
+      color: var(--accent);
       opacity: 0;
       animation: allumer linear both;
       animation-timeline: view();
