@@ -3090,13 +3090,27 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 @layer components {
   .proprio-nuit { position: relative; isolation: isolate; }
   .proprio-nuit::before { position: absolute; inset: 0; z-index: -1; }
+  .proprio-nuit-villa,
+  .proprio-nuit-image { position: relative; }
+  .proprio-nuit-soir { position: absolute; inset: 0; }
 }
+.proprio-nuit-villa img { width: 100%; height: auto; }
+.proprio-nuit-image { display: block; }
+/* Le soir ne sert qu’au fondu : en mouvement réduit, seule la nuit se montre.
+   Le fichier est celui de « Une journée », déjà chargé plus haut. */
+.proprio-nuit-soir { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .proprio-nuit-villa {
     transform-origin: 50% 100%;
     translate: 0 calc((1 - var(--p, 1)) * 64px);
     scale: calc(.9 + var(--p, 1) * .1);
   }
+  /* La nuit tombe pendant la montée : le soir reste opaque dessous, la nuit
+     se pose dessus (deux images à fond transparent fondues l'une dans
+     l'autre laisseraient voir le ciel au travers, à mi-chemin). */
+  .proprio-nuit-soir { display: block; }
+  .proprio-nuit-image { opacity: clamp(0, (var(--p, 1) - .25) / .65, 1); }
   .proprio-nuit::before {
     content: '';
     pointer-events: none;

@@ -22,6 +22,8 @@ import atoutRelues from './assets/atouts/atout-relues.webp'
 import atoutAvis from './assets/atouts/atout-avis.webp'
 import nuit720 from './assets/journee/villa-nuit-720.webp'
 import nuit1080 from './assets/journee/villa-nuit-1080.webp'
+import soir720 from './assets/journee/villa-soir-720.webp'
+import soir1080 from './assets/journee/villa-soir-1080.webp'
 import Footer from './components/Footer'
 import NavigationBasse from './components/app/NavigationBasse'
 import ContactFlottant from './components/app/ContactFlottant'
@@ -317,17 +319,32 @@ function AppelProprietaires() {
   return (
     <section ref={section} className="proprio-nuit px-6 md:px-12 lg:px-16" data-projecteur="nuit">
       <div className="proprio-nuit-grille max-w-6xl mx-auto">
-        <img
-          src={nuit720}
-          srcSet={`${nuit720} 720w, ${nuit1080} 1080w`}
-          sizes="(min-width: 768px) 46vw, 92vw"
-          width={1080}
-          height={831}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="proprio-nuit-villa"
-        />
+        {/* Le soir dessous, la nuit qui tombe dessus en montant (index.css) :
+            c'est la seule qui s'affiche quand le mouvement est réduit. */}
+        <div className="proprio-nuit-villa">
+          <img
+            src={soir720}
+            srcSet={`${soir720} 720w, ${soir1080} 1080w`}
+            sizes="(min-width: 768px) 46vw, 92vw"
+            width={1080}
+            height={831}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="proprio-nuit-soir"
+          />
+          <img
+            src={nuit720}
+            srcSet={`${nuit720} 720w, ${nuit1080} 1080w`}
+            sizes="(min-width: 768px) 46vw, 92vw"
+            width={1080}
+            height={831}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="proprio-nuit-image"
+          />
+        </div>
         <ScrollReveal className="proprio-nuit-texte">
           <p className="proprio-nuit-eyebrow">{t.eyebrow}</p>
           <TitreBascule avant={t.titre} className="proprio-nuit-titre" />
