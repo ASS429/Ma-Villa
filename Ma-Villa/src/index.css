@@ -2408,18 +2408,47 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   margin: var(--space-4) calc(-1 * var(--space-3)) 0;
   border-radius: var(--r-lg);
   overflow: hidden;
-  background: var(--ciel-nuit-haut);
   box-shadow: var(--shadow-xl);
 }
-.auth-photo > * { grid-area: 1 / 1; min-height: 0; }
-.auth-photo img { width: 100%; height: 100%; object-fit: cover; }
-.auth-photo-texte {
-  align-self: end;
-  padding: var(--space-6) var(--space-5) var(--space-4);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ciel-nuit-haut) 82%, transparent));
+/* La villa est une maquette détourée : entière, posée sur le ciel de son
+   heure, jamais recadrée (en `cover`, la bande haute n'en montrait qu'un pan
+   de mur, sur un ciel de nuit même le matin). */
+.auth-ciel-matin {
+  --auth-encre: var(--ciel-nuit-haut);
+  --auth-encre-2: var(--ciel-nuit-bas);
+  background:
+    radial-gradient(circle at var(--astre-x, 84%) var(--astre-y, 16%), var(--astre-jour) 0 14px, transparent 15px),
+    linear-gradient(180deg, var(--ciel-matin-haut), var(--ciel-matin-bas));
 }
-.auth-photo-titre { margin: 0; font: var(--t-h2); letter-spacing: var(--t-h2-ls); color: var(--nuit-texte); }
-.auth-photo-sous-titre { margin: var(--space-1) 0 0; font: var(--t-body-sm); color: var(--nuit-texte-2); }
+.auth-ciel-soir {
+  --auth-encre: var(--nuit-texte);
+  --auth-encre-2: var(--nuit-texte-2);
+  background:
+    radial-gradient(circle at var(--astre-x, 84%) var(--astre-y, 40%), var(--astre-soir) 0 16px, transparent 17px),
+    linear-gradient(180deg, var(--ciel-soir-haut) 35%, var(--ciel-soir-bas));
+}
+.auth-ciel-nuit {
+  --auth-encre: var(--nuit-texte);
+  --auth-encre-2: var(--nuit-texte-2);
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 62% 12%, var(--ciel-etoile), transparent),
+    radial-gradient(1.5px 1.5px at 84% 30%, var(--ciel-etoile), transparent),
+    radial-gradient(1px 1px at 40% 40%, var(--ciel-etoile), transparent),
+    linear-gradient(180deg, var(--ciel-nuit-haut), var(--ciel-nuit-bas));
+}
+.auth-photo > * { grid-area: 1 / 1; min-height: 0; }
+.auth-photo img {
+  justify-self: end;
+  align-self: end;
+  width: 55%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.auth-photo-texte { align-self: start; max-width: 55%; padding: var(--space-4) var(--space-5); }
+.auth-photo-titre { margin: 0; font: var(--t-h2); letter-spacing: var(--t-h2-ls); color: var(--auth-encre); }
+.auth-photo-sous-titre { margin: var(--space-1) 0 0; font: var(--t-body-sm); color: var(--auth-encre-2); }
 
 .auth-formulaire { padding: var(--space-6) var(--space-5); }
 
@@ -2458,8 +2487,17 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
     height: auto;
     margin: calc(-1 * var(--space-6)) 0;
   }
-  .auth-photo-texte { padding: var(--space-7) var(--space-6) var(--space-6); }
-  .auth-formulaire { padding: var(--space-7); }
+  .auth-photo img {
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-7);
+    object-position: center bottom;
+  }
+  .auth-photo-texte { max-width: none; padding: var(--space-8) var(--space-6) 0; }
+  /* L'astre sous le mot d'accueil, pas dessus. */
+  .auth-photo { --astre-x: 76%; --astre-y: 34%; }
+  /* Assez serré pour que le bouton tienne sur un portable de 768 px de haut. */
+  .auth-formulaire { padding: var(--space-6) var(--space-7); }
 }
 
 /* ════════════════════════════════════════════════════════════════

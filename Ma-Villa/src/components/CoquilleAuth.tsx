@@ -27,7 +27,12 @@ function IconMoon() {
 
 type Carte = 'connexion' | 'inscription'
 
-const PHOTOS: Record<Carte | 'autre', string> = { connexion: villaSoir, inscription: villaMatin, autre: villaNuit }
+/** La villa de « Une journée au Sénégal », entière sur le ciel de son heure. */
+const SCENES: Record<Carte | 'autre', [string, string]> = {
+  connexion: [villaSoir, 'soir'],
+  inscription: [villaMatin, 'matin'],
+  autre: [villaNuit, 'nuit'],
+}
 
 /**
  * Cadre commun aux écrans d'authentification.
@@ -35,8 +40,9 @@ const PHOTOS: Record<Carte | 'autre', string> = { connexion: villaSoir, inscript
  * 16 décembre 2026, d'après « CSS Logins #20 » (frontendjoe) : une carte en
  * trois bandes. À gauche, un rail porte le logo et les deux chemins,
  * Connexion et Inscription, avec une barre qui marque celui de l'écran. Au
- * milieu, une photo de la villa de « Une journée au Sénégal » dépasse de la
- * carte en haut et en bas, avec un mot d'accueil. À droite, le formulaire.
+ * milieu, la villa de « Une journée au Sénégal », entière sur le ciel de son
+ * heure (le soir pour revenir, le matin pour commencer), dépasse de la carte
+ * en haut et en bas, avec un mot d'accueil. À droite, le formulaire.
  * Au téléphone, le rail devient deux onglets et la photo un bandeau.
  *
  * Passer d'un chemin à l'autre garde ce qui faisait le paquet de cartes du
@@ -80,6 +86,7 @@ export default function CoquilleAuth({
     { cle: 'inscription' as const, vers: lien('/register'), Icone: UserPlus, sens: 'bas' as const },
   ]
   const accueil = carte && t.accueil[carte]
+  const [image, moment] = SCENES[carte ?? 'autre']
 
   return (
     <div className="coquille-auth min-h-screen flex items-center justify-center px-4 py-12 relative">
@@ -92,7 +99,8 @@ export default function CoquilleAuth({
         {isDark ? <IconSun /> : <IconMoon />}
       </button>
 
-      <div className="auth-carte relative z-10">
+      {/* La bulle de contact s'efface tant qu'elle passerait sur la carte. */}
+      <div className="auth-carte relative z-10" data-evite-flottant>
         <nav className="auth-rail" aria-label={t.compte}>
           <Marque taille="sm" className="auth-rail-marque" />
           {onglets.map(({ cle, vers, Icone, sens }) => (
@@ -110,8 +118,8 @@ export default function CoquilleAuth({
           {carte && <span className={`auth-barre auth-barre-${carte}`} aria-hidden="true" />}
         </nav>
 
-        <div className="auth-photo">
-          <img src={PHOTOS[carte ?? 'autre']} alt="" decoding="async" />
+        <div className={`auth-photo auth-ciel-${moment}`}>
+          <img src={image} alt="" decoding="async" />
           {accueil && (
             <div className="auth-photo-texte">
               <p className="auth-photo-titre">{accueil[0]}</p>
@@ -121,7 +129,7 @@ export default function CoquilleAuth({
         </div>
 
         <div className="auth-formulaire">
-          <h1 className="text-2xl font-semibold mb-1 th-text-1">{titre}</h1>
+          <h1 className={`text-2xl font-semibold th-text-1 ${sousTitre ? 'mb-1' : 'mb-6'}`}>{titre}</h1>
           {sousTitre && <p className="text-sm mb-8 th-text-2">{sousTitre}</p>}
           {children}
           {pied && <div className="text-center text-sm mt-6 th-text-2">{pied}</div>}

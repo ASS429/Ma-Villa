@@ -66,7 +66,6 @@ export default function Register() {
   return (
     <CoquilleAuth
       titre={t.titre}
-      sousTitre={t.sousTitre}
       carte="inscription"
     >
       <Seo
