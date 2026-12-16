@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
 import Seo from '../../components/Seo'
 import Footer from '../../components/Footer'
+import { TitreBascule } from '../../components/Effets'
 import { DOCUMENTS, TEXTES_PROVISOIRES, type DocumentLegal } from './contenu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_DIVERS } from '../../i18n/divers'
@@ -47,12 +48,13 @@ export default function PageLegale({ document }: { document: DocumentLegal['cle'
       {/* Le texte lui-même est en français : `lang` le dit au lecteur d'écran,
           qui le prononcerait sinon avec l'accent anglais de la page. */}
       <article className="max-w-3xl mx-auto px-6 py-12 md:py-16" lang="fr">
-        <h1
+        <TitreBascule
+          as="h1"
+          immediat
+          avant={doc.titre}
           className="text-3xl md:text-4xl font-normal th-text-1 mb-3"
           style={{ letterSpacing: '-0.02em', fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-        >
-          {doc.titre}
-        </h1>
+        />
         <p className="text-sm th-text-3 mb-8">{TEXTES_DIVERS.fr.legal.miseAJour} {doc.miseAJour}</p>
 
         {TEXTES_PROVISOIRES && (

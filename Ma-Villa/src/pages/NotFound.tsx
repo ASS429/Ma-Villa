@@ -5,6 +5,8 @@ import PageHeader from '../components/PageHeader'
 import Footer from '../components/Footer'
 import Seo from '../components/Seo'
 import VillaCard from '../components/VillaCard'
+import ScrollReveal from '../components/ScrollReveal'
+import { TitreBascule } from '../components/Effets'
 import api from '../services/api'
 import { versPage } from '../lib/page'
 import { useLangue } from '../i18n/langue'
@@ -130,12 +132,13 @@ export default function NotFound() {
           {t.eyebrow}
         </p>
 
-        <h1
+        <TitreBascule
+          as="h1"
+          immediat
+          avant={t.titre}
           className="th-text-1 mb-4"
           style={{ font: 'var(--t-h1)', letterSpacing: 'var(--t-h1-ls)' }}
-        >
-          {t.titre}
-        </h1>
+        />
 
         <p className="th-text-2 mb-8" style={{ font: 'var(--t-body)', maxWidth: '52ch' }}>
           {t.texte}
@@ -177,9 +180,9 @@ export default function NotFound() {
             {ville ? t.semblables(ville) : t.vedette}
           </h2>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ScrollReveal className="sr-stagger grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {semblables.map((villa) => <VillaCard key={villa.id} villa={villa} />)}
-          </div>
+          </ScrollReveal>
         </section>
       )}
 
