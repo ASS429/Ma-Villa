@@ -6,7 +6,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
 import { useRequete } from '../../lib/useRequete'
-import { fcfaCourt, dateCourte } from '../../lib/format'
+import { fcfaCourt, dateCourte, nuits } from '../../lib/format'
 import { ButtonLink } from '../../components/ui/Button'
 
 interface Reservation {
@@ -15,7 +15,8 @@ interface Reservation {
   date_debut: string
   date_fin: string
   montant_total: number | string
-  logement?: { nom: string; villa?: { nom: string } }
+  /** `photos` : la première seulement, servie par la liste des réservations. */
+  logement?: { nom: string; villa?: { id?: number; nom: string; photos?: { url: string }[] } }
   paiement?: { statut: string } | null
 }
 
@@ -129,6 +130,9 @@ export default function Dashboard() {
     .sort((a, b) => a.date_debut.localeCompare(b.date_debut))[0]
 
   const sejourEnCours = Boolean(prochain && prochain.date_debut <= aujourdhui)
+  const villaProchaine = prochain?.logement?.villa
+  const photoProchaine = villaProchaine?.id ? villaProchaine.photos?.[0] : undefined
+  const joursAvant = prochain && !sejourEnCours ? nuits(aujourdhui, prochain.date_debut) : 0
 
   const encaisse = confirmees.reduce((s, r) => s + Number(r.montant_total || 0), 0)
   const villasPubliees = (villas ?? []).filter((v) => v.statut === 'validee').length
@@ -231,10 +235,22 @@ export default function Dashboard() {
           <h2 className="panneau-titre">
             <CalendarDays size={16} /> {sejourEnCours ? 'Séjour en cours' : 'Prochain séjour'}
           </h2>
+          {photoProchaine && (
+            <Link
+              to={`/hebergements/${villaProchaine?.id}/`}
+              className="prochain-photo"
+              aria-label={`Voir l'annonce ${villaProchaine?.nom ?? ''}`}
+            >
+              <img src={photoProchaine.url} alt="" loading="lazy" />
+            </Link>
+          )}
           <div className="prochain">
             <div>
               <p className="prochain-nom">{prochain.logement?.villa?.nom ?? 'Villa'}</p>
               <p className="prochain-detail">{prochain.logement?.nom}</p>
+              {joursAvant > 0 && (
+                <p className="prochain-compte">{joursAvant === 1 ? 'Demain' : `Dans ${joursAvant} jours`}</p>
+              )}
             </div>
             <div className="prochain-dates">
               <span>{dateCourte(prochain.date_debut)}</span>

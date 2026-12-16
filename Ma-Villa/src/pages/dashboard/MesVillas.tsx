@@ -13,6 +13,7 @@ interface Villa {
   statut: 'brouillon' | 'en_attente' | 'validee' | 'rejetee'
   telephone: string
   created_at: string
+  photos?: { url: string }[]
 }
 
 /* Tons issus du composant Badge, donc des tokens : les couleurs Tailwind
@@ -92,7 +93,9 @@ export default function MesVillas() {
                   : `/dashboard/villas/${villa.id}`}
                 className="panneau raccourci"
               >
-                <span className="chiffre-icone" aria-hidden="true"><Building2 size={16} /></span>
+                {villa.photos?.[0]
+                  ? <img className="vignette-lieu" src={villa.photos[0].url} alt="" loading="lazy" width={56} height={56} />
+                  : <span className="chiffre-icone" aria-hidden="true"><Building2 size={16} /></span>}
 
                 <span className="raccourci-texte">
                   <span className="raccourci-titre">{villa.nom}</span>

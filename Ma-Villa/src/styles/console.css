@@ -766,6 +766,27 @@
   font-variant-numeric: tabular-nums;
 }
 .prochain-dates svg { flex: none; }
+.prochain-compte { margin: var(--space-1) 0 0; font: var(--t-body-sm); font-weight: 600; color: var(--accent); }
+
+/* Le lieu avant son nom : la photo du logement ouvre le prochain séjour et
+   mène à l'annonce. Elle se pose comme celle du héros. */
+.prochain-photo {
+  display: block;
+  margin-bottom: var(--space-4);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  aspect-ratio: 16 / 7;
+  background: var(--bg-elevated);
+}
+.prochain-photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 768px) { .prochain-photo { aspect-ratio: 3 / 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .prochain-photo img { animation: hero-se-pose 1.2s var(--ease-out) backwards; }
+  @media (hover: hover) and (pointer: fine) {
+    .prochain-photo img { transition: scale var(--dur) var(--ease-out); }
+    .prochain-photo:hover img { scale: 1.03; }
+  }
+}
 
 /* ── Carte de réservation ─────────────────────────────────────── */
 
@@ -789,9 +810,20 @@
   font: var(--t-body);
   font-weight: 600;
   color: var(--text-1);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* Deux lignes : à côté de la vignette, une seule coupait le nom au premier mot. */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 .reservation-logement { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
+/* Le lieu en vignette, sur les réservations et la liste du propriétaire. */
+.vignette-lieu { flex: none; width: 56px; height: 56px; border-radius: var(--r-sm); object-fit: cover; background: var(--bg-elevated); }
+@media (max-width: 399px) { .vignette-lieu { width: 40px; height: 40px; } }
+/* 320 px : le badge passe sous le nom plutôt que de le réduire à un mot par
+   ligne ; le propriétaire, qui connaît ses annonces, se passe de la photo. */
+@media (max-width: 359px) {
+  .reservation-haut:has(> .vignette-lieu) { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
+  .reservation-haut:has(> .vignette-lieu) > :last-child { grid-column: 2; justify-self: start; }
+  .raccourci .vignette-lieu { display: none; }
+}
 
 .reservation-faits {
   display: flex;

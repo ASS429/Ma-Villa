@@ -42,10 +42,14 @@ class ReservationController extends Controller
         // qu'une fois la réservation confirmée, via `revelerLesCoordonnees()`.
         $client = 'client:id,name,email';
 
+        // Une photo par logement, la première : l'espace personnel montre où
+        // l'on va, pas seulement son nom. La limite vaut par villa (Laravel 11+).
+        $couverture = ['logement.villa.photos' => fn ($q) => $q->select(['id', 'photoable_id', 'photoable_type', 'url', 'alt', 'ordre'])->limit(1)];
+
         $reservations = $user->role === 'proprietaire'
             ? Reservation::whereHas('logement.villa', fn($q) => $q->where('user_id', $user->id))
-                ->with(['logement.villa', 'tarif', $client, $paiement])->get()
-            : $user->reservations()->with(['logement.villa', 'tarif', $paiement])->get();
+                ->with(['logement.villa', 'tarif', $client, $paiement, ...$couverture])->get()
+            : $user->reservations()->with(['logement.villa', 'tarif', $paiement, ...$couverture])->get();
 
         $reservations->each(function (Reservation $r) use ($user) {
             $this->revelerLesCoordonnees($r, $user);

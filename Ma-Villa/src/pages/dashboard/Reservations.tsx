@@ -29,7 +29,7 @@ interface Reservation {
   /** Nul pour un client qui a réglé auprès de l'équipe sans avoir de compte. */
   user_id?: number | null
   client?: { id: number | null; name: string; email: string | null; phone?: string | null }
-  logement: { nom: string; villa: { id: number; nom: string; encaisse_par_la_plateforme?: boolean } }
+  logement: { nom: string; villa: { id: number; nom: string; encaisse_par_la_plateforme?: boolean; photos?: { url: string }[] } }
   tarif: { type_tarif: TypeTarif }
   paiement?: {
     statut: 'en_attente' | 'reussi' | 'echoue'
@@ -221,6 +221,9 @@ export default function Reservations() {
             return (
               <article key={r.id} className={`panneau reservation est-${r.statut}`}>
                 <div className="reservation-haut">
+                  {r.logement.villa.photos?.[0] && (
+                    <img className="vignette-lieu" src={r.logement.villa.photos[0].url} alt="" loading="lazy" width={56} height={56} />
+                  )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p className="reservation-villa">{r.logement.villa.nom}</p>
                     <p className="reservation-logement">
