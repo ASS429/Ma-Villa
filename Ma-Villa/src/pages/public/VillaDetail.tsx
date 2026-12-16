@@ -28,7 +28,7 @@ import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
 import { modeReservation } from '../../lib/ouverture'
 import { CalendarDays, House, MapPin, Users } from 'lucide-react'
 import { useMetier } from '../../i18n/metier'
-import { useProgression } from '../../lib/useProgression'
+import { useProgression, recouverte } from '../../lib/useProgression'
 import { TitreBascule } from '../../components/Effets'
 
 /* ─── Utilitaires ────────────────────────────────────────────── */
@@ -127,8 +127,6 @@ function Lightbox({ photos, idx, onClose, onPrev, onNext }: {
 }
 
 /** Au téléphone la photo est collée sous l'en-tête : sa position ne dit rien, le défilement si. */
-const recouverte = (r: DOMRect) => scrollY / Math.max(1, r.height)
-
 /* ─── Galerie ────────────────────────────────────────────────── */
 
 function Galerie({ photos, onAgrandir }: {

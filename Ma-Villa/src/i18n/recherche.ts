@@ -134,7 +134,9 @@ const fr = {
     eyebrow: 'Destination',
     aucune: (ville: string) => `Aucune annonce à ${ville} pour le moment.`,
     affiner: (ville: string) => `Affiner la recherche à ${ville}`,
+    voirToutes: (n: number, ville: string) => `Voir les ${n} hébergements à ${ville}`,
     toutes: 'Toutes les destinations',
+    autres: 'Les autres villes',
     reessayer: 'Réessayer',
   },
 }
@@ -260,7 +262,9 @@ const en: typeof fr = {
     eyebrow: 'Destination',
     aucune: (ville: string) => `No listing in ${ville} for now.`,
     affiner: (ville: string) => `Refine the search in ${ville}`,
+    voirToutes: (n: number, ville: string) => `See all ${n} places in ${ville}`,
     toutes: 'All destinations',
+    autres: 'Other towns',
     reessayer: 'Try again',
   },
 }

@@ -137,6 +137,7 @@ export function TitreBascule({
   className = '',
   style,
   id,
+  immediat = false,
 }: {
   as?: ElementType
   avant?: string
@@ -145,13 +146,15 @@ export function TitreBascule({
   className?: string
   style?: CSSProperties
   id?: string
+  /** Titre de tête : il se relève au chargement, comme celui du héros. */
+  immediat?: boolean
 }) {
   const el = useRef<HTMLElement>(null)
-  const [etat, setEtat] = useState('')
+  const [etat, setEtat] = useState(immediat ? ' est-pret est-vu' : '')
 
   useEffect(() => {
     const t = el.current
-    if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return
+    if (immediat || !t || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return
     // Caché seulement une fois le script là, et seulement s'il n'est pas déjà à l'écran.
     const r = t.getBoundingClientRect()
     if (r.top < innerHeight && r.bottom > 0) return
@@ -163,7 +166,7 @@ export function TitreBascule({
     }, { rootMargin: '0px 0px -12% 0px' })
     io.observe(t)
     return () => io.disconnect()
-  }, [])
+  }, [immediat])
 
   let i = 0
   const mots = (texte: string) =>

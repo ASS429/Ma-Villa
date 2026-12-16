@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../../services/api'
 import PageHeader from '../../components/PageHeader'
@@ -5,8 +6,13 @@ import Footer from '../../components/Footer'
 import Seo from '../../components/Seo'
 import VillaCard from '../../components/VillaCard'
 import { VillaCardSkeleton } from '../../components/Skeleton'
-import Button from '../../components/ui/Button'
+import Button, { ButtonLink } from '../../components/ui/Button'
 import { useRequete } from '../../lib/useRequete'
+import { useProgression, recouverte, arriveeVersLeMilieu } from '../../lib/useProgression'
+import { chargerDestinations } from '../../lib/destinations'
+import ScrollReveal from '../../components/ScrollReveal'
+import { TitreBascule } from '../../components/Effets'
+import { TEXTES_ACCUEIL } from '../../i18n/accueil'
 import { useConfig } from '../../context/ConfigContext'
 import { enSlug } from '../../lib/villes'
 import { fcfa } from '../../lib/format'
@@ -38,6 +44,19 @@ export default function Destination() {
   const { annonces, chargee } = useConfig()
   const { langue, lien } = useLangue()
   const t = TEXTES_RECHERCHE[langue].destination
+  const chiffres = TEXTES_ACCUEIL[langue].hero.chiffres
+  const nb = TEXTES_ACCUEIL[langue].destinations.nb
+
+  // La photo de tête s'enfonce sous le contenu ; les cartes se redressent en
+  // montant (mêmes réglages que la liste). Les refs sont posées sur des blocs
+  // toujours rendus, sinon `useProgression` ne s'accroche pas.
+  const bandeau = useRef<HTMLElement>(null)
+  useProgression(bandeau, recouverte)
+  const contenu = useRef<HTMLDivElement>(null)
+  useProgression(contenu, arriveeVersLeMilieu, '.cartes-redressees > .carte-villa')
+
+  // La même liste que l'accordéon de l'accueil, déjà en mémoire quand on en vient.
+  const destinations = useRequete(chargerDestinations, 'destinations').donnees ?? []
 
   // La ville canonique, retrouvée depuis l'adresse. On ne fait jamais confiance
   // au slug pour l'affichage : « saly » doit redevenir « Saly ».
@@ -45,7 +64,7 @@ export default function Destination() {
 
   const { donnees, chargement, erreur, reessayer } = useRequete<PageResult<VillaResume>>(
     (signal) => (ville
-      ? api.get(`/villas?ville=${encodeURIComponent(ville)}&par_page=24`, { signal })
+      ? api.get(`/villas?ville=${encodeURIComponent(ville)}`, { signal })
         .then((r) => r.data)
       : Promise.resolve(null as unknown as PageResult<VillaResume>)),
     ville ?? '',
@@ -99,13 +118,20 @@ export default function Destination() {
     )
   }
 
-  const plancher = villas.reduce<number | null>((min, v) => {
+  // L'API sert douze annonces par page : compte et plancher se lisent sur la
+  // ville entière, comme le pré-rendu — Dakar s'annonçait à 12 au lieu de 22.
+  const ici = destinations.find((d) => d.ville === ville)
+  const total = donnees?.total ?? villas.length
+  const plancher = ici?.prix_min != null ? Number(ici.prix_min) : villas.reduce<number | null>((min, v) => {
     const p = v.prix_min == null ? null : Number(v.prix_min)
     return p == null ? min : (min == null || p < min ? p : min)
   }, null)
 
+  const photo = ici?.photo ?? villas[0]?.photos?.[0]?.url ?? null
+  const autres = destinations.filter((d) => d.ville !== ville)
+
   const description = villas.length
-    ? t.description(villas.length, nom, plancher != null ? fcfa(plancher) : null)
+    ? t.description(total, nom, plancher != null ? fcfa(plancher) : null)
     : t.descriptionVide(nom)
 
   return (
@@ -125,14 +151,34 @@ export default function Destination() {
       />
       <PageHeader />
 
-      <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
-        <p className="text-xs uppercase tracking-widest font-semibold mb-1" style={{ color: 'var(--accent)' }}>
-          {t.eyebrow}
-        </p>
-        <h1 className="text-2xl md:text-3xl font-normal th-text-1 mb-2" style={{ letterSpacing: '-0.02em' }}>
-          {t.titre(nom)}
-        </h1>
-        <p className="mb-8" style={{ color: 'var(--text-2)' }}>{description}</p>
+      {/* La ville en grand, avec la photo de son volet sur l'accueil : on entre
+          dans le lieu qu'on vient de choisir. Décorative — le titre dit tout. */}
+      <section ref={bandeau} className="destination-bandeau">
+        {photo && <img src={photo} alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="destination-bandeau-photo" />}
+        <div className="max-w-6xl w-full mx-auto px-6">
+          <p className="mb-2" style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase' }}>
+            {t.eyebrow}
+          </p>
+          <TitreBascule
+            as="h1"
+            immediat
+            avant={t.titre(nom)}
+            className="max-w-3xl"
+            style={{ font: 'var(--t-h1)', letterSpacing: 'var(--t-h1-ls)' }}
+          />
+          {villas.length > 0 && (
+            <ul className="destination-chiffres hero-apparait">
+              <li><strong>{total}</strong> {chiffres.hebergements(total)}</li>
+              {plancher != null && <li>{chiffres.des} <strong>{fcfa(plancher)}</strong></li>}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <div ref={contenu} className="destination-contenu max-w-6xl mx-auto px-6 py-8 md:py-12">
+        {/* Au téléphone, les chiffres de la photo disent déjà l'essentiel : la phrase
+            entière y repoussait la première annonce de cinq lignes. */}
+        <p className={`${villas.length ? 'hidden md:block ' : ''}mb-8 max-w-3xl`} style={{ color: 'var(--text-2)' }}>{description}</p>
 
         {erreur && (
           <div className="mb-8">
@@ -146,11 +192,11 @@ export default function Destination() {
             {Array.from({ length: 3 }, (_, i) => <VillaCardSkeleton key={i} />)}
           </div>
         ) : villas.length ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ScrollReveal className="sr-stagger cartes-redressees liste-grille grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {villas.map((villa, i) => (
               <VillaCard key={villa.id} villa={villa} prioritaire={i < 3} />
             ))}
-          </div>
+          </ScrollReveal>
         ) : (
           !erreur && (
             <p style={{ color: 'var(--text-2)' }}>
@@ -160,13 +206,35 @@ export default function Destination() {
         )}
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link to={`${lien('/hebergements')}?ville=${encodeURIComponent(nom)}`}>
-            <Button variante="secondaire">{t.affiner(nom)}</Button>
-          </Link>
-          <Link to={lien('/hebergements/')}>
-            <Button variante="secondaire">{t.toutes}</Button>
-          </Link>
+          {/* Douze annonces par page : s'il en reste, le dire, et y mener en premier. */}
+          <ButtonLink
+            to={`${lien('/hebergements')}?ville=${encodeURIComponent(nom)}`}
+            variante={total > villas.length ? 'primaire' : 'secondaire'}
+          >
+            {total > villas.length ? t.voirToutes(total, nom) : t.affiner(nom)}
+          </ButtonLink>
+          <ButtonLink to={lien('/hebergements/')}>{t.toutes}</ButtonLink>
         </div>
+
+        {/* La visite continue : les autres villes, chacune avec sa photo. */}
+        {autres.length > 0 && (
+          <nav aria-labelledby="autres-villes" className="mt-14">
+            <TitreBascule id="autres-villes" avant={t.autres} className="th-text-1 mb-4" style={{ font: 'var(--t-h3)' }} />
+            <ul className="autres-villes">
+              {autres.map((d) => (
+                <li key={d.ville}>
+                  <Link to={lien(`/destinations/${enSlug(d.ville)}/`)} className="autre-ville">
+                    {d.photo ? <img src={d.photo} alt="" loading="lazy" decoding="async" /> : <span className="autre-ville-sans-photo" />}
+                    <span>
+                      <span className="autre-ville-nom">{d.ville}</span>
+                      <span className="autre-ville-nb">{nb(d.nb)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
 
       <Footer />

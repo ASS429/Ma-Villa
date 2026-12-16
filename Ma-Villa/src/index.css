@@ -2192,6 +2192,102 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 @keyframes hero-se-pose { from { scale: 1.08; } }
 @keyframes hero-defiler { to { transform: translateY(260%); } }
 
+/* Page destination, 16 déc. 2026 : la ville en grand, sur la photo de son
+   volet à l'accueil — on entre dans le lieu qu'on vient de choisir. Le
+   contenu passe dessus ; la photo descend moins vite que la page et
+   s'assombrit (`--p` posé par Destination.tsx). Sans photo : le ciel de nuit. */
+@layer components {
+  .destination-bandeau { position: relative; }
+  .destination-bandeau-photo,
+  .destination-bandeau::before,
+  .destination-bandeau::after { position: absolute; inset: 0; z-index: -1; }
+  /* ::before précède l'image dans le document : sans cela, elle le recouvrirait. */
+  .destination-bandeau-photo { z-index: -2; }
+  .destination-contenu { position: relative; }
+}
+.destination-bandeau {
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(13rem, 38svh, 26rem);
+  padding: var(--space-8) 0 var(--space-7);
+  background: var(--ciel-nuit-haut);
+  color: var(--nuit-texte);
+}
+.destination-bandeau-photo { width: 100%; height: 100%; object-fit: cover; }
+.destination-bandeau::before {
+  content: '';
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ciel-nuit-haut) 30%, transparent) 0%,
+    color-mix(in srgb, var(--ciel-nuit-haut) 62%, transparent) 55%,
+    color-mix(in srgb, var(--ciel-nuit-haut) 88%, transparent) 100%);
+}
+.destination-bandeau::after { content: ''; background: var(--ciel-nuit-haut); opacity: 0; }
+.destination-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) 0;
+  margin-top: var(--space-4);
+  font: var(--t-body-sm);
+  color: color-mix(in srgb, var(--nuit-texte) 80%, transparent);
+}
+.destination-chiffres li + li {
+  margin-left: var(--space-4);
+  padding-left: var(--space-4);
+  border-left: 1px solid color-mix(in srgb, var(--nuit-texte) 30%, transparent);
+}
+.destination-chiffres strong {
+  font: 500 1.375rem/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: var(--nuit-texte);
+}
+/* Les deux chiffres tiennent sur une ligne dès 320 px : passé à la ligne, le filet ouvrait la seconde. */
+@media (max-width: 479px) {
+  .destination-chiffres li + li { margin-left: var(--space-3); padding-left: var(--space-3); }
+  .destination-chiffres strong { font-size: 1.125rem; }
+}
+/* Au téléphone, le contenu monte sur la photo en feuille arrondie, comme sur la fiche. */
+@media (max-width: 767px) {
+  .destination-bandeau { padding-bottom: calc(var(--space-5) + var(--space-5)); }
+  .destination-contenu {
+    margin-top: calc(-1 * var(--space-5));
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .destination-bandeau-photo {
+    translate: 0 calc(min(var(--p, 0), 1) * 30%);
+    scale: calc(1 + min(var(--p, 0), 1) * 0.1);
+    animation: destination-apparait 900ms var(--ease-out) both;
+  }
+  .destination-bandeau::after { opacity: calc(min(var(--p, 0), 1) * 0.5); }
+}
+@keyframes destination-apparait { from { opacity: 0; } }
+
+/* Les autres villes, en pastilles à photo : la visite ne s'arrête pas en bas de page. */
+.autres-villes { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.autre-ville {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  transition: border-color 200ms var(--ease-out), translate 200ms var(--ease-out);
+}
+.autre-ville:hover { border-color: var(--border-strong); translate: 0 -2px; }
+.autre-ville:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.autre-ville img,
+.autre-ville-sans-photo { flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--r-full); object-fit: cover; }
+.autre-ville-sans-photo { background: linear-gradient(135deg, var(--ciel-soir-bas), var(--ciel-matin-haut)); }
+.autre-ville-nom { display: block; font-weight: 500; line-height: 1.2; color: var(--text-1); }
+.autre-ville-nb { display: block; font: var(--t-caption); color: var(--text-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .hero-parallaxe { transform: none; }
   .nav-basse-onglet:active,

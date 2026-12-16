@@ -51,6 +51,9 @@ export function useProgression(
   }, [racine, calcul, selecteur])
 }
 
+/** 0 en haut de page, 1 quand on a défilé la hauteur du bloc : une photo de tête que le contenu recouvre. */
+export const recouverte = (r: DOMRect) => scrollY / Math.max(1, r.height)
+
 /** Plage `contain` d'un bloc plus haut que l'écran : 0 quand son haut touche le haut de
     l'écran, 1 quand son bas touche le bas. Celle d'une section épinglée. */
 export const dansLaSection = (r: DOMRect, h: number) => -r.top / Math.max(1, r.height - h)
