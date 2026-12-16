@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { enSlug } from '../lib/villes'
@@ -48,7 +48,8 @@ export default function Destinations() {
         {chargement ? (
           <div className="skeleton volets-squelette" />
         ) : (
-          <ScrollReveal>
+          // Les photos se découvrent l'une après l'autre (`--i`, index.css « volets »).
+          <ScrollReveal className="volets-scene">
             <ul className="volets" data-evite-flottant>
               {destinations.map((d, i) => {
                 const actif = i === ouverte
@@ -57,6 +58,7 @@ export default function Destinations() {
                   <li
                     key={d.ville}
                     className={`volet${actif ? ' est-ouvert' : ''}`}
+                    style={{ '--i': i } as CSSProperties}
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOuverte(i) }}
                   >
                     <Link

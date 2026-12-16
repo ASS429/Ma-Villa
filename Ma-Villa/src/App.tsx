@@ -176,10 +176,13 @@ function FeaturedVillas() {
       <div className="max-w-6xl mx-auto">
         <ScrollReveal className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-xs mb-2 uppercase tracking-widest font-semibold" style={{ color: 'var(--accent)' }}>
+            <p
+              className="mb-2"
+              style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase', color: 'var(--accent)' }}
+            >
               {t.eyebrow}
             </p>
-            <TitreBascule avant={t.titre} className="text-3xl md:text-4xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }} />
+            <TitreBascule avant={t.titre} className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
           </div>
           <Link to={lien('/hebergements/')} className="text-sm transition-colors th-text-2 hover:th-text-1">
             {t.voirTout}
@@ -306,10 +309,13 @@ function AppelProprietaires() {
   // propriétaire distrait ouvrait un compte client, puis l'espace de
   // publication le renvoyait à son tableau de bord (tour du 31 octobre 2026).
   const cible = user?.role === 'proprietaire' ? '/dashboard/villas/nouvelle' : lien('/register?role=proprietaire')
+  // La villa sort de la nuit à mesure que la bande monte vers le milieu (index.css).
+  const section = useRef<HTMLElement>(null)
+  useProgression(section, arriveeVersLeMilieu)
   // La villa de 23 h (« Une journée au Sénégal ») : mêmes fichiers, déjà en
   // cache pour qui a fait défiler la journée.
   return (
-    <section className="proprio-nuit px-6 md:px-12 lg:px-16" data-projecteur="nuit">
+    <section ref={section} className="proprio-nuit px-6 md:px-12 lg:px-16" data-projecteur="nuit">
       <div className="proprio-nuit-grille max-w-6xl mx-auto">
         <img
           src={nuit720}

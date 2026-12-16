@@ -1170,6 +1170,8 @@ h1.display, .text-display {
 .sr-stagger.sr-visible > *:nth-child(5)    { opacity: 1; translate: none; transition-delay: 320ms; }
 .sr-stagger.sr-visible > *:nth-child(6)    { opacity: 1; translate: none; transition-delay: 400ms; }
 .sr-stagger.sr-visible > *:nth-child(n+7)  { opacity: 1; translate: none; transition-delay: 480ms; }
+/* Ce qu'on n'a pas fait défiler n'est pas encore révélé : l'imprimer quand même. */
+@media print { .sr-init, .sr-stagger > * { opacity: 1; transform: none; translate: none; } }
 
 /* ─── Card lift ──────────────────────────────────────────────── */
 
@@ -1522,6 +1524,25 @@ html.video-mode[data-theme="dark"] {
     .volet, .volet img, .volet-nom, .volet-contenu, .volet-fleche { transition: none; }
   }
 }
+
+/* L'entrée des volets : le bloc monte (ScrollReveal), puis les photos se
+   découvrent l'une après l'autre en se posant, 70 ms d'écart, et les noms
+   suivent. `transform` pour le texte : `translate` place déjà le nom. Rempli
+   « backwards » seulement, pour rendre la main au survol une fois posé. */
+@media (prefers-reduced-motion: no-preference) {
+  .volets-scene.sr-visible .volet img,
+  .volets-scene.sr-visible .volet-sans-photo {
+    animation: volet-photo 900ms var(--ease-out) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 70ms);
+  }
+  .volets-scene.sr-visible .volet-nom,
+  .volets-scene.sr-visible .volet.est-ouvert .volet-contenu {
+    animation: volet-texte 500ms var(--ease-out) backwards;
+    animation-delay: calc(320ms + var(--i, 0) * 70ms);
+  }
+}
+@keyframes volet-photo { from { opacity: 0; scale: 1.16; } }
+@keyframes volet-texte { from { opacity: 0; transform: translateY(10px); } }
 
 /* ════════════════════════════════════════════════════════════════
    CARTE DE RECHERCHE — planche 05
@@ -3060,6 +3081,41 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   .proprio-nuit { padding-top: var(--space-8); }
   .proprio-nuit-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-8); }
   .proprio-nuit-villa { order: 2; align-self: start; width: 100%; margin: calc(-1 * (var(--space-9) + var(--space-8))) 0 0; }
+}
+
+/* La villa sort de la nuit : elle monte de 64 px et grandit de 10 %, depuis
+   sa base, à mesure que la bande arrive au milieu (`--p`, App.tsx). Linéaire :
+   elle suit le doigt. Quelques étoiles de plus scintillent sur un calque à
+   part, sous le contenu (`::before` ; `::after` est au projecteur). */
+@layer components {
+  .proprio-nuit { position: relative; isolation: isolate; }
+  .proprio-nuit::before { position: absolute; inset: 0; z-index: -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proprio-nuit-villa {
+    transform-origin: 50% 100%;
+    translate: 0 calc((1 - var(--p, 1)) * 64px);
+    scale: calc(.9 + var(--p, 1) * .1);
+  }
+  .proprio-nuit::before {
+    content: '';
+    pointer-events: none;
+    background:
+      radial-gradient(2px 2px at 15% 18%, var(--ciel-etoile), transparent),
+      radial-gradient(1.5px 1.5px at 31% 42%, var(--ciel-etoile), transparent),
+      radial-gradient(2px 2px at 46% 8%, var(--ciel-etoile), transparent),
+      radial-gradient(1.5px 1.5px at 63% 34%, var(--ciel-etoile), transparent),
+      radial-gradient(2px 2px at 82% 12%, var(--ciel-etoile), transparent),
+      radial-gradient(1.5px 1.5px at 89% 58%, var(--ciel-etoile), transparent),
+      radial-gradient(1.5px 1.5px at 11% 62%, var(--ciel-etoile), transparent);
+    animation: scintiller 5s ease-in-out infinite;
+  }
+}
+@keyframes scintiller {
+  0%, 100% { opacity: .25; }
+  30%      { opacity: 1; }
+  55%      { opacity: .45; }
+  78%      { opacity: .9; }
 }
 
 /* ════════════════════════════════════════════════════════════════

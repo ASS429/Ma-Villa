@@ -41,8 +41,16 @@ export default function ScrollReveal({ children, className = '', delay = 0, as: 
       return
     }
 
+    // Sans nouvelle de l'observateur au bout d'une seconde et demie, on montre.
+    // Mais sa première réponse, même « pas encore à l'écran », est une nouvelle :
+    // elle annule le filet. Il partait jusqu'ici dans tous les cas, et tout ce qui
+    // était sous la ligne de flottaison apparaissait hors de la vue — l'accueil
+    // avait joué ses entrées avant que personne n'y arrive (16 déc. 2026).
+    const filet = setTimeout(reveler, 1500)
+
     const io = new IntersectionObserver(
       ([entry]) => {
+        clearTimeout(filet)
         if (!entry.isIntersecting) return
         setTimeout(reveler, delay)
         io.unobserve(el)
@@ -53,11 +61,6 @@ export default function ScrollReveal({ children, className = '', delay = 0, as: 
       { threshold: 0, rootMargin: '0px 0px 80px 0px' }
     )
     io.observe(el)
-
-    // Sans nouvelle au bout d'une seconde et demie, on montre. Ce délai laisse
-    // le temps à l'animation normale de se produire dans la très grande
-    // majorité des cas, sans jamais laisser un écran vide s'installer.
-    const filet = setTimeout(reveler, 1500)
 
     return () => {
       io.disconnect()
