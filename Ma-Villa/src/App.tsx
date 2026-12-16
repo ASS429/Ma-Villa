@@ -255,7 +255,12 @@ function CommentCaMarche() {
               className="recit-etape rounded-2xl px-6 py-8"
               style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
             >
-              <div className="recit-numero etape-chiffre mb-4" data-n={n}>{n}</div>
+              <div className="recit-numero etape-chiffre mb-4">
+                {/* U+2060, gluon invisible : Safari dessine un chiffre seul sans
+                    `lining-nums`, et le « 1 » de Cormorant y devient un « I ». */}
+                {`\u2060${n}`}
+                <span className="recit-numero-plein select-none" aria-hidden="true">{`\u2060${n}`}</span>
+              </div>
               <p className="font-semibold mb-2 th-text-1">{titre}</p>
               <p className="text-sm th-text-2 leading-relaxed">{texte}</p>
             </li>

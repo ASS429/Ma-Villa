@@ -524,17 +524,24 @@
 
 /* « Comment ça marche » : chaque numéro s'allume en montant vers le milieu
    de l'écran ; le fil qui mène à l'étape suivante se remplit de même. Le
-   numéro allumé est un calque posé sur l'autre (`content: attr()`, texte de
-   remplacement vide : un lecteur d'écran ne le lit pas deux fois). `--p` est
-   posé sur l'étape, et le numéro en hérite. */
+   numéro allumé est un calque posé sur l'autre, masqué aux lecteurs d'écran.
+   `--p` est posé sur l'étape, et le numéro en hérite.
+
+   Safari ignore `lining-nums` sur un chiffre **seul** : le « 1 » de Cormorant
+   y devenait un petit « I » (16 déc.), et aucun réglage CSS n'y fait, pas
+   même `font-feature-settings`. Un gluon invisible (U+2060) précède donc le
+   chiffre dans App.tsx, et le calque est un vrai `<span>` pour que gluon et
+   chiffre forment un seul texte. */
 @layer components {
   .recit-etape,
   .recit-numero { position: relative; }
+  .recit-numero-plein { position: absolute; inset: 0; }
 }
+.recit-numero-plein { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-couchant,
-  .recit-numero::after,
+  .recit-numero-plein,
   .recit-etape::after,
   .journee .journee-ciel,
   .journee .journee-astre,
@@ -553,10 +560,7 @@
 
   /* Le chiffre attend en filigrane et se remplit d'accent (16 déc.). */
   .recit-etapes .recit-numero { color: var(--border-strong); }
-  .recit-numero::after {
-    content: attr(data-n) / "";
-    position: absolute;
-    inset: 0;
+  .recit-numero-plein {
     display: grid;
     place-items: center;
     color: var(--accent);
