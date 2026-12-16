@@ -68,7 +68,6 @@ export default function Register() {
       titre={t.titre}
       sousTitre={t.sousTitre}
       carte="inscription"
-      autre={{ carte: 'connexion', question: t.dejaUnCompte, action: t.seConnecter, vers: lien('/login') }}
     >
       <Seo
         titre={t.titre}

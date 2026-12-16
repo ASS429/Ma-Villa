@@ -1,9 +1,13 @@
 import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
+import { LogIn, UserPlus } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import Marque from './Marque'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_COMPTES } from '../i18n/comptes'
+import villaMatin from '../assets/journee/villa-matin-720.webp'
+import villaSoir from '../assets/journee/villa-soir-720.webp'
+import villaNuit from '../assets/journee/villa-nuit-720.webp'
 
 function IconSun() {
   return (
@@ -23,16 +27,23 @@ function IconMoon() {
 
 type Carte = 'connexion' | 'inscription'
 
+const PHOTOS: Record<Carte | 'autre', string> = { connexion: villaSoir, inscription: villaMatin, autre: villaNuit }
+
 /**
- * Cadre commun aux écrans d'authentification, pour éviter d'en recopier
- * la structure dans chaque nouvelle page du parcours.
+ * Cadre commun aux écrans d'authentification.
  *
- * Connexion et inscription forment un paquet de deux cartes (15 déc., d'après
- * « Atelier », vidéo 6) : celle de l'écran est devant, l'autre dépasse
- * derrière et porte le chemin inverse. La toucher fait passer celle-ci devant :
- * chaque carte garde son nom de transition d'un écran à l'autre, et le
- * navigateur fait glisser l'une à la place de l'autre. Sans View Transitions,
- * ou mouvement réduit, l'écran change simplement : le lien suffit.
+ * 16 décembre 2026, d'après « CSS Logins #20 » (frontendjoe) : une carte en
+ * trois bandes. À gauche, un rail porte le logo et les deux chemins,
+ * Connexion et Inscription, avec une barre qui marque celui de l'écran. Au
+ * milieu, une photo de la villa de « Une journée au Sénégal » dépasse de la
+ * carte en haut et en bas, avec un mot d'accueil. À droite, le formulaire.
+ * Au téléphone, le rail devient deux onglets et la photo un bandeau.
+ *
+ * Passer d'un chemin à l'autre garde ce qui faisait le paquet de cartes du
+ * 15 : chaque bande porte un nom de transition, et le navigateur fait glisser
+ * la barre d'un onglet à l'autre, monter le texte d'accueil et le formulaire,
+ * fondre une heure du jour dans l'autre (profondeur.css § 4). Sans View
+ * Transitions, ou mouvement réduit, l'écran change simplement : le lien suffit.
  */
 export default function CoquilleAuth({
   titre,
@@ -40,44 +51,38 @@ export default function CoquilleAuth({
   children,
   pied,
   carte,
-  autre,
 }: {
   titre: string
   sousTitre?: string
   children: React.ReactNode
   pied?: React.ReactNode
-  /** La carte de cet écran, pour qu'elle se retrouve d'un écran à l'autre. */
+  /** Le chemin de cet écran ; sans lui (mot de passe, adresse), aucun onglet n'est marqué. */
   carte?: Carte
-  /** La carte qui dépasse derrière : l'autre écran du paquet. */
-  autre?: { carte: Carte; question: string; action: string; vers: string }
 }) {
   const { isDark, toggleTheme } = useTheme()
-  const t = TEXTES_COMPTES[useLangue().langue].coquille
+  const { langue, lien } = useLangue()
+  const t = TEXTES_COMPTES[langue].coquille
   const naviguer = useNavigate()
 
-  const basculer = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!autre || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+  const basculer = (vers: string, sens: 'bas' | 'haut') => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!carte || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduit || !document.startViewTransition) return
     e.preventDefault()
-    document.startViewTransition(() => flushSync(() => naviguer(autre.vers)))
+    // Le sens dit d'où arrive le nouvel écran : d'en bas vers l'inscription, d'en haut vers la connexion.
+    document.documentElement.dataset.sensAuth = sens
+    const transition = document.startViewTransition(() => flushSync(() => naviguer(vers)))
+    transition.finished.finally(() => delete document.documentElement.dataset.sensAuth)
   }
 
-  return (
-    <div
-      className="coquille-auth min-h-screen flex items-center justify-center px-4 py-12 relative"
-      style={{ background: 'var(--bg)', color: 'var(--text-1)' }}
-    >
-      {!isDark && (
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 70% 30%, rgba(196,98,45,0.06) 0%, transparent 60%), radial-gradient(ellipse at 30% 80%, rgba(168,197,216,0.12) 0%, transparent 60%)',
-          }}
-        />
-      )}
+  const onglets = [
+    { cle: 'connexion' as const, vers: lien('/login'), Icone: LogIn, sens: 'haut' as const },
+    { cle: 'inscription' as const, vers: lien('/register'), Icone: UserPlus, sens: 'bas' as const },
+  ]
+  const accueil = carte && t.accueil[carte]
 
+  return (
+    <div className="coquille-auth min-h-screen flex items-center justify-center px-4 py-12 relative">
       <button
         onClick={toggleTheme}
         className="bouton-icone absolute top-6 right-6 p-2.5 rounded-xl transition-all hover:scale-110"
@@ -87,29 +92,40 @@ export default function CoquilleAuth({
         {isDark ? <IconSun /> : <IconMoon />}
       </button>
 
-      <div className="w-full max-w-md relative z-10">
-        {/* `.marque` est en ligne : le bloc la centre au-dessus de la carte. */}
-        <div className="text-center mb-10">
-          <Marque taille="lg" colonne className="justify-center" />
+      <div className="auth-carte relative z-10">
+        <nav className="auth-rail" aria-label={t.compte}>
+          <Marque taille="sm" className="auth-rail-marque" />
+          {onglets.map(({ cle, vers, Icone, sens }) => (
+            <Link
+              key={cle}
+              to={vers}
+              onClick={cle === carte ? undefined : basculer(vers, sens)}
+              className={`auth-onglet auth-onglet-${cle}`}
+              aria-current={cle === carte ? 'page' : undefined}
+            >
+              <Icone className="w-5 h-5" aria-hidden="true" />
+              <span>{t.onglets[cle]}</span>
+            </Link>
+          ))}
+          {carte && <span className={`auth-barre auth-barre-${carte}`} aria-hidden="true" />}
+        </nav>
+
+        <div className="auth-photo">
+          <img src={PHOTOS[carte ?? 'autre']} alt="" decoding="async" />
+          {accueil && (
+            <div className="auth-photo-texte">
+              <p className="auth-photo-titre">{accueil[0]}</p>
+              <p className="auth-photo-sous-titre">{accueil[1]}</p>
+            </div>
+          )}
         </div>
 
-        {autre && (
-          <Link to={autre.vers} onClick={basculer} className={`carte-auth-derriere carte-${autre.carte}`}>
-            <span className="th-text-2">{autre.question}</span>{' '}
-            <span className="carte-auth-action">{autre.action} <span aria-hidden="true">→</span></span>
-          </Link>
-        )}
-
-        <div
-          className={`carte-auth-devant relative rounded-2xl p-8${carte ? ` carte-${carte}` : ''}`}
-          style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-lg)' }}
-        >
+        <div className="auth-formulaire">
           <h1 className="text-2xl font-semibold mb-1 th-text-1">{titre}</h1>
           {sousTitre && <p className="text-sm mb-8 th-text-2">{sousTitre}</p>}
           {children}
+          {pied && <div className="text-center text-sm mt-6 th-text-2">{pied}</div>}
         </div>
-
-        {pied && <div className="text-center text-sm mt-6 th-text-2">{pied}</div>}
       </div>
     </div>
   )

@@ -2228,6 +2228,143 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .carte-categorie-detail { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
 
 /* ════════════════════════════════════════════════════════════════
+   CONNEXION ET INSCRIPTION (16 déc.) — la mise en page ; les transitions
+   d'un écran à l'autre sont dans profondeur.css § 4.
+
+   Au téléphone : deux onglets, un bandeau photo qui dépasse des côtés, le
+   formulaire. Dès 900 px, la carte en trois bandes de « CSS Logins #20 » :
+   le rail, la photo qui dépasse en haut et en bas, le formulaire. La photo
+   et son texte sont empilés dans une même case de grille, sans `position`.
+   ════════════════════════════════════════════════════════════════ */
+.coquille-auth {
+  background:
+    radial-gradient(ellipse at 72% 18%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
+    var(--bg);
+  color: var(--text-1);
+}
+/* Noms de transition d'un écran à l'autre ; leurs animations sont dans
+   profondeur.css § 4. */
+.auth-carte { view-transition-name: auth-carte; }
+.auth-barre { view-transition-name: auth-barre; }
+.auth-photo { view-transition-name: auth-photo; }
+.auth-photo-texte { view-transition-name: auth-photo-texte; }
+.auth-formulaire { view-transition-name: auth-formulaire; }
+
+/* Au téléphone, la carte commence sous le bouton de thème, pas dessous. */
+@media (max-width: 899px) {
+  .coquille-auth { padding-top: calc(var(--space-8) + var(--space-5)); }
+}
+.auth-carte {
+  width: 100%;
+  max-width: 28rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-rail {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+.auth-rail-marque { align-self: center; padding: 0 var(--space-4); }
+.auth-rail-marque .marque-nom { display: none; }
+.auth-onglet {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  font: var(--t-body-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.auth-onglet-connexion { grid-column: 2; }
+.auth-onglet-inscription { grid-column: 3; }
+.auth-onglet:hover,
+.auth-onglet[aria-current='page'] { color: var(--text-1); }
+.auth-onglet[aria-current='page'] svg { color: var(--accent); }
+.auth-onglet:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-md); }
+/* La barre partage la case de son onglet : aucun calcul de position. */
+.auth-barre {
+  grid-row: 1;
+  align-self: end;
+  height: 3px;
+  margin: 0 var(--space-5);
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+.auth-barre-connexion { grid-column: 2; }
+.auth-barre-inscription { grid-column: 3; }
+
+.auth-photo {
+  display: grid;
+  height: 9rem;
+  margin: var(--space-4) calc(-1 * var(--space-3)) 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--ciel-nuit-haut);
+  box-shadow: var(--shadow-xl);
+}
+.auth-photo > * { grid-area: 1 / 1; min-height: 0; }
+.auth-photo img { width: 100%; height: 100%; object-fit: cover; }
+.auth-photo-texte {
+  align-self: end;
+  padding: var(--space-6) var(--space-5) var(--space-4);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ciel-nuit-haut) 82%, transparent));
+}
+.auth-photo-titre { margin: 0; font: var(--t-h2); letter-spacing: var(--t-h2-ls); color: var(--nuit-texte); }
+.auth-photo-sous-titre { margin: var(--space-1) 0 0; font: var(--t-body-sm); color: var(--nuit-texte-2); }
+
+.auth-formulaire { padding: var(--space-6) var(--space-5); }
+
+@media (min-width: 900px) {
+  .auth-carte {
+    max-width: 60rem;
+    grid-template-columns: 6.5rem 18.75rem minmax(0, 1fr);
+    margin-block: var(--space-6);
+  }
+  .auth-rail {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    border-bottom: 0;
+  }
+  .auth-rail-marque { align-self: start; justify-self: center; padding: var(--space-5) 0 0; }
+  .auth-onglet-connexion { grid-area: 2 / 1; }
+  .auth-onglet-inscription { grid-area: 3 / 1; }
+  .auth-onglet {
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: 0;
+  }
+  .auth-barre {
+    grid-column: 1;
+    align-self: center;
+    justify-self: start;
+    width: 5px;
+    height: 56px;
+    margin: 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .auth-barre-connexion { grid-row: 2; }
+  .auth-barre-inscription { grid-row: 3; }
+  /* La photo dépasse de la carte en haut et en bas. */
+  .auth-photo {
+    height: auto;
+    margin: calc(-1 * var(--space-6)) 0;
+  }
+  .auth-photo-texte { padding: var(--space-7) var(--space-6) var(--space-6); }
+  .auth-formulaire { padding: var(--space-7); }
+}
+
+/* ════════════════════════════════════════════════════════════════
    UNE JOURNÉE AU SÉNÉGAL (16 déc.) — la mise en page seulement ;
    le mouvement est dans profondeur.css § 11.
 

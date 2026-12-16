@@ -4,7 +4,16 @@
  */
 
 const fr = {
-  coquille: { themeClair: 'Passer au thème clair', themeSombre: 'Passer au thème sombre' },
+  coquille: {
+    themeClair: 'Passer au thème clair',
+    themeSombre: 'Passer au thème sombre',
+    compte: 'Votre compte',
+    onglets: { connexion: 'Connexion', inscription: 'Inscription' },
+    accueil: {
+      connexion: ['Bon retour', 'Vos séjours, vos messages et vos annonces vous attendent.'],
+      inscription: ['Bienvenue', 'Un seul compte pour séjourner au Sénégal ou y louer votre logement.'],
+    },
+  },
   connexion: {
     titre: 'Connexion',
     sousTitre: 'Accédez à votre espace PasseTemps',
@@ -104,7 +113,16 @@ const fr = {
 }
 
 const en: typeof fr = {
-  coquille: { themeClair: 'Switch to light theme', themeSombre: 'Switch to dark theme' },
+  coquille: {
+    themeClair: 'Switch to light theme',
+    themeSombre: 'Switch to dark theme',
+    compte: 'Your account',
+    onglets: { connexion: 'Log in', inscription: 'Sign up' },
+    accueil: {
+      connexion: ['Welcome back', 'Your stays, messages and listings are waiting for you.'],
+      inscription: ['Welcome', 'One account to stay in Senegal or to rent out your place.'],
+    },
+  },
   connexion: {
     titre: 'Log in',
     sousTitre: 'Access your PasseTemps account',

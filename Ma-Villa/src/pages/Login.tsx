@@ -82,7 +82,6 @@ export default function Login() {
       titre={t.titre}
       sousTitre={t.sousTitre}
       carte="connexion"
-      autre={{ carte: 'inscription', question: t.pasDeCompte, action: t.inscrire, vers: lien('/register') }}
     >
       <Seo titre={t.titre} description={t.seoDescription} chemin={lien('/login')} />
 
