@@ -21,8 +21,11 @@ const fr = {
     fermerMenu: 'Fermer le menu',
     themeClair: 'Passer au thème clair',
     themeSombre: 'Passer au thème sombre',
+    themeClairCourt: 'Thème clair',
+    themeSombreCourt: 'Thème sombre',
     allerAuContenu: 'Aller au contenu',
     accueil: 'PasseTemps — accueil',
+    heureAuSenegal: (h: number) => `Il est ${h} h au Sénégal`,
   },
   pied: {
     accroche: 'Villas, résidences, appartements et chambres à louer au Sénégal.',
@@ -86,7 +89,10 @@ const en: typeof fr = {
     fermerMenu: 'Close the menu',
     themeClair: 'Switch to light theme',
     themeSombre: 'Switch to dark theme',
+    themeClairCourt: 'Light theme',
+    themeSombreCourt: 'Dark theme',
     allerAuContenu: 'Skip to content',
+    heureAuSenegal: (h: number) => `It is ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'} in Senegal`,
     accueil: 'PasseTemps — home',
   },
   pied: {

@@ -118,7 +118,7 @@ export default function CoquilleAuth({
           {carte && <span className={`auth-barre auth-barre-${carte}`} aria-hidden="true" />}
         </nav>
 
-        <div className={`auth-photo auth-ciel-${moment}`}>
+        <div className={`auth-photo ciel-${moment}`}>
           <img src={image} alt="" decoding="async" />
           {accueil && (
             <div className="auth-photo-texte">

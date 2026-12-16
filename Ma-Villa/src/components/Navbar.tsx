@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { BedDouble, Car, ChevronRight, LayoutDashboard, Package, Palette, UtensilsCrossed } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useConfig } from '../context/ConfigContext'
@@ -8,6 +10,11 @@ import { cheminSansLangue, useLangue } from '../i18n/langue'
 import { COMMUN } from '../i18n/commun'
 import ChoixLangue from '../i18n/ChoixLangue'
 import Marque from './Marque'
+import { ButtonLink } from './ui/Button'
+import villaMatin from '../assets/journee/villa-matin-720.webp'
+import villaMidi from '../assets/journee/villa-midi-720.webp'
+import villaSoir from '../assets/journee/villa-soir-720.webp'
+import villaNuit from '../assets/journee/villa-nuit-720.webp'
 
 function IconMenu() {
   return (
@@ -48,6 +55,9 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const close = () => setOpen(false)
+  const boutonMenu = useRef<HTMLButtonElement>(null)
+  // Stable : le tiroir s'en sert dans un effet, qui sinon rendrait le focus à la croix à chaque rendu.
+  const fermerTiroir = useCallback(() => { setOpen(false); boutonMenu.current?.focus() }, [])
 
   const { langue, lien } = useLangue()
   const t = COMMUN[langue].nav
@@ -71,9 +81,9 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="px-6 md:px-12 lg:px-16 barre-haute relative z-40">
+      <div className="px-3 sm:px-6 md:px-12 lg:px-16 barre-haute relative z-40">
         <nav
-          className="rounded-2xl px-5 py-3 flex items-center justify-between transition-all duration-300"
+          className="rounded-2xl px-4 sm:px-5 py-3 flex items-center justify-between transition-all duration-300"
           style={{
             background: transparent
               ? 'rgba(0,0,0,0.2)'
@@ -169,101 +179,128 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile: theme toggle + hamburger */}
-          <div className="lg:hidden flex items-center gap-2">
+          {/* Téléphone et tablette : la langue reste visible (un touriste arrive
+              souvent par Google) ; le thème est dans le tiroir — à 320 px, le
+              bouton du menu sortait de la barre. */}
+          <div className="lg:hidden flex items-center gap-1">
             <ChoixLangue compact style={{ color: transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)' }} />
             <button
-              onClick={toggleTheme}
-              aria-label={isDark ? t.themeClair : t.themeSombre}
-              className="commande-entete transition-colors"
-              style={{ color: transparent ? 'rgba(255,255,255,0.8)' : 'var(--text-2)' }}
-            >
-              {isDark ? <IconSun /> : <IconMoon />}
-            </button>
-            <button
+              ref={boutonMenu}
               className="commande-entete transition-colors"
               style={{ color: transparent ? '#fff' : 'var(--text-1)' }}
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => setOpen(true)}
               aria-label={t.menu}
               aria-expanded={open}
+              aria-haspopup="dialog"
             >
-              {open ? <IconX /> : <IconMenu />}
+              <IconMenu />
             </button>
           </div>
         </nav>
       </div>
 
-      {/* Mobile overlay */}
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" onClick={close}>
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <div
-            className="absolute top-0 right-0 h-full w-72 flex flex-col"
-            style={{ background: 'var(--bg-surface)', borderLeft: '1px solid var(--border)' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid var(--border)' }}>
-              <Marque taille="sm" onClick={close} />
-              <button onClick={close} className="th-text-2 hover:th-text-1 transition-colors" aria-label={t.fermerMenu}>
-                <IconX />
-              </button>
-            </div>
-
-            <nav className="flex-1 flex flex-col px-4 py-4 gap-1">
-              <MobileLink to={lien('/hebergements/')} onClick={close}>{t.hebergements}</MobileLink>
-              {services.map((l) => <MobileLink key={l.cle} to={l.to} onClick={close}>{l.label}</MobileLink>)}
-              {boutique.actif && <MobileLink to={lien('/boutique/')} onClick={close}>{t.boutique}</MobileLink>}
-              {boutique.actif && user && (
-                <MobileLink to={lien('/boutique/commandes')} onClick={close}>{t.mesCommandes}</MobileLink>
-              )}
-              {user && <MobileLink to={dashLink} onClick={close}>{dashLabel}</MobileLink>}
-            </nav>
-
-            <div className="px-4 py-6" style={{ borderTop: '1px solid var(--border)' }}>
-              {user ? (
-                <div className="flex flex-col gap-3">
-                  <p className="text-xs px-2 th-text-3">{user.name}</p>
-                  <button
-                    onClick={() => { logout(); close() }}
-                    className="w-full px-4 py-3 rounded-xl text-sm font-medium text-left transition-colors th-text-2 hover:th-text-1"
-                    style={{ border: '1px solid var(--border)' }}
-                  >
-                    {t.deconnexion}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  <MobileLink to={lien('/login')} onClick={close}>{t.connexion}</MobileLink>
-                  <Link
-                    to={lien('/register')}
-                    onClick={close}
-                    className="w-full px-4 py-3 rounded-xl text-sm font-medium text-center transition-colors"
-                    style={{ background: 'var(--text-1)', color: 'var(--bg)' }}
-                  >
-                    {t.inscrire}
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {open && <TiroirMobile fermer={fermerTiroir} />}
     </>
   )
 }
 
-function MobileLink({ to, onClick, children }: { to: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <NavLink
-      to={to}
-      onClick={onClick}
-      className={({ isActive }) =>
-        `px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-          isActive ? 'th-elevated th-text-1' : 'th-text-2 hover:th-elevated hover:th-text-1'
-        }`
-      }
-    >
-      {children}
-    </NavLink>
+const VILLAS = { matin: villaMatin, midi: villaMidi, soir: villaSoir, nuit: villaNuit }
+
+/** L'heure qu'il est au Sénégal, quel que soit le fuseau du visiteur. */
+function heureAuSenegal() {
+  const h = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Dakar' })
+    .formatToParts(new Date()).find((x) => x.type === 'hour')?.value
+  return Number(h ?? 12)
+}
+const momentDe = (h: number): keyof typeof VILLAS =>
+  h >= 6 && h < 11 ? 'matin' : h >= 11 && h < 17 ? 'midi' : h >= 17 && h < 20 ? 'soir' : 'nuit'
+
+/**
+ * Le menu du téléphone et de la tablette (16 décembre 2026). En haut, la villa
+ * de « Une journée au Sénégal » à l'heure qu'il est là-bas, sur son ciel ;
+ * puis les rubriques, le thème et la langue, et la connexion, toujours au-dessus
+ * de la navigation basse. Rendu dans `body` : sous l'en-tête, il restait pris
+ * dans son empilement, et la navigation basse recouvrait « S'inscrire ».
+ */
+export function TiroirMobile({ fermer }: { fermer: () => void }) {
+  const { user, logout } = useAuth()
+  const { boutique } = useConfig()
+  const services = useLiensServices()
+  const { isDark, toggleTheme } = useTheme()
+  const { langue, lien } = useLangue()
+  const t = COMMUN[langue].nav
+  const dashLink = user?.role === 'admin' ? '/admin' : '/dashboard'
+  const liens = [
+    { to: lien('/hebergements/'), label: t.hebergements, Icone: BedDouble },
+    ...services.map((l) => ({ to: l.to, label: l.label, Icone: l.cle === 'transport' ? Car : UtensilsCrossed })),
+    ...(boutique.actif ? [{ to: lien('/boutique/'), label: t.boutique, Icone: Palette }] : []),
+    ...(boutique.actif && user ? [{ to: lien('/boutique/commandes'), label: t.mesCommandes, Icone: Package }] : []),
+    ...(user ? [{ to: dashLink, label: user.role === 'admin' ? t.admin : t.monEspace, Icone: LayoutDashboard }] : []),
+  ]
+  const bouton = useRef<HTMLButtonElement>(null)
+  const [heure] = useState(heureAuSenegal)
+  const moment = momentDe(heure)
+
+  useEffect(() => {
+    bouton.current?.focus()
+    const racine = document.documentElement
+    const avant = racine.style.overflow
+    racine.style.overflow = 'hidden'
+    const clavier = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer() }
+    addEventListener('keydown', clavier)
+    return () => { racine.style.overflow = avant; removeEventListener('keydown', clavier) }
+  }, [fermer])
+
+  return createPortal(
+    <div className="tiroir lg:hidden" role="dialog" aria-modal="true" aria-label={t.menu} onClick={fermer}>
+      <div className="tiroir-voile" aria-hidden="true" />
+      <div className="tiroir-panneau" onClick={(e) => e.stopPropagation()}>
+        <div className={`tiroir-scene ciel-${moment}`}>
+          <img src={VILLAS[moment]} alt="" decoding="async" />
+          <div className="tiroir-scene-haut">
+            <Marque taille="sm" sombre={moment === 'soir' || moment === 'nuit'} onClick={fermer} />
+            <button ref={bouton} onClick={fermer} className="commande-entete" aria-label={t.fermerMenu}>
+              <IconX />
+            </button>
+          </div>
+          <p className="tiroir-heure">{t.heureAuSenegal(heure)}</p>
+        </div>
+
+        <nav className="tiroir-liens" aria-label={t.menu}>
+          {liens.map(({ to, label, Icone }, i) => (
+            <NavLink key={to} to={to} onClick={fermer} className="tiroir-lien" style={{ '--i': i } as CSSProperties}>
+              <span className="tiroir-lien-icone"><Icone size={20} aria-hidden="true" /></span>
+              <span>{label}</span>
+              <ChevronRight size={18} className="tiroir-lien-fleche" aria-hidden="true" />
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="tiroir-reglages">
+          <button type="button" onClick={toggleTheme} className="btn btn-secondaire btn-sm">
+            {isDark ? <IconSun /> : <IconMoon />}
+            <span>{isDark ? t.themeClairCourt : t.themeSombreCourt}</span>
+          </button>
+          <ChoixLangue />
+        </div>
+
+        <div className="tiroir-pied">
+          {user ? (
+            <>
+              <p className="tiroir-nom">{user.name}</p>
+              <button type="button" onClick={() => { logout(); fermer() }} className="btn btn-secondaire btn-md">
+                <span>{t.deconnexion}</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <ButtonLink to={lien('/login')} onClick={fermer}>{t.connexion}</ButtonLink>
+              <ButtonLink to={lien('/register')} onClick={fermer} variante="primaire">{t.inscrire}</ButtonLink>
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
   )
 }

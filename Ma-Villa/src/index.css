@@ -2502,23 +2502,30 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 /* La villa est une maquette détourée : entière, posée sur le ciel de son
    heure, jamais recadrée (en `cover`, la bande haute n'en montrait qu'un pan
    de mur, sur un ciel de nuit même le matin). */
-.auth-ciel-matin {
-  --auth-encre: var(--ciel-nuit-haut);
-  --auth-encre-2: var(--ciel-nuit-bas);
+.ciel-matin {
+  --ciel-encre: var(--ciel-nuit-haut);
+  --ciel-encre-2: var(--ciel-nuit-bas);
   background:
     radial-gradient(circle at var(--astre-x, 84%) var(--astre-y, 16%), var(--astre-jour) 0 14px, transparent 15px),
     linear-gradient(180deg, var(--ciel-matin-haut), var(--ciel-matin-bas));
 }
-.auth-ciel-soir {
-  --auth-encre: var(--nuit-texte);
-  --auth-encre-2: var(--nuit-texte-2);
+.ciel-midi {
+  --ciel-encre: var(--ciel-nuit-haut);
+  --ciel-encre-2: var(--ciel-nuit-bas);
+  background:
+    radial-gradient(circle at var(--astre-x, 70%) var(--astre-y, 14%), var(--astre-jour) 0 14px, transparent 15px),
+    linear-gradient(180deg, var(--ciel-midi-haut), var(--ciel-midi-bas));
+}
+.ciel-soir {
+  --ciel-encre: var(--nuit-texte);
+  --ciel-encre-2: var(--nuit-texte-2);
   background:
     radial-gradient(circle at var(--astre-x, 84%) var(--astre-y, 40%), var(--astre-soir) 0 16px, transparent 17px),
     linear-gradient(180deg, var(--ciel-soir-haut) 35%, var(--ciel-soir-bas));
 }
-.auth-ciel-nuit {
-  --auth-encre: var(--nuit-texte);
-  --auth-encre-2: var(--nuit-texte-2);
+.ciel-nuit {
+  --ciel-encre: var(--nuit-texte);
+  --ciel-encre-2: var(--nuit-texte-2);
   background:
     radial-gradient(1.5px 1.5px at 18% 22%, var(--ciel-etoile), transparent),
     radial-gradient(1px 1px at 62% 12%, var(--ciel-etoile), transparent),
@@ -2536,8 +2543,8 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   object-position: right bottom;
 }
 .auth-photo-texte { align-self: start; max-width: 55%; padding: var(--space-4) var(--space-5); }
-.auth-photo-titre { margin: 0; font: var(--t-h2); letter-spacing: var(--t-h2-ls); color: var(--auth-encre); }
-.auth-photo-sous-titre { margin: var(--space-1) 0 0; font: var(--t-body-sm); color: var(--auth-encre-2); }
+.auth-photo-titre { margin: 0; font: var(--t-h2); letter-spacing: var(--t-h2-ls); color: var(--ciel-encre); }
+.auth-photo-sous-titre { margin: var(--space-1) 0 0; font: var(--t-body-sm); color: var(--ciel-encre-2); }
 
 .auth-formulaire { padding: var(--space-6) var(--space-5); }
 
@@ -3828,3 +3835,143 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
 }
 .carte-pave-titre { font: var(--t-label); font-weight: 600; }
 .carte-pave-detail { font: var(--t-caption); color: var(--text-3); }
+
+/* ════════════════════════════════════════════════════════════════
+   TIROIR MOBILE (16 déc.) — la villa de « Une journée » à l'heure du
+   Sénégal, les rubriques en grandes lignes qui arrivent l'une après
+   l'autre, le thème et la langue, puis la connexion toujours visible.
+   ════════════════════════════════════════════════════════════════ */
+@layer components {
+  .tiroir { position: fixed; inset: 0; z-index: var(--z-sheet); }
+  .tiroir-voile {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ciel-nuit-haut) 55%, transparent);
+    backdrop-filter: blur(4px);
+    animation: tiroir-voile 300ms var(--ease-out) both;
+  }
+  .tiroir-panneau {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(22rem, 88vw);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-xl);
+    animation: tiroir-entree 460ms var(--ease-out) both;
+  }
+
+  .tiroir-scene {
+    position: relative;
+    flex: none;
+    height: calc(clamp(7.5rem, 22svh, 12.5rem) + var(--safe-t));
+    overflow: hidden;
+  }
+  /* `>` : la marque, dans la même scène, a aussi une image. */
+  .tiroir-scene > img {
+    position: absolute;
+    right: -6%;
+    bottom: -8%;
+    width: 72%;
+    height: auto;
+    animation: tiroir-villa 700ms var(--ease-out) 120ms both;
+  }
+  .tiroir-scene-haut {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--space-3) + var(--safe-t)) var(--space-2) 0 var(--space-5);
+    color: var(--ciel-encre);
+  }
+  /* Le logo seul : le nom butait sur la villa et se perdait sur un ciel clair. */
+  .tiroir-scene .marque-nom { display: none; }
+  .tiroir-scene-haut .commande-entete,
+  .tiroir-heure {
+    color: var(--text-1);
+    background: color-mix(in srgb, var(--bg-surface) 74%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .tiroir-scene-haut .commande-entete { border-radius: 999px; }
+  /* Une étiquette de verre : lisible sur le ciel comme sur la villa. */
+  .tiroir-heure {
+    position: absolute;
+    z-index: 1;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    margin: 0;
+    padding: 4px var(--space-3);
+    border-radius: 999px;
+    font: var(--t-caption);
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+    color: var(--text-1);
+    background: color-mix(in srgb, var(--bg-surface) 74%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .tiroir-liens { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); }
+  .tiroir-lien {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--r-md);
+    font: var(--t-body);
+    font-weight: 500;
+    color: var(--text-1);
+    text-decoration: none;
+    animation: tiroir-lien 420ms var(--ease-out) both;
+    animation-delay: calc(140ms + var(--i, 0) * 45ms);
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .tiroir-lien:hover { background: var(--bg-elevated); }
+  .tiroir-lien:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tiroir-lien-icone {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--r-md);
+    background: var(--bg-elevated);
+    color: var(--accent);
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .tiroir-lien.active { background: var(--accent-bg); }
+  .tiroir-lien.active .tiroir-lien-icone { background: var(--bg-surface); }
+  .tiroir-lien-fleche { margin-left: auto; color: var(--text-3); }
+
+  .tiroir-reglages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-2));
+  }
+
+  .tiroir-pied {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-3) calc(var(--space-4) + var(--safe-b));
+    border-top: 1px solid var(--border);
+  }
+  .tiroir-nom { grid-column: 1 / -1; margin: 0; font: var(--t-caption); color: var(--text-3); }
+  .tiroir-pied .btn { width: 100%; }
+}
+
+@keyframes tiroir-voile { from { opacity: 0; } }
+@keyframes tiroir-entree { from { translate: 100% 0; } }
+@keyframes tiroir-villa { from { opacity: 0; translate: 0 18px; } }
+@keyframes tiroir-lien { from { opacity: 0; translate: 28px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tiroir-voile, .tiroir-panneau, .tiroir-scene > img, .tiroir-lien { animation: none; }
+}
