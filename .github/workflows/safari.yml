@@ -1,0 +1,65 @@
+# Le site vu par Safari, sur un Mac de GitHub — gratuit, le dépôt étant public.
+#
+# Pourquoi : aucun Mac sous la main, et le WebKit de Windows n'est pas Safari
+# (il plante là où Safari ne plante pas). Deux regards :
+#   1. le WebKit de macOS piloté par Playwright, de 320 à 1 920 px, avec un
+#      rapport (débordements, erreurs, pages plantées) ;
+#   2. le vrai Safari d'iPhone dans le simulateur de Xcode (SE et ordinaire).
+#
+# ⚠️ Lecture seule : il visite la production et n'y écrit jamais rien (voir
+# .github/safari/visite.mjs). Les captures sont dans l'artefact « safari ».
+#
+# À la demande, depuis l'onglet Actions ou par `gh workflow run safari.yml`,
+# une fois Render déployé — le lancer à chaque poussée testerait l'ancienne
+# version, Render n'ayant pas encore fini.
+
+name: Safari (macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Adresse du site à visiter'
+        default: 'https://passetemps.sn/'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      URL: ${{ inputs.url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Playwright et son WebKit
+        working-directory: .github/safari
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install webkit
+
+      - name: Pages dans le WebKit de macOS
+        working-directory: .github/safari
+        run: node visite.mjs "$URL" "$GITHUB_WORKSPACE/captures"
+
+      - name: Safari d'iPhone (simulateur)
+        if: always()
+        run: bash .github/safari/simulateur.sh "$URL" "$GITHUB_WORKSPACE/captures"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: safari
+          path: captures/
+          retention-days: 14
