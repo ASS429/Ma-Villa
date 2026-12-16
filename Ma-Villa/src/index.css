@@ -3005,6 +3005,26 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
   .atout-objet { transition: transform .4s var(--ease-out); }
   .atout:hover .atout-objet { transform: translateY(-6px) rotate(-4deg); }
 }
+/* L'objet descend se poser sur sa carte à mesure qu'elle monte vers le
+   milieu (`--p`, App.tsx), penché, un peu petit, puis touche, s'écrase d'un
+   rien et se redresse. `translate`, `rotate` et `scale` : le survol garde
+   `transform` pour lui. À l'ordinateur, les trois se posent l'un après
+   l'autre ; au téléphone, chacun à son tour de toute façon. */
+@media (prefers-reduced-motion: no-preference) {
+  .atout-objet {
+    animation: atout-pose 1s linear both paused;
+    animation-delay: calc(clamp(0, (var(--p, 1) - var(--d, 0)) / .7, 1) * -1s);
+  }
+}
+@media (min-width: 768px) {
+  .atout:nth-child(2) { --d: .1; }
+  .atout:nth-child(3) { --d: .2; }
+}
+@keyframes atout-pose {
+  0%   { translate: 0 -40px; rotate: -14deg; scale: .78; }
+  72%  { translate: 0 3px;   rotate: 2deg;   scale: 1.03 .97; animation-timing-function: var(--ease-out); }
+  100% { translate: none;    rotate: none;   scale: none; }
+}
 
 .proprio-nuit {
   margin-top: var(--space-9);  /* la villa déborde au-dessus de la bande */

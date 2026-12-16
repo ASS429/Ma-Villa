@@ -6,7 +6,7 @@ import { useConfig } from './context/ConfigContext'
 import api from './services/api'
 import { tenirAbonnementAJour } from './lib/pwa'
 import { messageErreur } from './lib/erreurs'
-import { useProgression, entreeVersLeMilieu, arriveeVersLeMilieu } from './lib/useProgression'
+import { useProgression, parcourue, arriveeVersLeMilieu } from './lib/useProgression'
 import type { VillaResume } from './types'
 import ChargementPage from './components/ChargementPage'
 import Navbar from './components/Navbar'
@@ -212,7 +212,7 @@ function CommentCaMarche() {
   const t = TEXTES_ACCUEIL[useLangue().langue].etapes
   const cherchez = { n: '1', ...t.cherchez }
   const section = useRef<HTMLElement>(null)
-  useProgression(section, entreeVersLeMilieu, '.recit-etape')
+  useProgression(section, parcourue, '.recit-etapes')
 
   // Suspendue, la réservation en ligne ne peut pas être l'étape 2 : le parcours
   // annoncé doit être celui qu'on peut réellement suivre aujourd'hui.
@@ -241,22 +241,22 @@ function CommentCaMarche() {
           <TitreBascule avant={t.titre} className="th-text-1 mb-10" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
         </ScrollReveal>
 
-        {/* Un récit au défilement (useProgression, profondeur.css « 11 ») :
-            chaque numéro s'allume en montant vers le milieu de l'écran, et un
-            fil relie l'étape à la suivante au téléphone. En mouvement réduit,
+        {/* Un trajet au défilement (useProgression, profondeur.css « 11 ») :
+            un trait mène d'un chiffre au suivant, chaque chiffre se remplit
+            quand il l'atteint et sa carte se réchauffe. En mouvement réduit,
             la liste d'avant, à l'identique. */}
         <ScrollReveal as="ol" className="sr-stagger recit-etapes grid grid-cols-1 md:grid-cols-3 gap-5">
           {etapes.map(({ n, titre, texte }) => (
             <li
               key={n}
               className="recit-etape rounded-2xl px-6 py-8"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
+              style={{ background: 'var(--bg-surface)', boxShadow: 'var(--shadow-sm)' }}
             >
               <div className="recit-numero etape-chiffre mb-4">
                 {/* U+2060, gluon invisible : Safari dessine un chiffre seul sans
                     `lining-nums`, et le « 1 » de Cormorant y devient un « I ». */}
                 {`\u2060${n}`}
-                <span className="recit-numero-plein select-none" aria-hidden="true">{`\u2060${n}`}</span>
+                <span className="recit-numero-plein select-none" aria-hidden="true"><span>{`\u2060${n}`}</span></span>
               </div>
               <p className="font-semibold mb-2 th-text-1">{titre}</p>
               <p className="text-sm th-text-2 leading-relaxed">{texte}</p>
@@ -273,11 +273,14 @@ function CommentCaMarche() {
 function Features() {
   const textes = TEXTES_ACCUEIL[useLangue().langue].arguments
   const features = [atoutSenegal, atoutRelues, atoutAvis].map((image, i) => ({ image, ...textes[i] }))
+  // Chaque objet descend se poser sur sa carte à mesure qu'elle monte vers le milieu.
+  const section = useRef<HTMLElement>(null)
+  useProgression(section, arriveeVersLeMilieu, '.atout')
 
   // Les objets viennent de illustrations/icones.py (Blender), comme la villa de
   // la journée : on les reconnaît sans lire. Décoratifs, donc alt vide.
   return (
-    <section className="px-6 md:px-12 lg:px-16 pt-24 pb-20" style={{ borderTop: '1px solid var(--border)' }}>
+    <section ref={section} className="px-6 md:px-12 lg:px-16 pt-24 pb-20" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="max-w-6xl mx-auto">
         <ScrollReveal className="sr-stagger grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-16">
           {features.map(({ image, label, sub }) => (

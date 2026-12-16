@@ -62,6 +62,10 @@ export const dansLaSection = (r: DOMRect, h: number) => -r.top / Math.max(1, r.h
 export const arriveeVersLeMilieu = (r: DOMRect, h: number) =>
   (h - r.top) / Math.max(1, (h + r.height) / 2)
 
+/** Un trajet qu'on suit en lisant : 0 quand le haut du bloc passe aux 4/5 de l'écran,
+    1 quand son bas atteint le milieu. Les étapes de l'accueil s'en partagent les tiers. */
+export const parcourue = (r: DOMRect, h: number) => (h * .8 - r.top) / Math.max(1, r.height + h * .3)
+
 /** Plage `entry 100%` → `cover 50%` : de « entré en entier par le bas » à « centré ». */
 export const entreeVersLeMilieu = (r: DOMRect, h: number) =>
   (h - r.bottom) / Math.max(1, (h - r.height) / 2)
