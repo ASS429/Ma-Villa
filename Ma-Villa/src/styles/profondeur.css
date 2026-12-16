@@ -498,14 +498,17 @@
    11. DÉFILEMENT RACONTÉ (15 décembre 2026)
 
    L'animation suit le doigt au lieu de se déclencher : sa progression
-   *est* la position de défilement (« scroll scrub »). Le navigateur la
-   calcule lui-même (`animation-timeline`), hors du fil JavaScript : zéro
-   kilo-octet, zéro écouteur. GSAP ou Lenis faisaient la même chose pour
-   30 à 60 Ko et un défilement détourné — écartés (outils-reperes).
+   *est* la position de défilement (« scroll scrub »). GSAP ou Lenis
+   faisaient la même chose pour 30 à 60 Ko et un défilement détourné —
+   écartés (outils-reperes).
 
-   Là où ce n'est pas géré (Firefox, vieux Safari) : le `@supports` tombe,
-   et la page est exactement celle d'avant. `transform` et `opacity`
-   seulement, comme partout dans ce fichier.
+   Le moteur (16 déc.) : `useProgression` pose `--p`, de 0 à 1, sur
+   l'élément ; chaque animation, d'une seconde et à l'arrêt, est placée à
+   `--p` secondes par un délai négatif. Mêmes images clés pour tous les
+   navigateurs. `animation-timeline` le faisait sans script, mais Safari
+   d'iOS 18 et d'avant, Firefox et les vieux Samsung l'ignorent : tout y
+   restait immobile. En mouvement réduit, rien ne bouge et la page est
+   celle d'avant. `transform` et `opacity` seulement, comme partout ici.
    ════════════════════════════════════════════════════════════════ */
 
 /* Héros : un voile chaud monte quand on descend — le soleil se couche sur
@@ -522,73 +525,17 @@
 /* « Comment ça marche » : chaque numéro s'allume en montant vers le milieu
    de l'écran ; le fil qui mène à l'étape suivante se remplit de même. Le
    numéro allumé est un calque posé sur l'autre (`content: attr()`, texte de
-   remplacement vide : un lecteur d'écran ne le lit pas deux fois). */
+   remplacement vide : un lecteur d'écran ne le lit pas deux fois). `--p` est
+   posé sur l'étape, et le numéro en hérite. */
 @layer components {
   .recit-etape,
   .recit-numero { position: relative; }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-couchant {
-      animation: couchant linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 85vh;
-    }
-
-    /* Le chiffre attend en filigrane et se remplit d'accent (16 déc.). */
-    .recit-etapes .recit-numero { color: var(--border-strong); }
-    .recit-numero::after {
-      content: attr(data-n) / "";
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      opacity: 0;
-      animation: allumer linear both;
-      animation-timeline: view();
-      animation-range: entry 100% cover 50%;
-    }
-
-    /* Le fil : au téléphone seulement, où les étapes s'empilent. À
-       l'ordinateur, trois numéros allumés suffisent — et trois calques. */
-    @media (max-width: 767px) {
-      .recit-etape:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: calc(var(--space-5) + 21px);
-        width: 2px;
-        height: 1.25rem; /* l'écart `gap-5` entre deux étapes */
-        border-radius: 1px;
-        background: var(--accent);
-        transform-origin: top;
-        animation: fil linear both;
-        animation-timeline: view();
-        animation-range: entry 100% cover 50%;
-      }
-    }
-  }
-}
-
-/* « Une journée au Sénégal » (16 déc.) : trois couches suivent le doigt —
-   le ciel (ses couleurs, propriétés enregistrées), le soleil (rotation) et
-   l'image de la villa (fondu entre quatre rendus de la même scène). Les
-   moments arrivent vers 0, 1/3, 2/3 et 1 de la progression (index.css) :
-   chaque fondu se fait entre deux, pendant que le texte change.
-
-   Pas d'`animation-timeline` ici, à la différence du reste du § 11 : la
-   scène restait figée sur les téléphones qui ne le gèrent pas (iOS 18 et
-   avant). `UneJournee.tsx` pose `--p`, la progression de 0 à 1 ; chaque
-   animation, d'une seconde et à l'arrêt, est placée à `--p` secondes par un
-   délai négatif. Les fondus ramènent `--p` à leur propre plage. */
-@property --ciel-haut { syntax: '<color>'; inherits: false; initial-value: #8FB9DF; }
-@property --ciel-bas  { syntax: '<color>'; inherits: false; initial-value: #F4D8BF; }
-@property --etoiles   { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --astre     { syntax: '<color>'; inherits: false; initial-value: #FFD873; }
-
 @media (prefers-reduced-motion: no-preference) {
+  .hero-couchant,
+  .recit-numero::after,
+  .recit-etape::after,
   .journee .journee-ciel,
   .journee .journee-astre,
   .journee .journee-astre > span,
@@ -601,6 +548,52 @@
     animation-play-state: paused;
     animation-delay: calc(var(--p, 0) * -1s);
   }
+
+  .hero-couchant { animation-name: couchant; }
+
+  /* Le chiffre attend en filigrane et se remplit d'accent (16 déc.). */
+  .recit-etapes .recit-numero { color: var(--border-strong); }
+  .recit-numero::after {
+    content: attr(data-n) / "";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    opacity: 0;
+    animation-name: allumer;
+  }
+
+  /* Le fil : au téléphone seulement, où les étapes s'empilent. À
+     l'ordinateur, trois numéros allumés suffisent — et trois calques. */
+  @media (max-width: 767px) {
+    .recit-etape:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: calc(var(--space-5) + 21px);
+      width: 2px;
+      height: 1.25rem; /* l'écart `gap-5` entre deux étapes */
+      border-radius: 1px;
+      background: var(--accent);
+      transform-origin: top;
+      animation-name: fil;
+    }
+  }
+}
+
+/* « Une journée au Sénégal » (16 déc.) : trois couches suivent le doigt —
+   le ciel (ses couleurs, propriétés enregistrées), le soleil (rotation) et
+   l'image de la villa (fondu entre quatre rendus de la même scène). Les
+   moments arrivent vers 0, 1/3, 2/3 et 1 de la progression (index.css) :
+   chaque fondu se fait entre deux, pendant que le texte change ; il ramène
+   `--p` à sa propre plage. */
+@property --ciel-haut { syntax: '<color>'; inherits: false; initial-value: #8FB9DF; }
+@property --ciel-bas  { syntax: '<color>'; inherits: false; initial-value: #F4D8BF; }
+@property --etoiles   { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --astre     { syntax: '<color>'; inherits: false; initial-value: #FFD873; }
+
+@media (prefers-reduced-motion: no-preference) {
   .journee .journee-ciel { animation-name: journee-ciel; }
   .journee .journee-astre { animation-name: journee-astre; }
   .journee .journee-astre > span { animation-name: journee-astre-teinte; }

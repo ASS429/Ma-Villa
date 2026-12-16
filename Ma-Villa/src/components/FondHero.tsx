@@ -1,4 +1,8 @@
 import { useEffect, useRef } from 'react'
+import { useProgression } from '../lib/useProgression'
+
+/** Le voile chauffe sur les 85 premiers centièmes d'écran défilés. */
+const couchant = (_r: DOMRect, h: number) => scrollY / (0.85 * h)
 
 /**
  * Fond du hero — planche 03.
@@ -12,6 +16,8 @@ import { useEffect, useRef } from 'react'
  */
 export default function FondHero() {
   const image = useRef<HTMLImageElement>(null)
+  const voile = useRef<HTMLDivElement>(null)
+  useProgression(voile, couchant)
 
   // Parallaxe à deux plans : le ciel reste, la villa descend de 24 px au
   // défilement. Écrit dans une variable CSS et lu par `transform` — jamais
@@ -61,9 +67,9 @@ export default function FondHero() {
       />
 
       {/* Le soleil se couche à mesure qu'on descend : un voile chaud, piloté
-          par le défilement lui-même (profondeur.css, « 11 »). Sans prise en
-          charge ou sans mouvement, il reste invisible. */}
-      <div className="absolute inset-0 hero-couchant" aria-hidden="true" />
+          par le défilement (useProgression, profondeur.css « 11 »). En
+          mouvement réduit, il reste invisible. */}
+      <div ref={voile} className="absolute inset-0 hero-couchant" aria-hidden="true" />
     </>
   )
 }

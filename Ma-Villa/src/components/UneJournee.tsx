@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useLangue } from '../i18n/langue'
+import { useProgression } from '../lib/useProgression'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
 import { ButtonLink } from './ui/Button'
 import matin720 from '../assets/journee/villa-matin-720.webp'
@@ -18,6 +19,9 @@ const SCENES = [
   ['nuit', nuit720, nuit1080],
 ] as const
 
+/** 0 quand le haut du récit touche le haut de l'écran, 1 quand son bas touche le bas. */
+const contenu = (r: DOMRect, h: number) => -r.top / Math.max(1, r.height - h)
+
 /**
  * « Une journée au Sénégal » — 16 décembre 2026.
  *
@@ -27,11 +31,9 @@ const SCENES = [
  * heures du jour, se fond d'une heure dans l'autre pendant que le ciel tourne
  * et que le soleil suit son arc (`profondeur.css` § 11).
  *
- * La progression est mesurée ici et non par `animation-timeline` : Safari
- * d'iOS 18 et d'avant, Firefox et les vieux Samsung ne le connaissent pas,
- * et la scène y restait figée au matin (signalé au téléphone le 16 déc.).
- * Une variable `--p` (0 → 1) suffit : le CSS en tire le moment de chaque
- * animation, mêmes images clés pour tous les navigateurs.
+ * La progression vient de `useProgression` et non d'`animation-timeline`,
+ * que les téléphones d'avant iOS 26 ignorent : la scène y restait figée au
+ * matin (16 déc.).
  *
  * Aucun effet ne porte d'information : en mouvement réduit, la scène reste
  * au matin et les quatre moments se lisent tels quels.
@@ -40,29 +42,7 @@ export default function UneJournee() {
   const { langue, lien } = useLangue()
   const t = TEXTES_ACCUEIL[langue].journee
   const recit = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = recit.current
-    if (!el) return
-    let image = 0
-    let avant = ''
-    const mesurer = () => {
-      image = 0
-      const r = el.getBoundingClientRect()
-      // 0 quand le haut du récit touche le haut de l'écran, 1 quand son bas touche le bas
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))).toFixed(4)
-      if (p !== avant) el.style.setProperty('--p', (avant = p))
-    }
-    const demander = () => { if (!image) image = requestAnimationFrame(mesurer) }
-    mesurer()
-    addEventListener('scroll', demander, { passive: true })
-    addEventListener('resize', demander)
-    return () => {
-      removeEventListener('scroll', demander)
-      removeEventListener('resize', demander)
-      cancelAnimationFrame(image)
-    }
-  }, [])
+  useProgression(recit, contenu)
 
   return (
     <section className="journee" aria-labelledby="journee-titre">

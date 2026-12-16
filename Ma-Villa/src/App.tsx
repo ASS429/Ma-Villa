@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, Link, useParams, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { useToast } from './context/ToastContext'
@@ -6,6 +6,7 @@ import { useConfig } from './context/ConfigContext'
 import api from './services/api'
 import { tenirAbonnementAJour } from './lib/pwa'
 import { messageErreur } from './lib/erreurs'
+import { useProgression, entreeVersLeMilieu } from './lib/useProgression'
 import type { VillaResume } from './types'
 import ChargementPage from './components/ChargementPage'
 import Navbar from './components/Navbar'
@@ -211,6 +212,8 @@ function CommentCaMarche() {
   const { reservations } = useConfig()
   const t = TEXTES_ACCUEIL[useLangue().langue].etapes
   const cherchez = { n: '1', ...t.cherchez }
+  const section = useRef<HTMLElement>(null)
+  useProgression(section, entreeVersLeMilieu, '.recit-etape')
 
   // Suspendue, la réservation en ligne ne peut pas être l'étape 2 : le parcours
   // annoncé doit être celui qu'on peut réellement suivre aujourd'hui.
@@ -227,7 +230,7 @@ function CommentCaMarche() {
       ]
 
   return (
-    <section className="px-6 md:px-12 lg:px-16 py-20" style={{ borderTop: '1px solid var(--border)' }}>
+    <section ref={section} className="px-6 md:px-12 lg:px-16 py-20" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <p
@@ -241,10 +244,10 @@ function CommentCaMarche() {
           </h2>
         </ScrollReveal>
 
-        {/* Un récit au défilement (profondeur.css, « 11 ») : chaque numéro
-            s'allume en montant vers le milieu de l'écran, et un fil relie
-            l'étape à la suivante au téléphone. Sans prise en charge, la
-            liste d'avant, à l'identique. */}
+        {/* Un récit au défilement (useProgression, profondeur.css « 11 ») :
+            chaque numéro s'allume en montant vers le milieu de l'écran, et un
+            fil relie l'étape à la suivante au téléphone. En mouvement réduit,
+            la liste d'avant, à l'identique. */}
         <ScrollReveal as="ol" className="sr-stagger recit-etapes grid grid-cols-1 md:grid-cols-3 gap-5">
           {etapes.map(({ n, titre, texte }) => (
             <li
