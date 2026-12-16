@@ -3,8 +3,8 @@ import type { FamillePrestation } from '../types'
 /**
  * Les textes des services aux voyageurs — transport et repas — en deux langues.
  *
- * Ces services sont permanents : rien ici ne parle des JOJ. La vitrine des Jeux
- * (`src/joj/`) les met en avant, et se retire sans les toucher.
+ * Ces services sont permanents : rien ici ne parle des JOJ, dont la vitrine a
+ * été retirée le 16 décembre 2026 sans les toucher.
  *
  * `en` est typé sur `fr` : une clé oubliée dans une langue ne compile pas.
  */

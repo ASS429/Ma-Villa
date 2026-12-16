@@ -25,8 +25,7 @@ import type { FamillePrestation } from '../types'
  * La page d'une famille de services : `/transport/`, `/restauration/`.
  *
  * Une page par service, comme l'exploitant l'a voulu — « chacune sa page et
- * son rôle ». Elle vit indépendamment des JOJ, qui ne font que la mettre en
- * avant : la vitrine des Jeux retirée, cette page reste.
+ * son rôle ». Elle a survécu à la vitrine des JOJ, retirée le 16 décembre 2026.
  */
 export default function PageService({ famille }: { famille: FamillePrestation }) {
   const { services } = useConfig()

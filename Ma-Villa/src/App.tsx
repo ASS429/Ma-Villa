@@ -43,7 +43,6 @@ import Villas from './pages/public/Villas'
 import VillaDetail from './pages/public/VillaDetail'
 import Destination from './pages/public/Destination'
 import PageLegale from './pages/legal/PageLegale'
-import BandeauJoj from './joj/BandeauJoj'
 import LangueDocument from './i18n/LangueDocument'
 import { prefixes, useLangue } from './i18n/langue'
 import { COMMUN } from './i18n/commun'
@@ -71,10 +70,9 @@ const Commander       = lazy(() => import('./pages/boutique/Commander'))
 const MesCommandes    = lazy(() => import('./pages/boutique/MesCommandes'))
 const CommandeDetail  = lazy(() => import('./pages/boutique/CommandeDetail'))
 const Revenus         = lazy(() => import('./pages/dashboard/Revenus'))
-// Les services aux voyageurs et la vitrine des JOJ portent deux langues de
+// Les services aux voyageurs portent deux langues de
 // textes : hors du paquet initial, que la plupart des visiteurs chargent sans eux.
 const PageService     = lazy(() => import('./prestations/PageService'))
-const PageJoj         = lazy(() => import('./joj/PageJoj'))
 
 // Le tunnel de paiement ne concerne qu'un client qui réserve : hors du
 // paquet initial, comme les espaces privés.
@@ -396,8 +394,6 @@ function Home() {
         </div>
       </div>
 
-      <BandeauJoj />
-
       {/* « Que cherchez-vous ? » avant « Où ? » : chercher un lieu sans
           savoir ce qu'on loue oblige à filtrer ensuite dans un catalogue
           mélangé, où une chambre à la nuitée côtoie un studio au mois. */}
@@ -482,10 +478,6 @@ function routesClient(p: string) {
       {/* Les services aux voyageurs, chacun sa page — permanents. */}
       <Route path={`${p}/transport`} element={<Suspense fallback={<ChargementPage />}><PageService famille="transport" /></Suspense>} />
       <Route path={`${p}/restauration`} element={<Suspense fallback={<ChargementPage />}><PageService famille="restauration" /></Suspense>} />
-
-      {/* La vitrine temporaire des JOJ Dakar 2026 : à retirer après les Jeux
-          avec tout `src/joj/` — voir docs/16-RETRAIT-JOJ.md. */}
-      <Route path={`${p}/joj-dakar-2026`} element={<Suspense fallback={<ChargementPage />}><PageJoj /></Suspense>} />
 
       <Route path={`${p}/login`} element={<Login />} />
       <Route path={`${p}/register`} element={<Register />} />

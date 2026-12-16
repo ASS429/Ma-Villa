@@ -98,8 +98,6 @@ interface Configuration {
    * `RESTAURATION_ACTIVE`). Fermés, seul l'administrateur les voit, en aperçu.
    */
   services: { transport: boolean; restauration: boolean }
-  /** La vitrine temporaire des JOJ Dakar 2026 (`JOJ_ACTIF`). */
-  joj: { actif: boolean }
 }
 
 /**
@@ -148,7 +146,6 @@ const DEFAUT: Configuration = {
   // Fermés par défaut, comme la boutique : une API qui ne répond pas — ou qui
   // ne connaît pas encore ces clés — ne doit rien ouvrir.
   services: { transport: false, restauration: false },
-  joj: { actif: false },
 }
 
 const ConfigContext = createContext<Configuration>(DEFAUT)

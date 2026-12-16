@@ -187,7 +187,7 @@ async function toutesLesVillas() {
  * remonte pour que le plan de site précédent soit conservé.
  */
 /**
- * Ce qui est ouvert : services aux voyageurs et vitrine des JOJ.
+ * Ce qui est ouvert : les services aux voyageurs.
  *
  * Une page fermée n'est ni pré-rendue ni annoncée au plan de site : Google
  * garderait sinon une adresse qui renvoie à l'accueil. ⚠️ Le pré-rendu se
@@ -205,7 +205,6 @@ async function ouvertures() {
   return {
     transport: Boolean(corps.services?.transport),
     restauration: Boolean(corps.services?.restauration),
-    joj: Boolean(corps.joj?.actif),
   }
 }
 
@@ -461,17 +460,6 @@ const FIXES_EN = {
     description: 'Breakfast served at your accommodation, packed meals and tables at partner restaurants in Dakar '
       + 'and on the Petite Côte. Price confirmed on WhatsApp.',
   },
-  'joj-dakar-2026': {
-    titre: 'Dakar 2026: a stay for athletes’ families — PasseTemps',
-    description: 'Supporting an athlete at the Dakar 2026 Youth Olympic Games? Places to stay in Dakar and Saly, '
-      + 'airport transfers, city-to-city rides and meals, confirmed on WhatsApp.',
-    texte: 'Your athlete stays in the Olympic village; you stay in Dakar or on the Petite Côte. PasseTemps finds you '
-      + 'a place to stay in Dakar or Saly, near the venues, a driver from the airport and meals. '
-      + 'Getting around: traffic restrictions come into force on 30 October; official shuttles run from 6:30 am '
-      + 'to 10 pm; the Corniche Ouest is closed on 7, 8 and 10 November from 6 am to 4 pm. '
-      + 'Nothing is paid online: the price is confirmed on WhatsApp. PasseTemps is neither a partner nor an '
-      + 'official supplier of the Games.',
-  },
 }
 
 function jumelleFixe(fr) {
@@ -633,21 +621,6 @@ const PAGES_FIXES = [
     description: 'Petit-déjeuner servi au logement, panier repas et tables dans des restaurants partenaires à Dakar '
       + 'et sur la Petite Côte. Prix confirmé sur WhatsApp.',
   },
-  // La vitrine temporaire des JOJ Dakar 2026 — à retirer avec `src/joj/`
-  // (docs/16-RETRAIT-JOJ.md). Fermée, elle sort d'elle-même du plan de site.
-  {
-    si: 'joj',
-    chemin: 'joj-dakar-2026',
-    titre: 'JOJ Dakar 2026 : le séjour des familles d’athlètes — PasseTemps',
-    description: 'Vous accompagnez un athlète aux JOJ Dakar 2026 ? Logements à Dakar et à Saly, transfert depuis '
-      + 'l’aéroport AIBD, trajets entre les villes et repas, confirmés sur WhatsApp. Page en français et en anglais.',
-    texte: 'Votre athlète loge au village olympique ; vous, à Dakar ou sur la Petite Côte. PasseTemps vous trouve '
-      + 'un logement à Dakar ou à Saly, près des sites, un chauffeur depuis l’aéroport et des repas. '
-      + 'Se déplacer : les restrictions de circulation entrent en vigueur le 30 octobre ; les navettes officielles '
-      + 'roulent de 6 h 30 à 22 h ; la Corniche Ouest est fermée les 7, 8 et 10 novembre de 6 h à 16 h. '
-      + 'Rien ne se paie en ligne : le prix est confirmé sur WhatsApp. PasseTemps n’est ni partenaire ni '
-      + 'fournisseur officiel des Jeux.',
-  },
 ]
 
 /* ── Corps lisible sans JavaScript ────────────────────────────── */
@@ -719,13 +692,13 @@ const MOTS = {
     destinations: 'Nos destinations', hebergements: 'Nos hébergements', boutique: 'La boutique',
     parDestination: 'Par destination', toutes: 'Toutes les annonces', voirTous: 'Voir tous les hébergements',
     autresHebergements: 'Autres hébergements', autresArticles: 'Autres articles', voirBoutique: 'Voir toute la boutique',
-    ouLoger: 'Où loger', autreLangue: ['In English', 'en'],
+    autreLangue: ['In English', 'en'],
   },
   en: {
     destinations: 'Our destinations', hebergements: 'Our places to stay', boutique: 'The shop',
     parDestination: 'By destination', toutes: 'All listings', voirTous: 'See all places to stay',
     autresHebergements: 'Other places to stay', autresArticles: 'Other items', voirBoutique: 'See the whole shop',
-    ouLoger: 'Where to stay', autreLangue: ['Version française', 'fr'],
+    autreLangue: ['Version française', 'fr'],
   },
 }
 
@@ -802,11 +775,6 @@ function corps(page, repertoire) {
     morceaux.push(`<h2 style="${STYLE.sousTitre}">${m.toutes}</h2>`, listeDeLiens(hebergements))
   } else if (chemin === 'boutique') {
     morceaux.push(listeDeLiens(oeuvres))
-  } else if (chemin === 'joj-dakar-2026') {
-    const villesDesJeux = destinations.filter((p) => /(^|\/)destinations\/(dakar|saly)$/.test(p.chemin))
-    if (villesDesJeux.length) {
-      morceaux.push(`<h2 style="${STYLE.sousTitre}">${m.ouLoger}</h2>`, listeDeLiens(villesDesJeux))
-    }
   } else if (chemin.startsWith('destinations/')) {
     morceaux.push(listeDeLiens(page.fiches ?? []))
     morceaux.push(`<p>${lien(langue === 'en' ? '/en/hebergements/' : '/hebergements/', m.voirTous)}</p>`)
@@ -1045,7 +1013,7 @@ async function principal() {
   let apiJoignable = true
   // Prudent à dessein, à l'inverse de la boutique : ces pages sont neuves, et
   // une API muette ne doit pas en annoncer une qui serait fermée.
-  let ouvert = { transport: false, restauration: false, joj: false }
+  let ouvert = { transport: false, restauration: false }
 
   try {
     villas = await toutesLesVillas()

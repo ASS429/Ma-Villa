@@ -133,16 +133,12 @@ class DemandeServiceTest extends TestCase
     public function test_la_configuration_dit_ce_qui_est_ouvert_sans_redeployer(): void
     {
         $this->fermer('restauration');
-        config(['joj.actif' => false]);
 
         $this->getJson('/api/configuration')
             ->assertOk()
             ->assertJsonPath('services.transport', true)
             ->assertJsonPath('services.restauration', false)
-            ->assertJsonPath('joj.actif', false);
-
-        config(['joj.actif' => true]);
-        $this->getJson('/api/configuration')->assertJsonPath('joj.actif', true);
+            ->assertJsonMissingPath('joj');
     }
 
     public function test_fermes_par_defaut_tant_qu_aucune_variable_ne_les_ouvre(): void
@@ -151,7 +147,6 @@ class DemandeServiceTest extends TestCase
         foreach ($config['familles'] as $cle => $famille) {
             $this->assertFalse($famille['actif'], "{$cle} doit être fermée par défaut");
         }
-        $this->assertFalse((require config_path('joj.php'))['actif']);
     }
 
     /* ── Déposer une demande ─────────────────────────────────────── */

@@ -1,9 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { useConfig } from '../context/ConfigContext'
-import { estVisible, useOuverture } from '../lib/ouverture'
 import { useLiensServices } from '../prestations/useLiensServices'
-import { CHEMIN_JOJ } from '../joj'
 import { useLangue } from '../i18n/langue'
 import { COMMUN } from '../i18n/commun'
 import Marque from './Marque'
@@ -23,14 +20,12 @@ import { lienWhatsApp } from '../lib/contact'
  */
 export default function Footer() {
   const { user } = useAuth()
-  const { joj } = useConfig()
   const dashLink = user?.role === 'admin' ? '/admin' : '/dashboard'
   const { langue, lien } = useLangue()
   const t = COMMUN[langue].pied
   const nav = COMMUN[langue].nav
   // Un lien n'apparaît que si sa page existe pour la personne qui regarde.
   const services = useLiensServices()
-  const vitrineJoj = estVisible(useOuverture(joj.actif))
   const marques = RESEAUX.filter((r) => r.icone !== 'whatsapp')
 
   return (
@@ -76,7 +71,6 @@ export default function Footer() {
               {services.map((l) => (
                 <Link key={l.cle} to={l.to} className="th-text-2 hover:th-text-1 transition-colors">{l.label}</Link>
               ))}
-              {vitrineJoj && <Link to={lien(CHEMIN_JOJ)} className="th-text-2 hover:th-text-1 transition-colors">JOJ Dakar 2026</Link>}
               {user ? (
                 <Link to={dashLink} className="th-text-2 hover:th-text-1 transition-colors">{nav.monEspace}</Link>
               ) : (

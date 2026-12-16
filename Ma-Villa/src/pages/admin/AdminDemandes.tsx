@@ -92,8 +92,7 @@ export default function AdminDemandes() {
           une fois le prestataire confirmé. Le client règle PasseTemps : notez-le ici, puis
           le reversement au transporteur. Pages, ouvertes ou en aperçu :{' '}
           <Link to="/transport/" className="underline">Transport</Link> ·{' '}
-          <Link to="/restauration/" className="underline">Repas</Link> ·{' '}
-          <Link to="/joj-dakar-2026/" className="underline">JOJ</Link>.
+          <Link to="/restauration/" className="underline">Repas</Link>.
         </>}
         chargement={chargement}
         erreur={erreur}

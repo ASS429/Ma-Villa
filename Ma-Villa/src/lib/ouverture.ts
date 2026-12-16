@@ -2,8 +2,8 @@ import { useAuth } from '../context/AuthContext'
 import { useConfig } from '../context/ConfigContext'
 
 /**
- * Où en est un module qui s'ouvre par une variable (`JOJ_ACTIF`,
- * `TRANSPORT_ACTIF`…), pour la personne qui regarde.
+ * Où en est un module qui s'ouvre par une variable (`TRANSPORT_ACTIF`,
+ * `RESTAURATION_ACTIVE`…), pour la personne qui regarde.
  *
  * - `inconnu` : la configuration n'est pas encore arrivée. **Ne pas encore
  *   savoir n'est pas « fermé »** — les écrans de la boutique redirigeaient

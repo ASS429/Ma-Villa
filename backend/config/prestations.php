@@ -5,9 +5,8 @@
 | Services aux voyageurs — transport et repas
 |--------------------------------------------------------------------------
 |
-| Nés pour les familles des athlètes des JOJ Dakar 2026, mais permanents : les
-| JOJ ne sont qu'une vitrine posée dessus (`config/joj.php`), qui se retire sans
-| les toucher. Décidé le 20 octobre 2026 : on commence par **une demande**,
+| Nés pour les familles des athlètes des JOJ Dakar 2026, mais permanents : la
+| vitrine des Jeux a été retirée le 16 décembre 2026 sans les toucher. Décidé le 20 octobre 2026 : on commence par **une demande**,
 | confirmée sur WhatsApp — pas de paiement en ligne, pas de réservation ferme.
 |
 | Deux familles seulement pour ce premier lot. Les sorties guidées attendent que
