@@ -184,6 +184,7 @@ export default function BarreRecherche({ variante = 'hero', valeursInitiales, on
 
           <Button
             type="submit"
+            data-aimant
             variante="primaire"
             taille="sm"
             className="col-span-2 lg:col-span-1"

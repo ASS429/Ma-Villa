@@ -6,7 +6,7 @@ import { useConfig } from './context/ConfigContext'
 import api from './services/api'
 import { tenirAbonnementAJour } from './lib/pwa'
 import { messageErreur } from './lib/erreurs'
-import { useProgression, entreeVersLeMilieu } from './lib/useProgression'
+import { useProgression, entreeVersLeMilieu, arriveeVersLeMilieu } from './lib/useProgression'
 import type { VillaResume } from './types'
 import ChargementPage from './components/ChargementPage'
 import Navbar from './components/Navbar'
@@ -25,6 +25,7 @@ import nuit1080 from './assets/journee/villa-nuit-1080.webp'
 import Footer from './components/Footer'
 import NavigationBasse from './components/app/NavigationBasse'
 import ContactFlottant from './components/app/ContactFlottant'
+import Effets, { MotsQuiSallument, TitreBascule } from './components/Effets'
 import InvitationInstallation from './components/app/InvitationInstallation'
 import NouvelleVersion from './components/NouvelleVersion'
 import { ButtonLink } from './components/ui/Button'
@@ -130,6 +131,8 @@ function FeaturedVillas() {
   const toast = useToast()
   const { langue, lien } = useLangue()
   const t = TEXTES_ACCUEIL[langue].vedette
+  const grille = useRef<HTMLDivElement>(null)
+  useProgression(grille, arriveeVersLeMilieu, '.carte-villa')
   const [villas, setVillas] = useState<VillaResume[]>([])
   const [chargement, setChargement] = useState(true)
   const [favorisIds, setFavorisIds] = useState<Set<number>>(new Set())
@@ -176,31 +179,27 @@ function FeaturedVillas() {
             <p className="text-xs mb-2 uppercase tracking-widest font-semibold" style={{ color: 'var(--accent)' }}>
               {t.eyebrow}
             </p>
-            <h2 className="text-3xl md:text-4xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }}>
-              {t.titre}
-            </h2>
+            <TitreBascule avant={t.titre} className="text-3xl md:text-4xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }} />
           </div>
           <Link to={lien('/hebergements/')} className="text-sm transition-colors th-text-2 hover:th-text-1">
             {t.voirTout}
           </Link>
         </ScrollReveal>
 
-        {chargement ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => <VillaCardSkeleton key={n} />)}
-          </div>
-        ) : (
-          <ScrollReveal className="sr-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {villas.map((v) => (
-              <VillaCard
-                key={v.id}
-                villa={v}
-                isFavori={favorisIds.has(v.id)}
-                onToggleFavori={user?.role === 'client' ? (e) => toggleFavori(e, v.id) : undefined}
-              />
-            ))}
-          </ScrollReveal>
-        )}
+        {/* Les cartes arrivent couchées et se redressent en montant vers le
+            milieu de l'écran (portfolio ; useProgression, profondeur.css § 13). */}
+        <div ref={grille} className="cartes-redressees grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {chargement
+            ? [1, 2, 3].map((n) => <VillaCardSkeleton key={n} />)
+            : villas.map((v) => (
+                <VillaCard
+                  key={v.id}
+                  villa={v}
+                  isFavori={favorisIds.has(v.id)}
+                  onToggleFavori={user?.role === 'client' ? (e) => toggleFavori(e, v.id) : undefined}
+                />
+              ))}
+        </div>
       </div>
     </section>
   )
@@ -239,9 +238,7 @@ function CommentCaMarche() {
           >
             {t.eyebrow}
           </p>
-          <h2 className="th-text-1 mb-10" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}>
-            {t.titre}
-          </h2>
+          <TitreBascule avant={t.titre} className="th-text-1 mb-10" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
         </ScrollReveal>
 
         {/* Un récit au défilement (useProgression, profondeur.css « 11 ») :
@@ -309,7 +306,7 @@ function AppelProprietaires() {
   // La villa de 23 h (« Une journée au Sénégal ») : mêmes fichiers, déjà en
   // cache pour qui a fait défiler la journée.
   return (
-    <section className="proprio-nuit px-6 md:px-12 lg:px-16">
+    <section className="proprio-nuit px-6 md:px-12 lg:px-16" data-projecteur="nuit">
       <div className="proprio-nuit-grille max-w-6xl mx-auto">
         <img
           src={nuit720}
@@ -324,13 +321,13 @@ function AppelProprietaires() {
         />
         <ScrollReveal className="proprio-nuit-texte">
           <p className="proprio-nuit-eyebrow">{t.eyebrow}</p>
-          <h2 className="proprio-nuit-titre">{t.titre}</h2>
-          <p className="proprio-nuit-intro">{t.texte}</p>
+          <TitreBascule avant={t.titre} className="proprio-nuit-titre" />
+          <MotsQuiSallument texte={t.texte} className="proprio-nuit-intro" />
           {/* Seul endroit où « Publier mon hébergement » prend l'accent : c'est la
               section qui lui est consacrée, donc la conversion du parcours en
               cours. Ailleurs, elle reste secondaire pour ne pas détourner la
               couleur d'action vers une action qui ne concerne pas le client. */}
-          <ButtonLink to={cible} variante="primaire" taille="md">
+          <ButtonLink to={cible} variante="primaire" taille="md" data-aimant>
             {t.bouton}
           </ButtonLink>
         </ScrollReveal>
@@ -512,6 +509,7 @@ export default function App() {
           visible qu'une fois au focus — c'est sa seule raison d'exister. */}
       <LienEvitement />
       <RemonterEnHaut />
+      <Effets />
 
       {/* Point de repère principal : sans lui, un lecteur d'écran n'offre
           aucun raccourci vers le contenu et il faut tout parcourir. */}

@@ -38,6 +38,7 @@ const fr = {
     ecrire: 'Écrivez-nous sur WhatsApp',
     suivre: 'Suivez-nous',
     pays: 'Sénégal',
+    retourEnHaut: 'Revenir en haut de la page',
   },
   basse: {
     explorer: 'Explorer',
@@ -102,6 +103,7 @@ const en: typeof fr = {
     ecrire: 'Message us on WhatsApp',
     suivre: 'Follow us',
     pays: 'Senegal',
+    retourEnHaut: 'Back to top',
   },
   basse: {
     explorer: 'Explore',

@@ -4,6 +4,7 @@ import api from '../services/api'
 import { useRequete } from '../lib/useRequete'
 import { fcfa } from '../lib/format'
 import ScrollReveal from './ScrollReveal'
+import { TitreBascule } from './Effets'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
 
@@ -43,9 +44,7 @@ export default function Destinations() {
           >
             {t.eyebrow}
           </p>
-          <h2 className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}>
-            {t.titre}
-          </h2>
+          <TitreBascule avant={t.titre} className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
         </ScrollReveal>
 
         {chargement ? (

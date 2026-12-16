@@ -9,6 +9,7 @@ import { nomCategorie } from '../../i18n/metier'
 import { TEXTES_RECHERCHE } from '../../i18n/recherche'
 import { TEXTES_ACCUEIL } from '../../i18n/accueil'
 import ScrollReveal from '../ScrollReveal'
+import { TitreBascule } from '../Effets'
 import ChoixCategorie from './ChoixCategorie'
 
 /** Piste figée : une carte atteinte au clavier peut être hors du cadre, à
@@ -89,7 +90,7 @@ export default function CartesCategories() {
                 to={{ pathname: lien('/hebergements'), search: `?categorie=${encodeURIComponent(c.cle)}` }}
                 className="carte-categorie"
               >
-                <div className="carte-categorie-photo">
+                <div className="carte-categorie-photo" data-projecteur="photo">
                   {photo && <img src={photo} alt="" loading="lazy" decoding="async" />}
                 </div>
                 <p className="carte-categorie-nom">
@@ -123,9 +124,7 @@ export default function CartesCategories() {
           >
             {t.categories.eyebrow}
           </p>
-          <h2 className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}>
-            {t.categories.titre}
-          </h2>
+          <TitreBascule avant={t.categories.titre} className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }} />
         </ScrollReveal>
         <div className="max-w-6xl mx-auto categories-piste">{contenu}</div>
         {piste && <div className="categories-avance" aria-hidden="true"><span /></div>}

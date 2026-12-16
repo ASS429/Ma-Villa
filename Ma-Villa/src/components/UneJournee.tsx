@@ -3,6 +3,7 @@ import { useLangue } from '../i18n/langue'
 import { useProgression, dansLaSection } from '../lib/useProgression'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
 import { ButtonLink } from './ui/Button'
+import { MotsQuiSallument, TitreBascule } from './Effets'
 import matin720 from '../assets/journee/villa-matin-720.webp'
 import matin1080 from '../assets/journee/villa-matin-1080.webp'
 import midi720 from '../assets/journee/villa-midi-720.webp'
@@ -45,10 +46,8 @@ export default function UneJournee() {
     <section className="journee" aria-labelledby="journee-titre">
       <div className="journee-tete px-6 md:px-12 lg:px-16">
         <p className="journee-eyebrow">{t.eyebrow}</p>
-        <h2 id="journee-titre" className="journee-titre">
-          {t.titreAvant}<em>{t.titreAccent}</em>{t.titreApres}
-        </h2>
-        <p className="journee-intro">{t.intro}</p>
+        <TitreBascule id="journee-titre" className="journee-titre" avant={t.titreAvant} accent={t.titreAccent} apres={t.titreApres} />
+        <MotsQuiSallument texte={t.intro} className="journee-intro" />
       </div>
 
       <div ref={recit} className="journee-recit">
@@ -80,7 +79,7 @@ export default function UneJournee() {
                 <h3 className="journee-moment-titre">{m.titre}</h3>
                 <p className="journee-moment-texte">{m.texte}</p>
                 {i === t.moments.length - 1 && (
-                  <ButtonLink to={lien('/hebergements')} variante="primaire" taille="md" className="mt-6">{t.voir}</ButtonLink>
+                  <ButtonLink to={lien('/hebergements')} variante="primaire" taille="md" className="mt-6" data-aimant>{t.voir}</ButtonLink>
                 )}
               </div>
             </li>

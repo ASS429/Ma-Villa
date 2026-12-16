@@ -630,7 +630,8 @@
 /* ════════════════════════════════════════════════════════════════
    12. MOUVEMENT RÉDUIT
 
-   Un seul bloc, en fin de fichier, qui neutralise tout ce qui précède.
+   Un seul bloc qui neutralise tout ce qui précède. La série d'effets
+   (§ 13, après lui) se garde elle-même : tout y est sous `no-preference`.
    Le produit doit rester entier — c'est la condition posée en tête.
    ════════════════════════════════════════════════════════════════ */
 
@@ -665,3 +666,140 @@
   transform: none !important;
 }
 [data-motion='none'] .inclinable-reflet::after { display: none; }
+
+/* ════════════════════════════════════════════════════════════════
+   13. LA SÉRIE D'EFFETS (16 déc. 2026)
+
+   Tirée des captures « micro-interactions » envoyées le 15 et du portfolio
+   de l'exploitant ; le code est dans `components/Effets.tsx`. Aucun effet ne
+   porte d'information : en mouvement réduit, tout est à sa place et immobile,
+   et ce qui suit le curseur n'existe pas au doigt.
+   ════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .barre-lecture,
+  .retour-en-haut { position: fixed; }
+}
+
+/* Barre de lecture : la part de la page déjà lue, en haut de l'écran. */
+.barre-lecture {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
+
+/* Retour en haut, au-dessus du bouton de contact (centré sur lui). Au
+   téléphone, toucher de nouveau l'onglet de la barre basse fait déjà remonter. */
+.retour-en-haut { display: none; }
+@media (min-width: 1024px) {
+  .retour-en-haut {
+    right: calc(var(--space-4) + 6px + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--space-4) + var(--safe-b) + 56px + var(--space-3));
+    z-index: 44;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-full);
+    background: var(--bg-surface);
+    color: var(--text-1);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    scale: .8;
+    transition: opacity var(--dur) var(--ease), scale var(--dur) var(--ease-out), color var(--dur) var(--ease), visibility 0s linear var(--dur);
+  }
+  .retour-en-haut.est-visible { opacity: 1; visibility: visible; scale: 1; transition-delay: 0s; }
+  .retour-en-haut:hover { color: var(--accent); }
+  .retour-en-haut:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+/* Mots qui s'allument : chacun passe du gris au plein quand la progression
+   du paragraphe le dépasse. Par défaut (`--p` absent), tout est allumé. */
+@media (prefers-reduced-motion: no-preference) {
+  .mots-scrub > span { opacity: clamp(.2, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1); }
+}
+
+/* Titres qui basculent : les mots se relèvent un à un depuis l'arrière, puis
+   un trait doré souligne le mot en italique. `est-pret` n'est posé que par le
+   script, et seulement si le titre n'est pas déjà à l'écran. */
+.titre-bascule .mot { display: inline-block; }
+.titre-bascule em {
+  background: linear-gradient(var(--gold-soft), var(--gold-soft)) 0 96% / 100% .06em no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titre-bascule { perspective: 900px; }
+  .titre-bascule.est-pret .mot { opacity: 0; transform-origin: 50% 100%; transform: rotateX(90deg); }
+  .titre-bascule.est-vu .mot { animation: mot-bascule 800ms var(--ease-out) calc(var(--i) * 70ms) both; }
+  .titre-bascule.est-pret em {
+    background-size: 0 .06em;
+    transition: background-size 700ms var(--ease-out) calc(var(--n) * 70ms + 250ms);
+  }
+  .titre-bascule.est-vu em { background-size: 100% .06em; }
+}
+@keyframes mot-bascule {
+  from { opacity: 0; transform: rotateX(90deg); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cartes couchées qui se redressent en montant vers le milieu de l'écran.
+   Propriétés `rotate` et `translate` à part : le `transform` de la carte
+   reste libre pour l'appui (`.carte-villa:active`) et l'inclinaison.
+   Le lien, mesuré par useProgression, ne bouge pas : c'est la carte qu'il
+   contient qui se couche. Couché lui-même, il faussait sa propre mesure. */
+@media (prefers-reduced-motion: no-preference) {
+  .cartes-redressees > .carte-villa { perspective: 1400px; }
+  .cartes-redressees > .carte-villa > * {
+    transform-origin: 50% 100%;
+    rotate: x calc((1 - var(--p, 1)) * 28deg);
+    translate: 0 calc((1 - var(--p, 1)) * 48px);
+  }
+}
+
+/* Au curseur seulement. `[data-aimant]` : le bouton penche vers la souris
+   (Effets.tsx pose `--aimant-x/y`) et revient en douceur quand elle part ;
+   la liste de transitions reprend celles des boutons, qu'elle remplace.
+   `[data-projecteur]` : un halo suit la souris, blanc sur une photo, lampe
+   chaude dans la bande de nuit. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-aimant][data-aimant] {
+    translate: var(--aimant-x, 0px) var(--aimant-y, 0px);
+    transition: translate 260ms var(--ease-out),
+                background var(--dur-fast) var(--ease),
+                background-color var(--dur) var(--ease),
+                border-color var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease),
+                opacity var(--dur-fast) var(--ease),
+                box-shadow var(--dur) var(--ease),
+                transform var(--dur) var(--ease);
+  }
+
+  @layer components {
+    [data-projecteur] { position: relative; }
+    [data-projecteur]::after { position: absolute; inset: 0; }
+  }
+  [data-projecteur]::after {
+    content: '';
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease);
+  }
+  [data-projecteur]:hover::after { opacity: 1; }
+  [data-projecteur='photo']::after {
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--nuit-texte) 34%, transparent), transparent 70%);
+  }
+  [data-projecteur='nuit'] { isolation: isolate; }
+  [data-projecteur='nuit']::after {
+    z-index: -1;
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--gold-soft) 16%, transparent), transparent 70%);
+  }
+}
