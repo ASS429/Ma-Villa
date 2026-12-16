@@ -10,6 +10,7 @@ import type { Oeuvre } from '../../types'
 import ChargementPage from '../../components/ChargementPage'
 import Seo from '../../components/Seo'
 import Navbar from '../../components/Navbar'
+import { TitreBascule } from '../../components/Effets'
 import Footer from '../../components/Footer'
 import Button, { ButtonLink } from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
@@ -89,7 +90,8 @@ export default function OeuvreDetail() {
             <div className="oeuvre-images">
               <div className={`oeuvre-image${vendue ? ' est-vendue' : ''}`}>
                 {photo ? (
-                  <img src={photo.url} alt={photo.alt || `${oeuvre.titre}, ${oeuvre.artiste}`} />
+                  // La clé rejoue l'entrée à chaque vignette choisie : la photo se pose.
+                  <img key={photo.url} className="oeuvre-photo" src={photo.url} alt={photo.alt || `${oeuvre.titre}, ${oeuvre.artiste}`} />
                 ) : (
                   <div className="carte-oeuvre-vide" aria-hidden="true"><ImageOff size={28} /></div>
                 )}
@@ -116,7 +118,7 @@ export default function OeuvreDetail() {
 
             <div className="oeuvre-fiche">
               {vendue && <Badge ton="neutre">{t.vendue}</Badge>}
-              <h1 className="oeuvre-titre">{oeuvre.titre}</h1>
+              <TitreBascule as="h1" immediat avant={oeuvre.titre} className="oeuvre-titre" />
               <p className="oeuvre-artiste">{oeuvre.artiste}</p>
 
               {/* Le cartel, comme en galerie : ce qu'on lit sous un article. */}

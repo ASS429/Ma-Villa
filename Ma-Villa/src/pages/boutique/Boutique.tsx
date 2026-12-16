@@ -14,6 +14,8 @@ import Footer from '../../components/Footer'
 import Button from '../../components/ui/Button'
 import Pagination from '../../components/console/Pagination'
 import CarteOeuvre from '../../components/boutique/CarteOeuvre'
+import ScrollReveal from '../../components/ScrollReveal'
+import { TitreBascule } from '../../components/Effets'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_BOUTIQUE } from '../../i18n/boutique'
 
@@ -107,7 +109,7 @@ export default function Boutique() {
             <Palette size={15} aria-hidden="true" />
             {t.surtitre}
           </p>
-          <h1 className="boutique-titre">{t.titre}</h1>
+          <TitreBascule as="h1" immediat avant={t.titre} className="boutique-titre" />
           <p className="boutique-chapeau">
             {t.chapeau(reglement)}
           </p>
@@ -190,7 +192,8 @@ export default function Boutique() {
               <div key={n} className="skeleton" style={{ aspectRatio: '3 / 4', borderRadius: 'var(--r-lg)' }} />
             ))}
           </div>
-        ) : oeuvres.length === 0 ? (
+        ) : oeuvres.length === 0 && erreur ? null : oeuvres.length === 0 ? (
+          // Vide *et* en échec : l'erreur suffit — sinon « la boutique se remplit » mentait.
           <div className="console-vide">
             <span className="console-vide-icone"><Inbox size={22} /></span>
             <p>
@@ -217,13 +220,13 @@ export default function Boutique() {
               {resultat?.prix_min ? t.aPartirDe(fcfa(resultat.prix_min)) : ''}
             </p>
 
-            <div className="boutique-grille">
+            <ScrollReveal className="sr-stagger boutique-grille">
               {oeuvres.map((oeuvre) => (
                 <Link key={oeuvre.id} to={lien(`/boutique/${oeuvre.id}/`)} className="boutique-lien">
                   <CarteOeuvre oeuvre={oeuvre} />
                 </Link>
               ))}
-            </div>
+            </ScrollReveal>
 
             <Pagination page={resultat} onChange={setPage} unite={t.unite} />
           </>

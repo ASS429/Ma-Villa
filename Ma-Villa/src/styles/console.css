@@ -1311,7 +1311,14 @@
 .achat {
   max-width: 1180px;
   margin: 0 auto;
-  padding: calc(var(--space-8) + 64px) var(--space-5) var(--space-8);
+  /* La barre du haut est dans le flux (`.barre-haute`, relative) : les 64 px
+     ajoutés du temps où elle était fixe creusaient 128 px de vide au téléphone. */
+  padding: var(--space-6) var(--space-5) var(--space-8);
+}
+@media (min-width: 768px) {
+  .boutique,
+  .oeuvre,
+  .achat { padding-top: var(--space-7); }
 }
 /* Le achat est plus étroit : un formulaire de commande se lit en colonne,
    et l'élargir n'ajoute que de la distance entre l'œil et le total. */

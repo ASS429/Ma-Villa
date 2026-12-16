@@ -2267,6 +2267,11 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 }
 @keyframes destination-apparait { from { opacity: 0; } }
 
+/* Fiche d'une œuvre : la photo se pose, à l'ouverture et à chaque vignette (cadre en `overflow: hidden`). */
+@media (prefers-reduced-motion: no-preference) {
+  .oeuvre-photo { animation: hero-se-pose 1.4s var(--ease-out) both, destination-apparait 500ms var(--ease-out) both; }
+}
+
 /* Numéro d'étape des pages de service : chiffres d'affichage, alignés (sinon « 1 » se lit « I »). */
 .etape-numero {
   flex: none;
