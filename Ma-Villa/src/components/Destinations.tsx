@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { enSlug } from '../lib/villes'
 import api from '../services/api'
 import { useRequete } from '../lib/useRequete'
@@ -16,7 +18,12 @@ interface Destination {
 }
 
 /**
- * Accès par destination — planche 03.
+ * Accès par destination — planche 03, en accordéon depuis le 16 décembre 2026
+ * (d'après frontendjoe, « JavaScript Accordions #01 »). Une ville ouverte, les
+ * autres en volets ; à l'ordinateur la souris ouvre celle qu'elle survole, au
+ * doigt un premier appui ouvre et un second y mène. Chaque volet reste un lien
+ * vers la page de la destination, celle que Google indexe : le clavier et les
+ * lecteurs d'écran y vont directement, nom et nombre compris.
  *
  * Les villes viennent de l'API, pas d'une liste écrite en dur : annoncer
  * « Ziguinchor » alors qu'aucune villa n'y est publiée mènerait le visiteur
@@ -27,6 +34,7 @@ export default function Destinations() {
     async (signal) => (await api.get('/destinations', { signal })).data,
     'destinations'
   )
+  const [ouverte, setOuverte] = useState(0)
 
   const destinations = donnees ?? []
   const { langue, lien } = useLangue()
@@ -48,37 +56,47 @@ export default function Destinations() {
         </ScrollReveal>
 
         {chargement ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="skeleton rounded-2xl" style={{ aspectRatio: '3/4' }} />
-            ))}
-          </div>
+          <div className="skeleton volets-squelette" />
         ) : (
-          <ScrollReveal className="sr-stagger grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {/* Vers la page de la destination, pas vers un filtre : c'est elle
-                que Google indexe, et chaque lien interne la désigne. */}
-            {destinations.map((d) => (
-              <Link
-                key={d.ville}
-                to={lien(`/destinations/${enSlug(d.ville)}/`)}
-                className="destination"
-                aria-label={`${d.ville}, ${t.nb(d.nb)}`}
-              >
-                {d.photo ? (
-                  <img src={d.photo} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-                ) : (
-                  <div className="destination-sans-photo" aria-hidden="true" />
-                )}
-                <div className="destination-voile" aria-hidden="true" />
-                <div className="destination-texte">
-                  <p className="destination-ville">{d.ville}</p>
-                  <p className="destination-detail">
-                    {t.nb(d.nb)}
-                    {d.prix_min != null && t.des(fcfa(d.prix_min))}
-                  </p>
-                </div>
-              </Link>
-            ))}
+          <ScrollReveal>
+            <ul className="volets" data-evite-flottant>
+              {destinations.map((d, i) => {
+                const actif = i === ouverte
+                const detail = `${t.nb(d.nb)}${d.prix_min != null ? t.des(fcfa(d.prix_min)) : ''}`
+                return (
+                  <li
+                    key={d.ville}
+                    className={`volet${actif ? ' est-ouvert' : ''}`}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOuverte(i) }}
+                  >
+                    <Link
+                      to={lien(`/destinations/${enSlug(d.ville)}/`)}
+                      className="volet-lien"
+                      aria-label={`${d.ville}, ${detail}`}
+                      onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setOuverte(i) }}
+                      onClick={(e) => {
+                        // Un appui sur un volet fermé l'ouvre ; `detail` vaut 0 au clavier, qui y va tout droit.
+                        if (!actif && e.detail > 0) { e.preventDefault(); setOuverte(i) }
+                      }}
+                    >
+                      {d.photo ? (
+                        <img src={d.photo} alt="" loading="lazy" decoding="async" />
+                      ) : (
+                        <span className="volet-sans-photo" />
+                      )}
+                      <span className="volet-nom" aria-hidden="true">{d.ville}</span>
+                      <span className="volet-contenu" aria-hidden="true">
+                        <span>
+                          <span className="volet-ville">{d.ville}</span>
+                          <span className="volet-detail">{detail}</span>
+                        </span>
+                        <span className="volet-fleche"><ArrowRight size={18} /></span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </ScrollReveal>
         )}
       </div>
