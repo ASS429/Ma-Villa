@@ -43,6 +43,10 @@ export function useProgression(
   }, [racine, calcul, selecteur])
 }
 
+/** Plage `contain` d'un bloc plus haut que l'écran : 0 quand son haut touche le haut de
+    l'écran, 1 quand son bas touche le bas. Celle d'une section épinglée. */
+export const dansLaSection = (r: DOMRect, h: number) => -r.top / Math.max(1, r.height - h)
+
 /** Plage `entry 100%` → `cover 50%` : de « entré en entier par le bas » à « centré ». */
 export const entreeVersLeMilieu = (r: DOMRect, h: number) =>
   (h - r.bottom) / Math.max(1, (h - r.height) / 2)

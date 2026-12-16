@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useLangue } from '../i18n/langue'
-import { useProgression } from '../lib/useProgression'
+import { useProgression, dansLaSection } from '../lib/useProgression'
 import { TEXTES_ACCUEIL } from '../i18n/accueil'
 import { ButtonLink } from './ui/Button'
 import matin720 from '../assets/journee/villa-matin-720.webp'
@@ -18,9 +18,6 @@ const SCENES = [
   ['soir', soir720, soir1080],
   ['nuit', nuit720, nuit1080],
 ] as const
-
-/** 0 quand le haut du récit touche le haut de l'écran, 1 quand son bas touche le bas. */
-const contenu = (r: DOMRect, h: number) => -r.top / Math.max(1, r.height - h)
 
 /**
  * « Une journée au Sénégal » — 16 décembre 2026.
@@ -42,7 +39,7 @@ export default function UneJournee() {
   const { langue, lien } = useLangue()
   const t = TEXTES_ACCUEIL[langue].journee
   const recit = useRef<HTMLDivElement>(null)
-  useProgression(recit, contenu)
+  useProgression(recit, dansLaSection)
 
   return (
     <section className="journee" aria-labelledby="journee-titre">

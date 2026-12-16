@@ -2083,15 +2083,16 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .choix-categorie.est-compact .categorie-promesse,
 .choix-categorie.est-compact .categorie-fleche { display: none; }
 
-/* Cartes de l'accueil (15 déc.) : une photo d'une vraie annonce par catégorie.
-   Le texte est sous la photo, pas dessus : les destinations, juste en dessous,
-   posent déjà leur nom sur l'image, et deux sections identiques à la suite se
-   liraient comme une seule. Au téléphone, la rangée déborde jusqu'aux bords
-   de l'écran et la carte suivante dépasse : c'est elle qui dit « faites glisser ». */
+/* Cartes de l'accueil (15 déc., agrandies le 16) : une photo d'une vraie
+   annonce par catégorie, en portrait. Le texte est sous la photo, pas dessus :
+   les destinations, juste en dessous, posent déjà leur nom sur l'image, et deux
+   sections identiques à la suite se liraient comme une seule. Au téléphone, la
+   rangée déborde jusqu'aux bords de l'écran et la carte suivante dépasse :
+   c'est elle qui dit « faites glisser ». */
 .cartes-categories {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: min(72%, 17rem);
+  grid-auto-columns: min(82%, 20rem);
   gap: var(--space-4);
   margin: 0 calc(-1 * var(--space-5));
   padding: 0 var(--space-5) var(--space-2);
@@ -2104,22 +2105,85 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .cartes-categories::-webkit-scrollbar { display: none; }
 .cartes-categories > li { scroll-snap-align: start; }
 
-/* Mêmes marges que la section (px-12) pour déborder jusqu'aux bords. */
+/* Mêmes marges que la section (px-12, px-16) pour déborder jusqu'aux bords.
+   Deux cartes et un bout de la troisième à la tablette, trois et demie sur
+   ordinateur quand la piste ne se fige pas (mouvement réduit). */
 @media (min-width: 768px) {
   .cartes-categories {
+    grid-auto-columns: min(44%, 20rem);
     margin: 0 calc(-1 * var(--space-7));
     padding: 0 var(--space-7) var(--space-2);
     scroll-padding-inline: var(--space-7);
   }
 }
-/* Sur ordinateur, une seule rangée de colonnes égales : une grille à
-   colonnes fixes laissait une case vide au bout de la ligne. */
 @media (min-width: 1024px) {
   .cartes-categories {
-    grid-auto-columns: minmax(0, 1fr);
-    margin: 0;
+    grid-auto-columns: clamp(15rem, 28%, 20rem);
+    gap: var(--space-5);
+    margin: 0 calc(-1 * var(--space-8));
+    padding: 0 var(--space-8) var(--space-2);
+    scroll-padding-inline: var(--space-8);
+  }
+}
+
+/* La piste, d'après la section Projets du portfolio : sur ordinateur, la
+   section se fige le temps que les cartes passent de droite à gauche, au fil
+   du défilement vertical. `--p` (0 → 1) vient de `useProgression`
+   (`dansLaSection`) ; la hauteur de la section est la longueur de la course,
+   pour qu'un cran de molette avance d'autant les cartes. Le titre, la piste
+   et la barre d'avancée partagent la même marge que le reste de la page
+   (72rem centrés, 4rem au moins). Sans mouvement, rien de tout cela : la
+   rangée qu'on fait glisser, plus haut. */
+.categories-avance { display: none; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @layer components {
+    .categories-section.est-piste .categories-cadre { position: sticky; top: 0; }
+  }
+  .categories-section.est-piste {
+    --marge: max(var(--space-8), calc((100cqw - 72rem) / 2));
+    --carte-l: clamp(15rem, calc((100vh - 17rem) * .8), 22rem);
+    --carte-g: var(--space-5);
+    /* Hors conteneur, 100cqw vaut la largeur de l'écran : la course est
+       comptée à la barre de défilement près, ce qui change sa vitesse, pas
+       son point d'arrivée (la translation, elle, se mesure au cadre). */
+    height: calc(100vh + max(0px, 2 * var(--marge) + var(--n) * (var(--carte-l) + var(--carte-g)) - var(--carte-g) - 100vw));
     padding: 0;
+  }
+  .categories-section.est-piste .categories-cadre {
+    container-type: inline-size;
+    height: 100vh;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .categories-section.est-piste .categories-tete,
+  .categories-section.est-piste .categories-piste {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .categories-section.est-piste .categories-tete { padding-inline: var(--marge); }
+  .categories-section.est-piste .cartes-categories {
+    width: max-content;
+    grid-auto-columns: var(--carte-l);
+    gap: var(--carte-g);
+    margin: 0;
+    padding: 0 var(--marge);
     overflow: visible;
+    transform: translateX(calc(min(0px, 100cqw - 100%) * var(--p, 0)));
+  }
+  .categories-avance {
+    display: block;
+    height: 2px;
+    margin: var(--space-6) var(--marge) 0;
+    background: var(--border);
+  }
+  .categories-avance > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
   }
 }
 
@@ -2133,7 +2197,7 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 .carte-categorie:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .carte-categorie-photo {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   border-radius: var(--r-lg);
   overflow: hidden;
   background: var(--bg-elevated);
@@ -2146,7 +2210,21 @@ footer nav a.lien-reseau[href] { display: inline-flex; align-items: center; gap:
 }
 .carte-categorie:hover .carte-categorie-photo img { transform: scale(1.04); }
 
-.carte-categorie-nom { margin: var(--space-3) 0 0; font: var(--t-h3); color: var(--text-1); }
+.carte-categorie-nom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  font: var(--t-h3);
+  color: var(--text-1);
+}
+/* Deux chiffres toujours : un chiffre seul perd `lining-nums` sous Safari. */
+.carte-categorie-rang {
+  font: 300 1.25em/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: var(--accent);
+}
 .carte-categorie-detail { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
 
 /* ════════════════════════════════════════════════════════════════

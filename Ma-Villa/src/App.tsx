@@ -378,22 +378,7 @@ function Home() {
       {/* « Que cherchez-vous ? » avant « Où ? » : chercher un lieu sans
           savoir ce qu'on loue oblige à filtrer ensuite dans un catalogue
           mélangé, où une chambre à la nuitée côtoie un studio au mois. */}
-      <section className="px-6 md:px-12 lg:px-16 py-16" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="max-w-6xl mx-auto">
-          <ScrollReveal className="mb-8">
-            <p
-              className="mb-2"
-              style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase', color: 'var(--accent)' }}
-            >
-              {t.categories.eyebrow}
-            </p>
-            <h2 className="th-text-1" style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}>
-              {t.categories.titre}
-            </h2>
-          </ScrollReveal>
-          <CartesCategories />
-        </div>
-      </section>
+      <CartesCategories />
 
       <UneJournee />
       <Destinations />
