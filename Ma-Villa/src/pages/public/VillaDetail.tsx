@@ -15,7 +15,7 @@ import { lienWhatsApp } from '../../lib/contact'
 import { choixDuDevis, formuleDe, lienDeLaFiche, prixDe, type DetailsDemande } from '../../lib/demande'
 import DemandeDevis, { type DevisEtabli } from '../../components/DemandeDevis'
 import DemandeParticuliere from '../../components/DemandeParticuliere'
-import { GrilleTarifaire, ParcoursReservation } from '../../components/BlocTarifaire'
+import { Etape, GrilleTarifaire, ParcoursReservation } from '../../components/BlocTarifaire'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import NotFound from '../NotFound'
@@ -575,8 +575,11 @@ export default function VillaDetail() {
   )
 
   // Les mêmes champs pour le formulaire en ligne et pour le message WhatsApp.
+  const datesFaites = !!(reservation.date_debut && reservation.date_fin) && !conflitDates && !tropCourt
+
   const champsSejour = (
     <>
+      <Etape titre={t.vosDates} fait={datesFaites}>
       {/* Côte à côte seulement s'il y a la place : dans la colonne de
           l'ordinateur (118 px chacun), « jj/mm/aaaa » était coupé. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
@@ -638,10 +641,11 @@ export default function VillaDetail() {
           className="w-full rounded-xl px-4 py-2.5 text-sm th-input-field"
         />
       </div>
+      </Etape>
 
       {/* Total calculé avant validation */}
       {recapitulatif && tarif && (
-        <div className="rounded-xl px-4 py-3 flex flex-col gap-1.5 text-sm" style={{ background: 'var(--bg-elevated)' }}>
+        <div className="recap-sejour rounded-xl px-4 py-3 flex flex-col gap-1.5 text-sm" style={{ background: 'var(--bg-elevated)' }}>
           <div className="flex justify-between gap-3 th-text-2">
             <span>
               {recapitulatif.prixApplique === 'semaine'
@@ -650,7 +654,8 @@ export default function VillaDetail() {
                   ? t.prixMois(recapitulatif.unites)
                   : `${fcfa(tarif.prix)} × ${tarif.type_tarif === 'nuitee' ? t.nuits(recapitulatif.unites) : t.jours(recapitulatif.unites)}`}
             </span>
-            <span className="text-right">
+            {/* Le montant ne se coupe pas : « 855 000 / FCFA » dans la colonne de l'ordinateur. */}
+            <span className="text-right whitespace-nowrap">
               {fcfa(recapitulatif.montant)}
               {recapitulatif.prixApplique !== 'unite' && (
                 <span className="block text-xs th-text-3 line-through">{t.auLieuDe(fcfa(recapitulatif.sansReduction))}</span>
@@ -753,11 +758,12 @@ export default function VillaDetail() {
           {/* Colonne gauche */}
           <div className="lg:col-span-2">
             <div className="flex items-start justify-between mb-2 gap-4">
-              <h1 className="text-2xl md:text-3xl font-normal leading-tight">{villa.nom}</h1>
+              {/* Même voix que les autres pages de tête : la fonte d'affichage, et les mots qui se relèvent. */}
+              <TitreBascule as="h1" immediat avant={villa.nom} style={{ font: 'var(--t-h1)', letterSpacing: 'var(--t-h1-ls)' }} />
               <div className="shrink-0 flex items-center gap-2">
                 <button
                   onClick={partager}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl transition-all hover:scale-110"
+                  className="w-11 h-11 flex items-center justify-center rounded-xl transition-all hover:scale-110"
                   style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', color: 'var(--text-2)' }}
                   aria-label={t.partager}
                 >
@@ -981,11 +987,10 @@ export default function VillaDetail() {
                 // Les prix restent affichés au-dessus — ils servent toujours à
                 // choisir.
                 <ContactReservation details={details} equipe={mode === 'equipe'} attendDevis={attendDevis}>
-                  <div className="flex flex-col gap-3">
-                    <div>
-                      <p className="text-sm th-text-1 font-medium">{t.votreSejour}</p>
-                      <p className="text-xs th-text-3 mt-0.5">{devisPossible ? t.detailsDansDevis : t.detailsDansMessage}</p>
-                    </div>
+                  <div className="parcours-suite flex flex-col gap-3">
+                    {/* Plus de titre « Votre séjour » : les étapes numérotées le disent, et
+                        le bloc empilait quatre titres avant le premier choix. */}
+                    <p className="text-xs th-text-3">{devisPossible ? t.detailsDansDevis : t.detailsDansMessage}</p>
                     {/* Le choix se fait ici, comme pour réserver : la barre du
                         bas mène à ce bloc, il doit se suffire à lui-même. */}
                     {devisPossible && (
@@ -1040,7 +1045,7 @@ export default function VillaDetail() {
                   )}
                 </div>
               ) : (
-                <form onSubmit={envoyerReservation} className="flex flex-col gap-4">
+                <form onSubmit={envoyerReservation} className="parcours-suite flex flex-col gap-4">
                   {erreurResa && (
                     <div
                       className="rounded-xl px-4 py-3 text-sm"

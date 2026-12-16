@@ -888,7 +888,29 @@ textarea.champ-controle {
   font-weight: 600;
   display: grid;
   place-items: center;
+  counter-increment: etape;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
+/* Numérotées par compteur : « Vos dates », posée par la fiche, prend la suite (3 ou 4). */
+.parcours-suite { counter-reset: etape; }
+.parcours-etape-numero::before { content: counter(etape); }
+/* Remplie : une coche à la place du chiffre. Le choix lui-même reste surligné — la coche ne dit rien de plus. */
+.parcours-etape-numero.est-fait { background: var(--accent); color: var(--on-accent); }
+.parcours-etape-numero.est-fait::before { content: none; }
+
+/* Ce qui répond au geste : le choix retenu se pose, et ce qui en découle — total,
+   formulaire du devis, devis prêt — entre en scène au lieu d'apparaître d'un coup. */
+@media (prefers-reduced-motion: no-preference) {
+  .parcours-etape-numero.est-fait svg { animation: scale-in 260ms var(--ease-out) both; }
+  .parcours-option.est-choisi,
+  .parcours-formule.est-choisi { animation: choix-pose 280ms var(--ease-out); }
+  .recap-sejour,
+  .devis-formulaire,
+  .devis-pret,
+  .particuliere-formulaire,
+  .particuliere-envoyee { animation: surgir 450ms var(--ease-out) both; }
+}
+@keyframes choix-pose { 40% { scale: 1.03; } }
 
 .parcours-choix { display: flex; flex-direction: column; gap: var(--space-2); }
 

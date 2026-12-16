@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import type { Logement, Tarif } from '../types'
 import { fcfa } from '../lib/format'
 import { FORMULES, tarifLeMoinsCher } from '../lib/tarifs'
@@ -149,7 +150,7 @@ export function ParcoursReservation({
 
   return (
     <div className="parcours">
-      <Etape numero={1} titre={t.etapeLogement}>
+      <Etape titre={t.etapeLogement} fait={!!logementChoisi}>
         <div className="parcours-choix">
           {disponibles.map((l) => (
             <button
@@ -169,7 +170,7 @@ export function ParcoursReservation({
       </Etape>
 
       {logementChoisi && (
-        <Etape numero={2} titre={t.etapeFormule}>
+        <Etape titre={t.etapeFormule} fait={!!tarifChoisi}>
           <div className="parcours-formules">
             {FORMULES.map((type) => {
               const tarif = tarifLeMoinsCher(logementChoisi, type)
@@ -198,7 +199,7 @@ export function ParcoursReservation({
       )}
 
       {variantes.length > 1 && (
-        <Etape numero={3} titre={t.etapeOptions}>
+        <Etape titre={t.etapeOptions} fait={!!tarifChoisi}>
           <div className="parcours-choix">
             {variantes.map((v) => (
               <button
@@ -219,11 +220,18 @@ export function ParcoursReservation({
   )
 }
 
-function Etape({ numero, titre, children }: { numero: number; titre: string; children: React.ReactNode }) {
+/**
+ * Une étape du parcours. Son numéro vient d'un compteur CSS (`.parcours-suite`) :
+ * l'étape des dates, posée par la fiche après celles-ci, prend la suite — 3 ou 4
+ * selon qu'il y a des options. Remplie, elle porte une coche.
+ */
+export function Etape({ titre, fait = false, children }: { titre: string; fait?: boolean; children: React.ReactNode }) {
   return (
     <section className="parcours-etape">
       <h3 className="parcours-etape-titre">
-        <span className="parcours-etape-numero" aria-hidden="true">{numero}</span>
+        <span className={`parcours-etape-numero${fait ? ' est-fait' : ''}`} aria-hidden="true">
+          {fait && <Check size={13} strokeWidth={3} />}
+        </span>
         {titre}
       </h3>
       {children}
