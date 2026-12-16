@@ -715,12 +715,14 @@ export default function VillaDetail() {
       {/* Barre d'action mobile */}
       {(!user || user.role === 'client') && !resaEnvoyee && (
         <div
-          className="barre-action-fiche lg:hidden fixed left-0 right-0 z-30 backdrop-blur-md px-5 py-3 flex items-center gap-4"
+          className="barre-action-fiche lg:hidden fixed left-0 right-0 z-30 backdrop-blur-md px-5 py-3 flex items-center gap-3"
           style={{ background: 'var(--header-bg)', borderTop: '1px solid var(--border)' }}
         >
-          <div className="flex-1 min-w-0">
+          {/* Le montant ne se coupe jamais (« 285 000 / FCFA » à 320 px) : c'est
+              le bouton qui cède, en passant à la ligne s'il le faut. */}
+          <div className="flex-1">
             {villa.prix_min != null ? (
-              <p className="text-sm th-text-1"><span className="font-semibold">{fcfa(villa.prix_min)}</span></p>
+              <p className="text-sm th-text-1 whitespace-nowrap"><span className="font-semibold">{fcfa(villa.prix_min)}</span></p>
             ) : (
               <p className="text-sm th-text-2">{TEXTES_HEBERGEMENT[langue].carte.surDemande}</p>
             )}
@@ -729,7 +731,7 @@ export default function VillaDetail() {
           {enLigne || attendDevis ? (
             <button
               onClick={() => document.getElementById('reserver')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="px-6 py-3 rounded-xl text-sm font-semibold transition-opacity hover:opacity-90"
+              className="px-4 sm:px-6 py-3 rounded-xl text-sm font-semibold transition-opacity hover:opacity-90"
               style={{ background: 'var(--accent)', color: 'var(--on-accent)', minHeight: 44 }}
             >
               {enLigne ? t.reserver : t.obtenirDevis}

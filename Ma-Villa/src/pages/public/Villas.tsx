@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../services/api'
 import VillaCard from '../../components/VillaCard'
@@ -11,6 +11,7 @@ import type { CleFiltre } from '../../lib/filtres'
 import FeuilleFiltres, { type Brouillon } from '../../components/recherche/FeuilleFiltres'
 import EtatVide from '../../components/recherche/EtatVide'
 import { useSuggestionsFiltres } from '../../components/recherche/useSuggestionsFiltres'
+import { useProgression, arriveeVersLeMilieu } from '../../lib/useProgression'
 
 // Leaflet ne concerne que cette page : le sortir du paquet initial évite de
 // le faire télécharger à tous les visiteurs de l'accueil.
@@ -77,6 +78,10 @@ export default function Villas() {
   const [vueCarte, setVueCarte] = useState(false)
   const [villaSurvolee, setVillaSurvolee] = useState<number | null>(null)
   const [favorisIds, setFavorisIds] = useState<Set<number>>(new Set())
+  // Les cartes se redressent en montant vers le milieu de l'écran (profondeur.css § 13).
+  // Mesurées depuis le conteneur, toujours là : la grille n'existe qu'une fois chargée.
+  const contenu = useRef<HTMLDivElement>(null)
+  useProgression(contenu, arriveeVersLeMilieu, '.cartes-redressees > .carte-villa')
 
   // Les filtres sont dérivés de l'URL, pas dupliqués dans un état parallèle :
   // une recherche reste ainsi partageable, rechargeable et navigable au retour.
@@ -198,12 +203,14 @@ export default function Villas() {
       />
       <PageHeader />
 
-      <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
-        <div className="mb-6">
+      {/* Au téléphone, tout est resserré : la première annonce commençait à
+          547 px sur 568, sous la navigation (16 déc. 2026). */}
+      <div ref={contenu} className="max-w-6xl mx-auto px-6 py-8 md:py-14">
+        <div className="mb-4 md:mb-6">
           <p className="text-xs uppercase tracking-widest font-semibold mb-1" style={{ color: 'var(--accent)' }}>
             {pluriel ?? t.toutesAnnonces}
           </p>
-          <h1 className="text-2xl md:text-3xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }}>
+          <h1 className="text-xl md:text-3xl font-normal th-text-1" style={{ letterSpacing: '-0.02em' }}>
             {pluriel
               ? (filtres.ville ? t.categorieA(pluriel, filtres.ville) : t.categorieSenegal(pluriel))
               : t.disponibles}
@@ -212,7 +219,7 @@ export default function Villas() {
 
         {/* Changer de catégorie sans repasser par l'accueil : c'est la
             décision la plus structurante, elle doit rester à un geste. */}
-        <div className="mb-6">
+        <div className="mb-4 md:mb-6">
           <ChoixCategorie compact />
         </div>
 
@@ -226,7 +233,7 @@ export default function Villas() {
         </div>
 
         {/* Filtres secondaires */}
-        <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+        <div className="flex items-center justify-between gap-3 mb-4 md:mb-6 flex-wrap">
           <button
             className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl transition-colors th-text-1"
             style={{ border: '1px solid var(--border)', background: 'var(--bg-surface)', minHeight: 44 }}
@@ -268,7 +275,8 @@ export default function Villas() {
               </button>
             </div>
 
-            <label htmlFor="tri" className="text-sm th-text-2">{t.trierPar}</label>
+            {/* Masqué au téléphone pour tenir sur la rangée des filtres ; lu quand même. */}
+            <label htmlFor="tri" className="sr-only md:not-sr-only text-sm th-text-2">{t.trierPar}</label>
             <select
               id="tri"
               value={filtres.tri}
@@ -329,7 +337,7 @@ export default function Villas() {
           />
         ) : (
           <>
-            <p className="text-sm mb-6 th-text-2">
+            <p className="text-sm mb-4 md:mb-6 th-text-2">
               {t.trouves(
                 pagination.total,
                 categorieActive
@@ -371,7 +379,7 @@ export default function Villas() {
                 </div>
               </div>
             ) : (
-              <ScrollReveal className="sr-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <ScrollReveal className="sr-stagger cartes-redressees liste-grille grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {villas.map((villa, i) => (
                   <VillaCard
                     key={villa.id}

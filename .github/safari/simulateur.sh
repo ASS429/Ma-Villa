@@ -30,11 +30,23 @@ for motif in '^iPhone SE' '^iPhone [0-9]+$'; do
   echo "→ $nom"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b
+  # Sur un appareil qui vient de démarrer, Safari tarde : la première
+  # ouverture d'adresse expirait (16 déc. 2026). On le lance d'abord, et
+  # chaque adresse a trois essais.
+  sleep 20
+  xcrun simctl launch "$udid" com.apple.mobilesafari || true
+  sleep 15
   for chemin in "" hebergements/ hebergements/92/ destinations/saly/ login/; do
     page="${chemin//\//}"; page="${page:-accueil}"
-    xcrun simctl openurl "$udid" "$URL$chemin"
+    ouverte=non
+    for essai in 1 2 3; do
+      if xcrun simctl openurl "$udid" "$URL$chemin"; then ouverte=oui; break; fi
+      echo "  essai $essai manqué pour $URL$chemin"; sleep 20
+    done
+    if [ "$ouverte" = non ]; then echo "❌ $nom : $URL$chemin ne s'ouvre pas"; continue; fi
     sleep 15
     xcrun simctl io "$udid" screenshot "$SORTIE/$nom-$page.png"
+    echo "✅ $nom : $page"
   done
   xcrun simctl shutdown "$udid"
 done

@@ -369,6 +369,15 @@ body {
               opacity var(--dur-fast) var(--ease);
 }
 
+/* Au téléphone, un bouton passe à la ligne plutôt que de sortir de sa
+   colonne : « Faire une demande particulière » débordait de 13 px à 320 px
+   dans le Safari de macOS (16 déc. 2026), que Chromium masquait en élargissant
+   la page. Une rangée qui a la place ne change pas. */
+.btn { max-width: 100%; }
+@media (max-width: 479px) {
+  .btn { white-space: normal; line-height: 1.2; text-wrap: balance; }
+}
+
 .btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1817,7 +1826,10 @@ html.video-mode[data-theme="dark"] {
 .recherche-compacte { display: none; }
 .recherche-etendue { display: block; }
 
-@media (max-width: 767px) {
+/* Jusqu'à la tablette comprise (16 déc. 2026) : en 768, le formulaire déplié
+   tenait sur deux colonnes et 320 px de haut, et repoussait la première
+   annonce de la liste à 739 px. La feuille, elle, s'y ouvre déjà centrée. */
+@media (max-width: 1023px) {
   .recherche-etendue { display: none; }
 
   .recherche-compacte {

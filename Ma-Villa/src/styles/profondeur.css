@@ -763,6 +763,15 @@
     rotate: x calc((1 - var(--p, 1)) * 28deg);
     translate: 0 calc((1 - var(--p, 1)) * 48px);
   }
+  /* Liste des hébergements : la première rangée est à l'écran dès
+     l'ouverture, elle reste debout — couchée, elle aurait l'air mal posée. */
+  .liste-grille > .carte-villa:first-child > * { rotate: none; translate: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .liste-grille > .carte-villa:nth-child(-n+2) > * { rotate: none; translate: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .liste-grille > .carte-villa:nth-child(-n+3) > * { rotate: none; translate: none; }
 }
 
 /* Au curseur seulement. `[data-aimant]` : le bouton penche vers la souris

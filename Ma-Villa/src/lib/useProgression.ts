@@ -37,9 +37,15 @@ export function useProgression(
     mesurer()
     addEventListener('scroll', demander, { passive: true })
     addEventListener('resize', demander)
+    // Une grille chargée après coup change la taille du conteneur : mesurée tout
+    // de suite, plutôt qu'au premier défilement, où une rangée déjà visible se
+    // serait couchée d'un coup (16 déc. 2026).
+    const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(demander)
+    taille?.observe(el)
     return () => {
       removeEventListener('scroll', demander)
       removeEventListener('resize', demander)
+      taille?.disconnect()
       cancelAnimationFrame(image)
     }
   }, [racine, calcul, selecteur])
