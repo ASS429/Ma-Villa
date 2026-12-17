@@ -637,6 +637,10 @@ select:is(.champ-controle, .th-input-field) { text-overflow: ellipsis; }
 .champ-avec-unite { display: grid; }
 .champ-avec-unite > * { grid-area: 1 / 1; }
 .champ-avec-unite > .champ-controle { padding-inline-end: 50px; }
+/* Un montant se tape : les flèches (permanentes dans Firefox) mangeaient la place du chiffre à 320 px */
+.champ-avec-unite > input[type='number'] { appearance: textfield; }
+.champ-avec-unite > input[type='number']::-webkit-inner-spin-button,
+.champ-avec-unite > input[type='number']::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .champ-unite {
   align-self: center;
   justify-self: end;
