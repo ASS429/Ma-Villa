@@ -681,6 +681,8 @@ select:is(.champ-controle, .th-input-field) { text-overflow: ellipsis; }
     :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select):open::picker-icon {
       rotate: 180deg;
     }
+    /* Sur la photo de l'accueil, la flèche suit le texte blanc, comme l'icône du calendrier voisin. */
+    select.th-input-field.sur-hero::picker-icon { color: inherit; }
     :is(select.champ-controle, select.th-input-field, .publication-panneau .champ select)::picker(select) {
       margin-block: 6px;
       padding: var(--space-1);

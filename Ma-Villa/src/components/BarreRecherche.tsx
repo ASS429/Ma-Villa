@@ -45,9 +45,8 @@ export default function BarreRecherche({ variante = 'hero', valeursInitiales, on
   const navigate = useNavigate()
   const { langue, lien } = useLangue()
   const t = TEXTES_RECHERCHE[langue].barre
-  // Les villes viennent du serveur : ce sont celles sous lesquelles il range
-  // les annonces. L'interface en tenait deux listes écrites à la main, qui ne
-  // disaient déjà plus la même chose — et proposaient des villes vides.
+  // Les villes viennent du serveur, et seulement celles qui ont au moins une
+  // annonce : la liste complète proposait une vingtaine de communes vides.
   const { annonces } = useConfig()
   const [feuilleOuverte, setFeuilleOuverte] = useState(false)
   const [criteres, setCriteres] = useState<CriteresRecherche>({
@@ -56,6 +55,12 @@ export default function BarreRecherche({ variante = 'hero', valeursInitiales, on
     date_fin: valeursInitiales?.date_fin ?? '',
     capacite: valeursInitiales?.capacite ?? '',
   })
+
+  // Une ville hors liste (lien partagé, annonce retirée) reste affichée au lieu
+  // de basculer en silence sur « toutes ».
+  const destinations = criteres.ville && !annonces.villes_pourvues.includes(criteres.ville)
+    ? [...annonces.villes_pourvues, criteres.ville]
+    : annonces.villes_pourvues
 
   const surHero = variante === 'hero'
 
@@ -106,7 +111,6 @@ export default function BarreRecherche({ variante = 'hero', valeursInitiales, on
       {feuilleOuverte && (
         <FeuilleRecherche
           initiaux={criteres}
-          villes={annonces.villes}
           pourvues={annonces.villes_pourvues}
           onValider={(v) => { setCriteres(v); setFeuilleOuverte(false); lancer(v) }}
           onFermer={() => setFeuilleOuverte(false)}
@@ -134,18 +138,16 @@ export default function BarreRecherche({ variante = 'hero', valeursInitiales, on
         <div className="grid grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.8fr_auto] gap-3 items-end">
           <div className="col-span-2 lg:col-span-1">
             <label htmlFor="rech-ville" className={classeLabel}>{t.destination}</label>
-            <input
+            <select
               id="rech-ville"
-              list="destinations-senegal"
               value={criteres.ville}
               onChange={(e) => majCritere('ville', e.target.value)}
-              placeholder={t.exempleVilles}
-              className="w-full rounded-xl px-4 py-2.5 text-sm outline-none placeholder:opacity-60"
+              className={`th-input-field w-full rounded-xl px-4 py-2.5 text-sm outline-none${surHero ? ' sur-hero' : ''}`}
               style={styleChamp}
-            />
-            <datalist id="destinations-senegal">
-              {annonces.villes.map((d) => <option key={d} value={d} />)}
-            </datalist>
+            >
+              <option value="">{TEXTES_RECHERCHE[langue].destination.toutes}</option>
+              {destinations.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
           </div>
 
           <div>

@@ -20,8 +20,8 @@ export interface CriteresRecherche {
  *
  * La destination est en pastilles et non en menu déroulant : une poignée de
  * villes forme une liste finie, et un menu coûte deux tapotements de plus pour
- * rien. Les villes viennent du serveur — celles sous lesquelles il range les
- * annonces — et le champ libre juste en dessous ouvre le reste du pays.
+ * rien. Les villes viennent du serveur, et seulement celles qui ont au moins
+ * une annonce ; au-delà de six, la liste juste en dessous porte les autres.
  *
  * Les dates restent facultatives — beaucoup arrivent par un lien WhatsApp sans
  * dates arrêtées, et exiger un calendrier avant de voir la moindre villa ferait
@@ -29,14 +29,11 @@ export interface CriteresRecherche {
  */
 export default function FeuilleRecherche({
   initiaux,
-  villes,
   pourvues,
   onValider,
   onFermer,
 }: {
   initiaux: CriteresRecherche
-  /** Toutes les villes reconnues : c'est le champ libre qui les propose. */
-  villes: string[]
   /** Celles qui ont des annonces — elles seules font les pastilles. */
   pourvues: string[]
   onValider: (criteres: CriteresRecherche) => void
@@ -49,7 +46,7 @@ export default function FeuilleRecherche({
 
   /*
    | Six au plus : au-delà, les pastilles deviennent un mur de boutons sur un
-   | écran de 375 px, et la liste complète tient déjà dans le champ libre.
+   | écran de 375 px ; les suivantes passent dans la liste déroulante.
    |
    | ⚠️ Prises sur les villes **pourvues**, pas sur la liste complète. Celle-ci
    | arrive dans l'ordre qui sert à ranger les saisies, du plus précis au plus
@@ -57,10 +54,13 @@ export default function FeuilleRecherche({
    | annonce, et ni Dakar ni Thiès. Un raccourci qui ne mène nulle part se paie
    | en confiance — même règle que les catégories de la boutique.
    |
-   | Serveur muet, `pourvues` est vide : aucune pastille, et le champ libre
-   | reste. Mieux qu'un raccourci inventé.
+   | Serveur muet, `pourvues` est vide : aucune pastille ni liste. Mieux qu'un
+   | raccourci inventé.
    */
   const pastilles = pourvues.slice(0, 6)
+  const autres = pourvues.slice(6)
+  // Une ville venue de l'adresse mais sans annonce reste visible, pas effacée.
+  if (criteres.ville && !pourvues.includes(criteres.ville)) autres.push(criteres.ville)
 
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') onFermer() }
@@ -117,21 +117,17 @@ export default function FeuilleRecherche({
               </button>
             ))}
           </div>
-          {/* La liste complète vit ici, pas en pastilles : elle ouvre le reste
-              du pays sans encombrer l'écran. Le `<datalist>` se place à côté du
-              champ, jamais dedans. */}
-          <input
-            type="text"
-            className="champ-controle"
-            list="villes-connues"
-            placeholder={t.feuille.autreVille}
-            aria-label={t.feuille.autreDestination}
-            value={pastilles.includes(criteres.ville) ? '' : criteres.ville}
-            onChange={(e) => maj('ville', e.target.value)}
-          />
-          <datalist id="villes-connues">
-            {villes.map((v) => <option key={v} value={v} />)}
-          </datalist>
+          {autres.length > 0 && (
+            <select
+              className="champ-controle"
+              aria-label={t.feuille.autreDestination}
+              value={pastilles.includes(criteres.ville) ? '' : criteres.ville}
+              onChange={(e) => maj('ville', e.target.value)}
+            >
+              <option value="">{t.feuille.autreDestination}</option>
+              {autres.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          )}
         </section>
 
         <section className="feuille-section">
