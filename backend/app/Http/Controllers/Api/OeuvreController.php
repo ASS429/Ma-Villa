@@ -54,9 +54,9 @@ class OeuvreController extends Controller
             ->when($request->filled('artiste'), fn ($q) => $q->where('artiste', $request->input('artiste')))
             ->when($request->filled('q'), function ($q) use ($request) {
                 $terme = '%'.$request->input('q').'%';
-                $q->where(fn ($w) => $w->where('titre', 'like', $terme)
-                                       ->orWhere('artiste', 'like', $terme)
-                                       ->orWhere('technique', 'like', $terme));
+                $q->where(fn ($w) => $w->whereLike('titre', $terme)
+                                       ->orWhereLike('artiste', $terme)
+                                       ->orWhereLike('technique', $terme));
             });
 
         // Les articles encore disponibles d'abord : une vitrine qui ouvre sur ce

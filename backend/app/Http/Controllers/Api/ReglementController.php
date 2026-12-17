@@ -262,10 +262,10 @@ class ReglementController extends Controller
             ->when($d['moyen'] ?? null, fn ($q, $m) => $q->where('moyen', $m))
             ->when($d['recherche'] ?? null, function ($q, $r) {
                 $terme = '%'.$r.'%';
-                $q->where(fn ($s) => $s->where('numero', 'like', $terme)
-                    ->orWhere('client_nom', 'like', $terme)
-                    ->orWhere('devis_numero', 'like', $terme)
-                    ->orWhere('reference', 'like', $terme));
+                $q->where(fn ($s) => $s->whereLike('numero', $terme)
+                    ->orWhereLike('client_nom', $terme)
+                    ->orWhereLike('devis_numero', $terme)
+                    ->orWhereLike('reference', $terme));
             })
             ->orderByDesc('recu_le')
             ->orderByDesc('id');

@@ -232,7 +232,7 @@ class AdminController extends Controller
             ->where('statut', $statut)
             ->when($request->filled('recherche'), function ($q) use ($request) {
                 $terme = '%'.$request->input('recherche').'%';
-                $q->where(fn ($s) => $s->where('nom', 'like', $terme)->orWhere('ville', 'like', $terme));
+                $q->where(fn ($s) => $s->whereLike('nom', $terme)->orWhereLike('ville', $terme));
             })
             // `id` départage les annonces importées à la même seconde : voir
             // VillaController::index.
@@ -280,10 +280,11 @@ class AdminController extends Controller
                  */
                 $normalise = User::normaliserNumero($brut);
 
+                // `whereLike` ignore la casse (`ilike` sur PostgreSQL) : « awa » trouve « Awa Diallo ».
                 $q->where(function ($s) use ($terme, $normalise) {
-                    $s->where('name', 'like', $terme)
-                      ->orWhere('email', 'like', $terme)
-                      ->orWhere('phone', 'like', $terme);
+                    $s->whereLike('name', $terme)
+                      ->orWhereLike('email', $terme)
+                      ->orWhereLike('phone', $terme);
 
                     if ($normalise) {
                         $s->orWhere('phone_normalise', 'like', '%'.$normalise.'%');

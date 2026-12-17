@@ -234,9 +234,9 @@ class DevisController extends Controller
             ->when($request->filled('origine'), fn ($q) => $q->where('origine', $request->input('origine')))
             ->when($request->filled('recherche'), function ($q) use ($request) {
                 $terme = '%'.$request->input('recherche').'%';
-                $q->where(fn ($s) => $s->where('numero', 'like', $terme)
-                    ->orWhere('client_nom', 'like', $terme)
-                    ->orWhere('titre', 'like', $terme));
+                $q->where(fn ($s) => $s->whereLike('numero', $terme)
+                    ->orWhereLike('client_nom', $terme)
+                    ->orWhereLike('titre', $terme));
             })
             ->latest()
             ->latest('id')
