@@ -68,6 +68,10 @@ class OeuvreController extends Controller
             'prix_desc' => $oeuvres->orderByDesc('prix'),
             default     => $oeuvres->orderByDesc('vedette')->latest(),
         };
+        // Le départage, pour tous les tris : sans lui, deux articles au même prix
+        // ou créés à la même seconde (le catalogue de démonstration) sortaient
+        // deux fois ou jamais d'une page à l'autre. Voir VillaController::index.
+        $oeuvres->orderByDesc('id');
 
         /*
          | « À partir de » doit porter sur **tout** ce que la sélection contient,
@@ -159,6 +163,7 @@ class OeuvreController extends Controller
                 ->withCount(['commandes as commandes_actives' => fn ($q) => $q->immobilisante()])
                 ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->input('statut')))
                 ->latest()
+                ->latest('id')
                 ->paginate($request->integer('par_page', 20))
         );
     }

@@ -292,6 +292,7 @@ class AdminController extends Controller
             })
             ->withCount(['villas', 'reservations'])
             ->latest()
+            ->latest('id')
             ->paginate($request->integer('par_page', 20));
 
         return response()->json($utilisateurs);
@@ -302,7 +303,7 @@ class AdminController extends Controller
         $request->validate(['par_page' => 'sometimes|integer|min:5|max:100']);
 
         return response()->json(
-            Avis::with(['client', 'villa'])->latest()->paginate($request->integer('par_page', 20))
+            Avis::with(['client', 'villa'])->latest()->latest('id')->paginate($request->integer('par_page', 20))
         );
     }
 
@@ -505,6 +506,7 @@ class AdminController extends Controller
             JournalAdmin::query()
                 ->when($request->filled('action'), fn ($q) => $q->where('action', $request->input('action')))
                 ->latest()
+                ->latest('id')
                 ->paginate($request->integer('par_page', 30))
         );
     }

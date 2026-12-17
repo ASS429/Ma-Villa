@@ -216,6 +216,7 @@ class CommandeController extends Controller
                 ->with(['oeuvre.photos', 'client:id,name,email'])
                 ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->input('statut')))
                 ->latest()
+                ->latest('id')
                 ->paginate($request->integer('par_page', 20))
         );
     }

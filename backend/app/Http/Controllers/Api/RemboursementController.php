@@ -33,7 +33,7 @@ class RemboursementController extends Controller
             'reservation:id,date_debut,date_fin,statut,user_id,client_nom,client_telephone,client_email',
             'reservation.client:id,name,email',
             'paiement:id,montant,montant_proprietaire,methode,reference',
-        ])->latest()->paginate(30);
+        ])->latest()->latest('id')->paginate(30);
 
         return response()->json($remboursements->toArray() + [
             'demandes'    => $this->demandes(),
