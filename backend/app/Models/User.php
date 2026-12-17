@@ -7,10 +7,12 @@ use App\Notifications\VerifierAdresseEmail;
 use App\Services\Telephone;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -40,6 +42,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'preferences_notification' => 'array',
         ];
+    }
+
+    /**
+     * L'adresse s'enregistre en minuscules, d'où qu'elle vienne. PostgreSQL
+     * compare à la casse près : « Awa@gmail.com » inscrite ne se connectait
+     * pas en tapant « awa@gmail.com », et les deux pouvaient ouvrir deux comptes.
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (?string $adresse) => $adresse === null ? null : Str::lower(trim($adresse)));
     }
 
     /* ══ Le numéro comme identifiant ══════════════════════════════ */

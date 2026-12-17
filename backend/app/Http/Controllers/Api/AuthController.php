@@ -21,6 +21,8 @@ class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        $this->adresseEnMinuscules($request);
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
@@ -98,7 +100,7 @@ class AuthController extends Controller
 
         $user = $parNumero
             ? User::where('phone_normalise', User::normaliserNumero($identifiant))->first()
-            : User::where('email', $identifiant)->first();
+            : User::where('email', Str::lower($identifiant))->first();
 
         // ⚠️ Un numéro qui ne se normalise pas vaut `null`, et `where(…, null)`
         // ne compare pas : la requête ne rendrait rien, ce qui est le
@@ -165,6 +167,7 @@ class AuthController extends Controller
 
     public function forgotPassword(Request $request): JsonResponse
     {
+        $this->adresseEnMinuscules($request);
         $request->validate(['email' => 'required|email']);
 
         try {
@@ -195,6 +198,8 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request): JsonResponse
     {
+        $this->adresseEnMinuscules($request);
+
         $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
@@ -309,6 +314,7 @@ class AuthController extends Controller
     public function updateProfile(Request $request): JsonResponse
     {
         $user = $request->user();
+        $this->adresseEnMinuscules($request);
 
         $data = $request->validate([
             'name'                  => 'sometimes|string|max:255',
@@ -392,5 +398,17 @@ class AuthController extends Controller
         }
 
         return response()->json($user);
+    }
+
+    /**
+     * Les adresses sont enregistrées en minuscules (voir `User::email()`) :
+     * ce qui est tapé doit l'être aussi avant d'être validé ou comparé, sinon
+     * l'unicité laisserait passer « Awa@… » à côté de « awa@… ».
+     */
+    private function adresseEnMinuscules(Request $request): void
+    {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
     }
 }
