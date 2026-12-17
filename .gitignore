@@ -17,3 +17,21 @@
 # Le fichier contient une clé privée : il ne doit jamais être versionné.
 .vapid-a-poser.txt
 backend/.vapid-a-poser.txt
+
+# Le dépôt est public : rien de personnel ne doit pouvoir y entrer par un
+# `git add .`. Fichiers posés à la racine (lettres, photos, exports Search
+# Console, document de référence) et dossiers de travail.
+/*.pdf
+/*.docx
+/*.zip
+/*.jpeg
+/*.jpg
+/*.png
+/oeuvres d'arts sénégalaises/
+/.mcp.json
+/.vscode/
+__pycache__/
+
+# Notes internes : ce qui est déjà versionné le reste, rien de neuf n'y entre
+# sans `git add -f` délibéré.
+/docs/

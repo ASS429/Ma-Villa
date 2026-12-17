@@ -1,4 +1,4 @@
 *
 !.gitignore
-!uploads/
-!uploads/**
+# Les photos versionnées en avril 2026 le restent ; les nouvelles vont sur R2
+# en production, et celles des imports locaux sont des photos de propriétaires.
