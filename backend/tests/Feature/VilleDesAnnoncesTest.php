@@ -26,10 +26,10 @@ class VilleDesAnnoncesTest extends TestCase
         $this->actingAs($proprietaire, 'sanctum')
             ->postJson('/api/villas', ['nom' => 'Villa sylla', 'ville' => 'Saly velingara'])
             ->assertStatus(201)
-            ->assertJsonFragment(['ville' => 'Saly', 'quartier' => 'Velingara']);
+            ->assertJsonFragment(['ville' => 'Saly', 'quartier' => 'Saly Velingara']);
 
         $this->assertDatabaseHas('villas', [
-            'nom' => 'Villa sylla', 'ville' => 'Saly', 'quartier' => 'Velingara',
+            'nom' => 'Villa sylla', 'ville' => 'Saly', 'quartier' => 'Saly Velingara',
         ]);
     }
 
@@ -171,5 +171,17 @@ class VilleDesAnnoncesTest extends TestCase
         $this->assertSame('Malika Plage', DB::table('villas')->where('id', $plage->id)->value('quartier'));
         $this->assertNull(DB::table('villas')->where('id', $thies->id)->value('quartier'));
         $this->assertSame('Ngor', DB::table('villas')->where('id', $ngor->id)->value('quartier'));
+    }
+
+    public function test_un_quartier_a_deux_graphies_prend_son_nom_d_usage(): void
+    {
+        $this->assertSame('Saly Bambara', Ville::quartierPropre('bambara', 'Saly'));
+        $this->assertSame('Saly Bambara', Ville::quartierPropre('Saly bambara', 'Saly'));
+        $this->assertSame('Dixième', Ville::quartierPropre('Dixieme', 'Thiès'));
+        $this->assertSame('Bambara', Ville::quartierPropre('bambara', 'Dakar'));
+
+        $velingara = Villa::factory()->create(['ville' => 'Saly', 'quartier' => 'Velingara']);
+        (require database_path('migrations/2026_12_17_000004_quartiers_fusionnes.php'))->up();
+        $this->assertSame('Saly Velingara', DB::table('villas')->where('id', $velingara->id)->value('quartier'));
     }
 }

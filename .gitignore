@@ -32,6 +32,7 @@ backend/.vapid-a-poser.txt
 /.vscode/
 __pycache__/
 
-# Notes internes : ce qui est déjà versionné le reste, rien de neuf n'y entre
-# sans `git add -f` délibéré.
+# Notes internes et document de référence : sortis du dépôt public le 17 déc. 2026
+# (encore lisibles dans les anciens commits tant que l’historique n’est pas purgé).
 /docs/
+/Ma-Villa/*.docx

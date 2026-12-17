@@ -236,19 +236,30 @@ final class Ville
     }
 
     /**
-     * Le quartier tel qu'on l'enregistre : une capitale à chaque mot, et rien
-     * s'il ne fait que répéter la ville (« Thies » à Thiès, « Saly » à Saly) —
-     * le lieu s'écrivait alors « Thiès » d'un côté, « Thies » de l'autre.
+     * Les quartiers qui s'écrivaient de deux façons, par ville : on garde le
+     * nom d'usage (« Bambara » et « Saly Bambara » désignaient le même lieu).
+     */
+    private const QUARTIERS = [
+        'saly' => ['bambara' => 'Saly Bambara', 'velingara' => 'Saly Velingara'],
+        'thies' => ['dixieme' => 'Dixième'],
+    ];
+
+    /**
+     * Le quartier tel qu'on l'enregistre : son nom d'usage s'il en a un, sinon
+     * une capitale à chaque mot, et rien s'il ne fait que répéter la ville
+     * (« Thies » à Thiès, « Saly » à Saly) — le lieu s'écrivait alors « Thiès »
+     * d'un côté, « Thies » de l'autre.
      */
     public static function quartierPropre(?string $quartier, ?string $ville): ?string
     {
         $quartier = trim((string) preg_replace('/\s+/u', ' ', (string) $quartier));
+        $ville = self::comparable((string) $ville);
 
-        if ($quartier === '' || self::comparable($quartier) === self::comparable((string) $ville)) {
+        if ($quartier === '' || self::comparable($quartier) === $ville) {
             return null;
         }
 
-        return self::capitales($quartier);
+        return self::QUARTIERS[$ville][self::comparable($quartier)] ?? self::capitales($quartier);
     }
 
     /**
