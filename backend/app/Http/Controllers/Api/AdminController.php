@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Villa;
 use App\Services\PositionApprochee;
+use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -230,10 +231,7 @@ class AdminController extends Controller
 
         $villas = Villa::with('proprietaire')
             ->where('statut', $statut)
-            ->when($request->filled('recherche'), function ($q) use ($request) {
-                $terme = '%'.$request->input('recherche').'%';
-                $q->where(fn ($s) => $s->whereLike('nom', $terme)->orWhereLike('ville', $terme));
-            })
+            ->when($request->filled('recherche'), fn ($q) => Recherche::dans($q, ['nom', 'ville'], (string) $request->input('recherche')))
             // `id` départage les annonces importées à la même seconde : voir
             // VillaController::index.
             ->latest()
@@ -266,7 +264,6 @@ class AdminController extends Controller
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->input('role')))
             ->when($request->filled('recherche'), function ($q) use ($request) {
                 $brut = (string) $request->input('recherche');
-                $terme = '%'.$brut.'%';
 
                 /*
                  * Chercher par numéro, et sur la forme canonique.
@@ -280,11 +277,8 @@ class AdminController extends Controller
                  */
                 $normalise = User::normaliserNumero($brut);
 
-                // `whereLike` ignore la casse (`ilike` sur PostgreSQL) : « awa » trouve « Awa Diallo ».
-                $q->where(function ($s) use ($terme, $normalise) {
-                    $s->whereLike('name', $terme)
-                      ->orWhereLike('email', $terme)
-                      ->orWhereLike('phone', $terme);
+                $q->where(function ($s) use ($brut, $normalise) {
+                    Recherche::dans($s, ['name', 'email', 'phone'], $brut);
 
                     if ($normalise) {
                         $s->orWhere('phone_normalise', 'like', '%'.$normalise.'%');

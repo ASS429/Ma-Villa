@@ -9,6 +9,7 @@ import ScrollReveal from '../components/ScrollReveal'
 import { TitreBascule } from '../components/Effets'
 import api from '../services/api'
 import { versPage } from '../lib/page'
+import { sansAccents } from '../lib/format'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_COMPTES } from '../i18n/comptes'
 import type { VillaResume } from '../types'
@@ -25,9 +26,6 @@ interface Destination { ville: string; nb: number }
  * doit pas servir à proposer « des villas semblables » qui n'existent pas.
  */
 function villeDeLAdresse(adresse: string, destinations: Destination[]): string | null {
-  const sansAccents = (t: string) =>
-    t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
   const cible = sansAccents(decodeURIComponent(adresse))
 
   return destinations.find((d) => cible.includes(sansAccents(d.ville)))?.ville ?? null

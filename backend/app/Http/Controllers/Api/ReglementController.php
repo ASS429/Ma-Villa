@@ -13,6 +13,7 @@ use App\Services\Encaissement;
 use App\Services\MontantEnLettres;
 use App\Services\Tableur;
 use App\Services\Telephone;
+use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -260,13 +261,7 @@ class ReglementController extends Controller
     {
         return Reglement::query()
             ->when($d['moyen'] ?? null, fn ($q, $m) => $q->where('moyen', $m))
-            ->when($d['recherche'] ?? null, function ($q, $r) {
-                $terme = '%'.$r.'%';
-                $q->where(fn ($s) => $s->whereLike('numero', $terme)
-                    ->orWhereLike('client_nom', $terme)
-                    ->orWhereLike('devis_numero', $terme)
-                    ->orWhereLike('reference', $terme));
-            })
+            ->when($d['recherche'] ?? null, fn ($q, $r) => Recherche::dans($q, ['numero', 'client_nom', 'devis_numero', 'reference'], (string) $r))
             ->orderByDesc('recu_le')
             ->orderByDesc('id');
     }

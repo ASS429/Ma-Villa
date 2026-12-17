@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\Oeuvre;
+use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -52,12 +53,7 @@ class OeuvreController extends Controller
             ->with('photos')
             ->when($request->filled('categorie'), fn ($q) => $q->deCategorie($request->input('categorie')))
             ->when($request->filled('artiste'), fn ($q) => $q->where('artiste', $request->input('artiste')))
-            ->when($request->filled('q'), function ($q) use ($request) {
-                $terme = '%'.$request->input('q').'%';
-                $q->where(fn ($w) => $w->whereLike('titre', $terme)
-                                       ->orWhereLike('artiste', $terme)
-                                       ->orWhereLike('technique', $terme));
-            });
+            ->when($request->filled('q'), fn ($q) => Recherche::dans($q, ['titre', 'artiste', 'technique'], (string) $request->input('q')));
 
         // Les articles encore disponibles d'abord : une vitrine qui ouvre sur ce
         // qui est déjà vendu se lit comme une boutique vide.

@@ -1,3 +1,5 @@
+import { sansAccents } from './format'
+
 /**
  * Le lieu d'une annonce, écrit sans se répéter.
  *
@@ -21,10 +23,7 @@
  */
 
 const comparable = (texte: string) =>
-  texte
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+  sansAccents(texte)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 

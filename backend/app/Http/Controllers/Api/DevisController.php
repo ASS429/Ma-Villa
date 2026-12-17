@@ -17,6 +17,7 @@ use App\Services\MontantEnLettres;
 use App\Services\PrixSejour;
 use App\Services\Push;
 use App\Services\Telephone;
+use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -232,12 +233,7 @@ class DevisController extends Controller
         $page = Devis::with('villa:id,nom,ville', 'reservation:id,montant_total,statut')
             ->withSum(['reglements as encaisse' => fn ($q) => $q->valide()], 'montant')
             ->when($request->filled('origine'), fn ($q) => $q->where('origine', $request->input('origine')))
-            ->when($request->filled('recherche'), function ($q) use ($request) {
-                $terme = '%'.$request->input('recherche').'%';
-                $q->where(fn ($s) => $s->whereLike('numero', $terme)
-                    ->orWhereLike('client_nom', $terme)
-                    ->orWhereLike('titre', $terme));
-            })
+            ->when($request->filled('recherche'), fn ($q) => Recherche::dans($q, ['numero', 'client_nom', 'titre'], (string) $request->input('recherche')))
             ->latest()
             ->latest('id')
             ->paginate($request->integer('par_page', 20));

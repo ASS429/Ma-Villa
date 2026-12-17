@@ -6,7 +6,7 @@ import {
 import api from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
-import { dateCourte, fcfa, fcfaCourt } from '../../lib/format'
+import { dateCourte, fcfa, fcfaCourt, sansAccents } from '../../lib/format'
 import { enregistrerFichier } from '../../lib/telecharger'
 import {
   evolution, feuillesDuPilotage, LIBELLES_GRAVITE, LIBELLES_GROUPE,
@@ -245,10 +245,10 @@ export default function AdminPilotage() {
   )
 
   const hebergements = useMemo(() => {
-    const t = recherche.trim().toLowerCase()
+    const t = sansAccents(recherche.trim())
     if (!p) return []
     if (!t) return p.hebergements
-    return p.hebergements.filter((h) => [h.nom, h.ville, h.proprietaire, h.quartier].some((x) => x?.toLowerCase().includes(t)))
+    return p.hebergements.filter((h) => [h.nom, h.ville, h.proprietaire, h.quartier].some((x) => x != null && sansAccents(x).includes(t)))
   }, [p, recherche])
 
   const exporter = async (type: 'xlsx' | 'csv') => {

@@ -10,6 +10,11 @@ import type { Langue } from '../types'
  */
 const LOCALE: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB' }
 
+/** « Thiès » → « thies » : pour comparer une saisie sans dépendre des accents ni des majuscules. */
+export function sansAccents(texte: string): string {
+  return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
 export function fcfa(montant: number | string | null | undefined): string {
   const n = typeof montant === 'string' ? parseFloat(montant) : montant
   if (n === null || n === undefined || Number.isNaN(n)) return '—'
