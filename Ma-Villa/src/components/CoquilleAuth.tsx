@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { LogIn, UserPlus } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import Marque from './Marque'
+import { TitreBascule } from './Effets'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_COMPTES } from '../i18n/comptes'
 import villaMatin from '../assets/journee/villa-matin-720.webp'
@@ -129,7 +130,14 @@ export default function CoquilleAuth({
         </div>
 
         <div className="auth-formulaire">
-          <h1 className={`text-2xl font-semibold th-text-1 ${sousTitre ? 'mb-1' : 'mb-6'}`}>{titre}</h1>
+          {/* La voix des autres têtes de page : la fonte d'affichage, et les mots qui se relèvent. */}
+          <TitreBascule
+            as="h1"
+            immediat
+            avant={titre}
+            className={`th-text-1 ${sousTitre ? 'mb-1' : 'mb-6'}`}
+            style={{ font: 'var(--t-h2)', letterSpacing: 'var(--t-h2-ls)' }}
+          />
           {sousTitre && <p className="text-sm mb-8 th-text-2">{sousTitre}</p>}
           {children}
           {pied && <div className="text-center text-sm mt-6 th-text-2">{pied}</div>}
