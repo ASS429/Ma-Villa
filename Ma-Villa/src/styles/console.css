@@ -1247,8 +1247,14 @@
     width: min(480px, calc(100vw - 2 * var(--space-5)));
     transform: translate(-50%, -50%);
     border-radius: var(--r-lg);
-    animation: none;
+    /* `modale-monte` anime `transform` et décentrait la modale : elle se pose
+       ici par `scale`, qui s'ajoute au centrage au lieu de le remplacer. */
+    animation: modale-se-pose 200ms var(--ease-out);
   }
+}
+@keyframes modale-se-pose { from { opacity: 0; scale: .96; } }
+@media (prefers-reduced-motion: reduce) {
+  .modale { animation: none; }
 }
 
 .modale-entete {
@@ -1307,12 +1313,24 @@
   border: 1px solid var(--border);
   background: var(--bg-input);
   cursor: pointer;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+              transform var(--dur-fast) var(--ease);
 }
-.choix:hover { border-color: var(--border-strong); }
+@media (hover: hover) and (pointer: fine) {
+  .choix:hover { border-color: var(--border-strong); }
+}
 .choix.est-actif {
   border-color: var(--accent);
   background: var(--accent-bg);
+}
+/* Même réponse que les formules de la réservation : enfoncée au doigt, posée une fois choisie. */
+.choix:active {
+  transform: scale(0.985);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choix.est-actif { animation: choix-pose 280ms var(--ease-out); }
 }
 .choix input { margin-top: 3px; accent-color: var(--accent); flex: none; }
 .choix-titre {
@@ -1792,8 +1810,14 @@
   cursor: pointer;
 }
 
-.modale-large { max-width: min(680px, calc(100vw - 2 * var(--space-5))); }
-@media (min-width: 640px) { .modale-large { width: min(680px, calc(100vw - 2 * var(--space-5))); } }
+/* Au téléphone, la grande modale reste une feuille pleine largeur comme les
+   autres : bornée là aussi, elle collait au bord gauche avec 48 px de vide à droite. */
+@media (min-width: 640px) {
+  .modale-large {
+    width: min(680px, calc(100vw - 2 * var(--space-5)));
+    max-width: min(680px, calc(100vw - 2 * var(--space-5)));
+  }
+}
 .modale-photos { padding-top: var(--space-4); border-top: 1px solid var(--border); }
 
 /* `position` dans la couche `components` : hors couche, elle l'emporterait sur

@@ -1850,7 +1850,7 @@ html.video-mode[data-theme="dark"] {
    Porté par un pseudo-élément : c'est son opacité qui s'anime, jamais le flou. */
 .feuille-fond::before {
   content: '';
-  background: rgba(20, 14, 10, 0.5);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
 }
 @layer components {
@@ -2072,10 +2072,24 @@ html.video-mode[data-theme="dark"] {
     width: min(560px, calc(100vw - 32px));
     max-height: 88vh;
     border-radius: var(--r-lg);
-    box-shadow: var(--shadow-xl);
+    /* Le second ombrage voile la page derrière, comme la feuille de filtres :
+       sans lui, la recherche flottait sur une page qui semblait encore active. */
+    box-shadow: var(--shadow-xl), 0 0 0 100vmax var(--scrim);
     border: 1px solid var(--border);
   }
 }
+
+/* La recherche entre comme la feuille de filtres (16 déc. 2026) : du bas de
+   l'écran au téléphone, posée au centre ailleurs. Par `translate` et `scale`,
+   qui s'ajoutent au `transform` de centrage au lieu de l'écraser. */
+@media (prefers-reduced-motion: no-preference) {
+  .feuille-recherche { animation: recherche-monte 420ms var(--ease-out) both; }
+  @media (min-width: 640px) {
+    .feuille-recherche { animation: recherche-se-pose 240ms var(--ease-out) both; }
+  }
+}
+@keyframes recherche-monte { from { translate: 0 100%; } }
+@keyframes recherche-se-pose { from { opacity: 0; scale: .96; } }
 
 /* — incrémenteur de voyageurs — */
 

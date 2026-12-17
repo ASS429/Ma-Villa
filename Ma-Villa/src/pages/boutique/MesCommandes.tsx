@@ -74,7 +74,7 @@ export default function MesCommandes() {
             <ButtonLink to={lien('/boutique/')} variante="primaire" taille="sm">{t.voir}</ButtonLink>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <div className="cascade" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             {commandes.map((c) => (
               <Link key={c.id} to={lien(`/boutique/commandes/${c.id}`)} className="commande-ligne">
                 {c.oeuvre?.photos?.[0] ? (

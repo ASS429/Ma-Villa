@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Heart, Compass } from 'lucide-react'
 import api from '../../services/api'
 import { useRequete } from '../../lib/useRequete'
@@ -7,6 +8,7 @@ import VillaCard from '../../components/VillaCard'
 import ListeConsole from '../../components/console/ListeConsole'
 import { ButtonLink } from '../../components/ui/Button'
 import type { VillaResume } from '../../types'
+import { useProgression, arriveeVersLeMilieu } from '../../lib/useProgression'
 
 interface Favori {
   id: number
@@ -16,6 +18,10 @@ interface Favori {
 
 export default function Favoris() {
   const toast = useToast()
+  // Les cartes se redressent en montant, comme dans la liste des hébergements.
+  // Sur la page, pas sur la grille : celle-ci n'existe qu'une fois chargée.
+  const page = useRef<HTMLDivElement>(null)
+  useProgression(page, arriveeVersLeMilieu, '.cartes-redressees > .carte-villa')
 
   const { donnees, chargement, erreur, reessayer } = useRequete<Favori[]>(
     async (signal) => (await api.get('/favoris', { signal })).data,
@@ -39,7 +45,7 @@ export default function Favoris() {
   }
 
   return (
-    <div>
+    <div ref={page}>
       <ListeConsole
         titre="Mes favoris"
         sousTitre={favoris.length > 0
@@ -60,7 +66,7 @@ export default function Favoris() {
           </ButtonLink>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 cascade">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 cascade cartes-redressees liste-grille">
           {favoris.map((f) => (
             <VillaCard
               key={f.id}
