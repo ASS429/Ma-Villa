@@ -67,7 +67,26 @@ final class Ville
             return ['ville' => $ville, 'quartier' => self::quartier($quartier)];
         }
 
-        return ['ville' => $brut, 'quartier' => null];
+        return ['ville' => self::capitales($brut), 'quartier' => null];
+    }
+
+    /**
+     * Une capitale à chaque mot d'une ville inconnue : « Keur massar »
+     * s'affichait tel quel dans la recherche, à côté de « Cap Skirring ».
+     * Les petits mots (de, la, es…) restent en minuscules, sauf en tête.
+     */
+    public static function capitales(string $ville): string
+    {
+        $morceaux = preg_split('/([\s\-])/u', $ville, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$ville];
+
+        foreach ($morceaux as $i => $mot) {
+            if ($i > 0 && in_array(mb_strtolower($mot), ['de', 'du', 'des', 'la', 'le', 'les', 'et', 'es', 'sur'], true)) {
+                continue;
+            }
+            $morceaux[$i] = mb_strtoupper(mb_substr($mot, 0, 1)).mb_substr($mot, 1);
+        }
+
+        return implode('', $morceaux);
     }
 
     /**

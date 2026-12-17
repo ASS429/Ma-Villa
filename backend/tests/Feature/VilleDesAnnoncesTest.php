@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\Villa;
+use App\Services\Ville;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -120,5 +122,26 @@ class VilleDesAnnoncesTest extends TestCase
         // à Kolda — mais après, et par ordre alphabétique.
         $this->assertContains('Kolda', $annonces['villes']);
         $this->assertSame('Cap Skirring', $annonces['villes'][2]);
+    }
+
+    public function test_une_ville_inconnue_prend_une_capitale_a_chaque_mot(): void
+    {
+        $this->assertSame(['ville' => 'Keur Massar', 'quartier' => null], Ville::normaliser('keur massar'));
+        $this->assertSame('Pointe de Sangomar', Ville::capitales('pointe de sangomar'));
+        // Les villes de la liste de référence sont déjà écrites ainsi.
+        foreach (config('villes.liste') as $connue) {
+            $this->assertSame($connue, Ville::capitales($connue));
+        }
+    }
+
+    public function test_la_migration_redresse_les_villes_deja_saisies(): void
+    {
+        $villa = Villa::factory()->create(['ville' => 'Keur massar']);
+        $saly = Villa::factory()->create(['ville' => 'Saly']);
+
+        (require database_path('migrations/2026_12_17_000002_capitales_des_villes_inconnues.php'))->up();
+
+        $this->assertSame('Keur Massar', DB::table('villas')->where('id', $villa->id)->value('ville'));
+        $this->assertSame('Saly', DB::table('villas')->where('id', $saly->id)->value('ville'));
     }
 }
