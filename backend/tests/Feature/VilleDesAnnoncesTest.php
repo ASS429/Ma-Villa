@@ -144,4 +144,32 @@ class VilleDesAnnoncesTest extends TestCase
         $this->assertSame('Keur Massar', DB::table('villas')->where('id', $villa->id)->value('ville'));
         $this->assertSame('Saly', DB::table('villas')->where('id', $saly->id)->value('ville'));
     }
+
+    public function test_le_quartier_saisi_prend_ses_capitales_et_ne_repete_pas_la_ville(): void
+    {
+        $proprietaire = User::factory()->proprietaire()->create();
+
+        $this->actingAs($proprietaire, 'sanctum')
+            ->postJson('/api/villas', ['nom' => 'Villa A', 'ville' => 'Dakar', 'quartier' => 'malika plage'])
+            ->assertStatus(201)->assertJsonFragment(['quartier' => 'Malika Plage']);
+
+        $this->actingAs($proprietaire, 'sanctum')
+            ->postJson('/api/villas', ['nom' => 'Villa B', 'ville' => 'Thiès', 'quartier' => 'Thies'])
+            ->assertStatus(201)->assertJsonFragment(['ville' => 'Thiès', 'quartier' => null]);
+
+        $this->assertSame('Derrière RDC', Ville::quartierPropre('derrière rdc', 'Saly'));
+    }
+
+    public function test_la_migration_redresse_les_quartiers_deja_saisis(): void
+    {
+        $plage = Villa::factory()->create(['ville' => 'Dakar', 'quartier' => 'Malika plage']);
+        $thies = Villa::factory()->create(['ville' => 'Thiès', 'quartier' => 'Thies']);
+        $ngor = Villa::factory()->create(['ville' => 'Dakar', 'quartier' => 'Ngor']);
+
+        (require database_path('migrations/2026_12_17_000003_quartiers_propres.php'))->up();
+
+        $this->assertSame('Malika Plage', DB::table('villas')->where('id', $plage->id)->value('quartier'));
+        $this->assertNull(DB::table('villas')->where('id', $thies->id)->value('quartier'));
+        $this->assertSame('Ngor', DB::table('villas')->where('id', $ngor->id)->value('quartier'));
+    }
 }

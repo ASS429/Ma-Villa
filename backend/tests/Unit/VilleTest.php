@@ -39,7 +39,7 @@ class VilleTest extends TestCase
             // Les cinq Saly de la production, qui n'en font qu'un.
             'quartier accolé'      => ['Saly velingara', 'Saly', 'Velingara'],
             'autre quartier'       => ['Saly bambara', 'Saly', 'Bambara'],
-            'un repère, pas un quartier' => ['Saly derrière rdc', 'Saly', 'Derrière rdc'],
+            'un repère, pas un quartier' => ['Saly derrière rdc', 'Saly', 'Derrière RDC'],
 
             // La commune citée avec la localité ne devient pas un quartier.
             'commune devant'  => ['Mbour Saly', 'Saly', null],

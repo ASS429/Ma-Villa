@@ -67,16 +67,19 @@ class VillaRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (! $this->has('ville')) {
-            return;
+        if ($this->has('ville')) {
+            ['ville' => $ville, 'quartier' => $quartier] = Ville::normaliser($this->input('ville'));
+
+            $this->merge(['ville' => $ville]);
+
+            if ($quartier !== null && blank($this->input('quartier'))) {
+                $this->merge(['quartier' => $quartier]);
+            }
         }
 
-        ['ville' => $ville, 'quartier' => $quartier] = Ville::normaliser($this->input('ville'));
-
-        $this->merge(['ville' => $ville]);
-
-        if ($quartier !== null && blank($this->input('quartier'))) {
-            $this->merge(['quartier' => $quartier]);
+        // Le quartier saisi à part passait tel quel : « Malika plage », « Thies » à Thiès.
+        if ($this->filled('quartier')) {
+            $this->merge(['quartier' => Ville::quartierPropre($this->input('quartier'), $this->input('ville'))]);
         }
     }
 }

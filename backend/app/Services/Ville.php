@@ -73,7 +73,8 @@ final class Ville
     /**
      * Une capitale à chaque mot d'une ville inconnue : « Keur massar »
      * s'affichait tel quel dans la recherche, à côté de « Cap Skirring ».
-     * Les petits mots (de, la, es…) restent en minuscules, sauf en tête.
+     * Les petits mots (de, la, es…) restent en minuscules, sauf en tête ; un
+     * mot sans voyelle est un sigle (« rdc » → « RDC »).
      */
     public static function capitales(string $ville): string
     {
@@ -83,7 +84,9 @@ final class Ville
             if ($i > 0 && in_array(mb_strtolower($mot), ['de', 'du', 'des', 'la', 'le', 'les', 'et', 'es', 'sur'], true)) {
                 continue;
             }
-            $morceaux[$i] = mb_strtoupper(mb_substr($mot, 0, 1)).mb_substr($mot, 1);
+            $morceaux[$i] = preg_match('/^\p{L}+$/u', $mot) && ! preg_match('/[aeiouyàâäéèêëîïôöùûüÿ]/iu', $mot)
+                ? mb_strtoupper($mot)
+                : mb_strtoupper(mb_substr($mot, 0, 1)).mb_substr($mot, 1);
         }
 
         return implode('', $morceaux);
@@ -229,7 +232,23 @@ final class Ville
             return null;
         }
 
-        return mb_strtoupper(mb_substr($quartier, 0, 1)).mb_substr($quartier, 1);
+        return self::capitales($quartier);
+    }
+
+    /**
+     * Le quartier tel qu'on l'enregistre : une capitale à chaque mot, et rien
+     * s'il ne fait que répéter la ville (« Thies » à Thiès, « Saly » à Saly) —
+     * le lieu s'écrivait alors « Thiès » d'un côté, « Thies » de l'autre.
+     */
+    public static function quartierPropre(?string $quartier, ?string $ville): ?string
+    {
+        $quartier = trim((string) preg_replace('/\s+/u', ' ', (string) $quartier));
+
+        if ($quartier === '' || self::comparable($quartier) === self::comparable((string) $ville)) {
+            return null;
+        }
+
+        return self::capitales($quartier);
     }
 
     /**
