@@ -146,16 +146,16 @@ return [
             'prix_a_partir_de' => 3500,
             'vol' => false,
             'libelle' => [
-                'fr' => 'Panier repas pour les jours d’épreuve',
-                'en' => 'Packed meal for competition days',
+                'fr' => 'Panier repas à emporter',
+                'en' => 'Packed meal to take away',
             ],
             'unite' => [
                 'fr' => 'par personne',
                 'en' => 'per person',
             ],
             'description' => [
-                'fr' => 'Un repas complet à emporter au stade, prêt dès 8 h.',
-                'en' => 'A full meal to take to the stadium, ready from 8 am.',
+                'fr' => 'Un repas complet à emporter pour votre journée, prêt dès 8 h.',
+                'en' => 'A full meal to take with you for the day, ready from 8 am.',
             ],
         ],
 
@@ -172,8 +172,8 @@ return [
                 'en' => 'per person, set menu',
             ],
             'description' => [
-                'fr' => 'Un menu fixe près des sites ; halal, végétarien ou sans allergènes sur demande.',
-                'en' => 'A set menu near the venues; halal, vegetarian or allergen-free on request.',
+                'fr' => 'Un menu fixe ; halal, végétarien ou sans allergènes sur demande.',
+                'en' => 'A set menu; halal, vegetarian or allergen-free on request.',
             ],
         ],
     ],
