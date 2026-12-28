@@ -28,6 +28,7 @@ export interface DemandeParticuliere {
   telephone: string | null
   email: string | null
   langue: Langue
+  provenance?: string | null
   statut: StatutParticuliere
   traitee_le: string | null
   traitee_par?: { id: number; name: string } | null

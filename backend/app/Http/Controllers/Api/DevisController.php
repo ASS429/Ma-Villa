@@ -82,6 +82,7 @@ class DevisController extends Controller
             'telephone'    => ['required', 'string', 'max:30', 'regex:/^[^\p{L}]+$/u', Telephone::assezDeChiffres()],
             'email'        => 'nullable|email|max:160',
             'langue'       => 'sometimes|in:fr,en',
+            'provenance'   => 'nullable|string|max:120',
         ], [
             'date_debut.after_or_equal' => 'La date d’arrivée ne peut pas être passée.',
             'date_fin.after_or_equal'   => 'Le départ ne peut pas précéder l’arrivée.',
@@ -152,6 +153,7 @@ class DevisController extends Controller
             'conditions'       => config($langue === 'en' ? 'devis.conditions.site_en' : 'devis.conditions.site'),
             'cachet'           => false,
             'langue'           => $langue,
+            'provenance'       => $d['provenance'] ?? null,
         ], [$this->ligneDuSejour($logement, $tarif, $prix, $langue)]);
 
         $this->prevenirLAdministration($devis);

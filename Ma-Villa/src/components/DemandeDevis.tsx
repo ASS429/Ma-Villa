@@ -9,6 +9,7 @@ import { dateCourte, fcfa } from '../lib/format'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../i18n/hebergement'
 import { choixDuDevis } from '../lib/demande'
+import { provenance } from '../lib/provenance'
 
 export interface DevisEtabli {
   numero: string
@@ -82,6 +83,7 @@ export default function DemandeDevis({ logementId, tarifId, debut, fin, personne
         nb_personnes: personnes,
         ...champs,
         langue,
+        provenance: provenance(),
       })
       if (data.numero) onEtabli({ ...data, pour })
       setOuvert(false)
@@ -120,6 +122,7 @@ export default function DemandeDevis({ logementId, tarifId, debut, fin, personne
         langue,
         site_web: champs.site_web,
         consentement: true,
+        provenance: provenance(),
       })
       setRappel({ pour, reference: data.reference ?? '' })
     } catch (err) {

@@ -27,6 +27,8 @@ export interface Devis {
   occupant_nom: string | null
   client_telephone: string | null
   client_email: string | null
+  /** Le lien de campagne d’arrivée du client, pour un devis du site (« facebook / jeunes / promo14 »). */
+  provenance?: string | null
   villa_id: number | null
   logement_id: number | null
   tarif_id: number | null

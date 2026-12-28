@@ -38,6 +38,8 @@ class Devis extends Model
         'valable_jusqu_au', 'conditions', 'cachet', 'langue',
         // Le trajet dont vient le devis, s'il en vient un (7 novembre 2026).
         'demande_service_id',
+        // Le lien de campagne par lequel le client est arrivé (28 décembre 2026).
+        'provenance',
     ];
 
     protected $hidden = ['cle'];

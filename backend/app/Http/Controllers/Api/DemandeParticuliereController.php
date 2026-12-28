@@ -53,6 +53,7 @@ class DemandeParticuliereController extends Controller
             'telephone'         => ['nullable', 'required_without:email', 'string', 'max:30', 'regex:/^[^\p{L}]+$/u', Telephone::assezDeChiffres()],
             'email'             => 'nullable|required_without:telephone|email|max:160',
             'langue'            => 'sometimes|in:fr,en',
+            'provenance'        => 'nullable|string|max:120',
         ], [
             'date_debut.after_or_equal'  => 'La date ne peut pas être passée.',
             'date_fin.after_or_equal'    => 'Le départ ne peut pas précéder l’arrivée.',
@@ -110,6 +111,7 @@ class DemandeParticuliereController extends Controller
             'telephone'    => ['required', 'string', 'max:30', 'regex:/^[^\p{L}]+$/u', Telephone::assezDeChiffres()],
             'email'        => 'nullable|email|max:160',
             'langue'       => 'sometimes|in:fr,en',
+            'provenance'   => 'nullable|string|max:120',
             // Le consentement ne se déduit pas : il doit être envoyé, et vrai.
             'consentement' => 'accepted',
         ]);
@@ -132,6 +134,7 @@ class DemandeParticuliereController extends Controller
             'telephone'        => $d['telephone'],
             'email'            => $d['email'] ?? null,
             'langue'           => $d['langue'] ?? 'fr',
+            'provenance'       => $d['provenance'] ?? null,
         ]);
 
         $this->prevenirLAdministration($demande, $logement->villa);

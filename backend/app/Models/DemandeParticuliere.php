@@ -46,7 +46,7 @@ class DemandeParticuliere extends Model
     protected $fillable = [
         'villa_id', 'user_id', 'type', 'date_debut', 'date_fin', 'dates_a_confirmer',
         'personnes_sejour', 'invites', 'besoins', 'budget', 'message',
-        'nom', 'telephone', 'email', 'langue',
+        'nom', 'telephone', 'email', 'langue', 'provenance',
     ];
 
     protected $appends = ['reference', 'libelle_type'];

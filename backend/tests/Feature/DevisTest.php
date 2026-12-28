@@ -521,4 +521,15 @@ class DevisTest extends TestCase
         $this->actingAs($admin, 'sanctum')->patchJson('/api/admin/devis/'.Devis::firstOrFail()->id, ['suivi' => true])->assertOk();
         $this->assertNotContains('devis_en_ligne', $cles());
     }
+
+    public function test_le_devis_garde_le_lien_de_campagne_d_ou_vient_le_client(): void
+    {
+        [, $l, $t] = $this->annonce();
+        $this->postJson('/api/devis', $this->demande($l, $t, ['provenance' => 'facebook / jeunes / promo14']))->assertCreated();
+        $this->postJson('/api/devis', $this->demande($l, $t))->assertCreated();
+
+        $this->assertSame(['facebook / jeunes / promo14', null], Devis::orderBy('id')->pluck('provenance')->all());
+        $this->postJson('/api/devis', $this->demande($l, $t, ['provenance' => str_repeat('x', 121)]))
+            ->assertStatus(422)->assertJsonValidationErrors('provenance');
+    }
 }

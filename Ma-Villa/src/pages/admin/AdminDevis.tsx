@@ -148,6 +148,7 @@ export default function AdminDevis() {
                     <dt>Contact</dt>
                     <dd>{[d.client_telephone, d.client_email].filter(Boolean).join(' · ') || '—'}</dd>
                   </div>
+                  {d.provenance && <div><dt>Provenance</dt><dd>{d.provenance}</dd></div>}
                 </dl>
 
                 <div className="reservation-actions">

@@ -218,4 +218,13 @@ class DemandeParticuliereTest extends TestCase
 
         $this->actingAs($client, 'sanctum')->getJson('/api/admin/demandes-particulieres')->assertForbidden();
     }
+
+    public function test_demande_et_rappel_gardent_le_lien_de_campagne_d_ou_vient_le_client(): void
+    {
+        $villa = Villa::factory()->validee()->create();
+        $this->postJson('/api/demandes-particulieres', $this->demande($villa, ['provenance' => 'meta']))->assertCreated();
+        $this->postJson('/api/demandes-particulieres/rappel', $this->demandeDeRappel(['provenance' => 'instagram / etrangers']))->assertCreated();
+
+        $this->assertSame(['meta', 'instagram / etrangers'], DemandeParticuliere::orderBy('id')->pluck('provenance')->all());
+    }
 }

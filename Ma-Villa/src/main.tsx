@@ -10,6 +10,10 @@ import { ThemeProvider } from './context/ThemeContext.tsx'
 import { ToastProvider } from './context/ToastContext.tsx'
 import { MessagesProvider } from './context/MessagesContext.tsx'
 import { enregistrerServiceWorker } from './lib/pwa.ts'
+import { noterProvenance } from './lib/provenance.ts'
+
+// Avant le premier rendu : la navigation effacera la campagne de l'adresse.
+noterProvenance()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

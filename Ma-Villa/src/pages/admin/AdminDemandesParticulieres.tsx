@@ -155,6 +155,7 @@ export default function AdminDemandesParticulieres() {
                   )}
                   {d.budget ? <div><dt>Budget</dt><dd>{budgetLisible(d.budget)}</dd></div> : null}
                   <div><dt>Contact</dt><dd>{[d.telephone, d.email].filter(Boolean).join(' · ')}</dd></div>
+                  {d.provenance && <div><dt>Provenance</dt><dd>{d.provenance}</dd></div>}
                 </dl>
 
                 <p className="particuliere-message">{d.message}</p>

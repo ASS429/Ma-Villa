@@ -79,7 +79,7 @@ const MAJ_RESERVATION = '31 octobre 2026'
  * (transport, repas), ouvertes le 20 octobre, n'y figuraient pas. La durée de
  * douze mois est tenue par `passetemps:effacer-demandes-de-service`.
  */
-const MAJ_CONFIDENTIALITE = '5 novembre 2026'
+const MAJ_CONFIDENTIALITE = '28 décembre 2026'
 
 /**
  * Reprises du 4 novembre 2026, sur autorisation de l'exploitant (« tu as mon
@@ -304,6 +304,7 @@ export const DOCUMENTS: Record<DocumentLegal['cle'], DocumentLegal> = {
           'Si vous établissez un devis depuis une annonce : au nom de qui il est établi, le nom de l’occupant le cas échéant, votre téléphone, votre adresse électronique si vous la donnez, le logement, la formule, les dates, le nombre de personnes, le prix et la langue de la page. Un compte n’est pas nécessaire.',
           'Si vous faites une demande particulière (événement, séminaire, groupe, long séjour) : son type, les dates, le nombre de personnes et d’invités, vos besoins, votre budget si vous l’indiquez, votre message, vos nom, téléphone et adresse électronique, et la langue de la page. Un compte n’est pas nécessaire.',
           'Si les dates que vous demandez sont prises et que vous nous demandez de vous rappeler : vos nom, téléphone et adresse électronique si vous la donnez, l’hébergement et les dates. Sans cette demande de votre part, nous ne gardons rien de ce que vous avez saisi.',
+          'Si vous arrivez par le lien d’une de nos publicités ou publications : le nom de campagne inscrit dans ce lien (par exemple « facebook / promo14 »), joint au devis ou à la demande que vous envoyez pendant cette visite. Rien n’est enregistré dans votre navigateur : fermer la page suffit à l’oublier.',
           'Si vous acceptez les notifications, l’identifiant technique de votre navigateur ou de votre téléphone, un par appareil.',
           'Un journal des décisions d’administration : qui a validé, refusé ou retiré une annonce, enregistré un versement ou un remboursement, et quand.',
         ],
@@ -313,7 +314,7 @@ export const DOCUMENTS: Record<DocumentLegal['cle'], DocumentLegal> = {
         paragraphes: [
           `Vos données servent à fournir le service et à rien d'autre : créer et sécuriser votre compte, traiter vos réservations et vos paiements, vous permettre d'échanger avec l'autre partie, vous informer de l'avancement de votre séjour, transmettre une demande de service au prestataire qui l'exécutera et vous rappeler pour la confirmer, établir un devis et y donner suite, répondre à une demande particulière, et répondre à nos obligations comptables.`,
           `Pour reconnaître un client qui revient, l'équipe dispose d'un fichier interne qui rassemble ce que vous nous avez laissé — devis, demandes, compte, réservations — lorsque le numéro ou l'adresse sont les mêmes. Elle peut aussi éditer la fiche d'un compte, avec ses coordonnées et son activité. Ces documents ne sont accessibles qu'à l'équipe, et chaque export ou téléchargement est noté au journal.`,
-          `Nous en tirons des statistiques d'ensemble (nombre de demandes, délais de réponse, villes demandées) pour améliorer le service. Elles ne désignent aucun client.`,
+          `Nous en tirons des statistiques d'ensemble (nombre de demandes, délais de réponse, villes demandées, publicités qui amènent des demandes) pour améliorer le service et choisir nos publicités. Elles ne désignent aucun client.`,
           `Le journal des décisions d'administration a une finalité propre : conserver la preuve de ce qui a été décidé, en cas de contestation.`,
         ],
       },

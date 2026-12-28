@@ -15,6 +15,7 @@ import {
 import { useConfig } from '../context/ConfigContext'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../i18n/hebergement'
+import { provenance } from '../lib/provenance'
 
 interface Props {
   villa: { id: number; nom: string }
@@ -91,6 +92,7 @@ export default function DemandeParticuliere({ villa, debut = '', fin = '', perso
         email: champs.email || null,
         langue,
         site_web: champs.site_web,
+        provenance: provenance(),
       })
       setReference(data.reference ?? '')
     } catch (err) {
