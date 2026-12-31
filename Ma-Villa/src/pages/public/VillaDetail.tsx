@@ -21,7 +21,8 @@ import { messageErreur } from '../../lib/erreurs'
 import NotFound from '../NotFound'
 import { fcfa, dateCourte, noteLisible, aujourdhui, ajouterJours } from '../../lib/format'
 import { prixSejour } from '../../lib/prix'
-import { type Occupation, type TypeTarif, type VillaDetail as Villa } from '../../types'
+import { petitesTailles } from '../../lib/photo'
+import { type Occupation, type Photo, type TypeTarif, type VillaDetail as Villa } from '../../types'
 import { lieu } from '../../lib/lieu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
@@ -130,7 +131,7 @@ function Lightbox({ photos, idx, onClose, onPrev, onNext }: {
 /* ─── Galerie ────────────────────────────────────────────────── */
 
 function Galerie({ photos, onAgrandir }: {
-  photos: { url: string; alt: string }[]
+  photos: Photo[]
   onAgrandir: (i: number) => void
 }) {
   const [idx, setIdx] = useState(0)
@@ -187,6 +188,7 @@ function Galerie({ photos, onAgrandir }: {
               ) : (
                 <img
                   src={p.url}
+                  {...petitesTailles(p, '(min-width: 1024px) 976px, 100vw', { entiere: true })}
                   alt={p.alt || t.photo(i + 1)}
                   className="cursor-zoom-in"
                   onClick={() => onAgrandir(i)}
@@ -220,7 +222,7 @@ function Galerie({ photos, onAgrandir }: {
               {estVideo(p.url) ? (
                 <span className="w-full h-full flex items-center justify-center text-lg th-text-1" style={{ background: 'var(--bg-elevated)' }}>▶</span>
               ) : (
-                <img src={p.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                <img src={p.url} {...petitesTailles(p, '64px')} alt="" loading="lazy" className="w-full h-full object-cover" />
               )}
             </button>
           ))}

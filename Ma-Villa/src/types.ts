@@ -42,6 +42,8 @@ export interface User {
 export interface Photo {
   url: string
   alt: string
+  /** Les petites versions sont prêtes (voir `petitesTailles`). */
+  tailles?: boolean | null
 }
 
 export interface Tarif {

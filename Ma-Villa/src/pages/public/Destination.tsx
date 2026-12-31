@@ -16,6 +16,7 @@ import { TEXTES_ACCUEIL } from '../../i18n/accueil'
 import { useConfig } from '../../context/ConfigContext'
 import { enSlug } from '../../lib/villes'
 import { fcfa } from '../../lib/format'
+import { petitesTailles } from '../../lib/photo'
 import type { PageResult, VillaResume } from '../../types'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_RECHERCHE } from '../../i18n/recherche'
@@ -127,7 +128,7 @@ export default function Destination() {
     return p == null ? min : (min == null || p < min ? p : min)
   }, null)
 
-  const photo = ici?.photo ?? villas[0]?.photos?.[0]?.url ?? null
+  const photo = ici?.photo ? { url: ici.photo, tailles: ici.photo_tailles } : villas[0]?.photos?.[0]
   const autres = destinations.filter((d) => d.ville !== ville)
 
   const description = villas.length
@@ -154,7 +155,7 @@ export default function Destination() {
       {/* La ville en grand, avec la photo de son volet sur l'accueil : on entre
           dans le lieu qu'on vient de choisir. Décorative — le titre dit tout. */}
       <section ref={bandeau} className="destination-bandeau">
-        {photo && <img src={photo} alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="destination-bandeau-photo" />}
+        {photo && <img src={photo.url} {...petitesTailles(photo, '100vw', { entiere: true })} alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="destination-bandeau-photo" />}
         <div className="max-w-6xl w-full mx-auto px-6">
           <p className="mb-2" style={{ font: 'var(--t-eyebrow)', letterSpacing: 'var(--t-eyebrow-ls)', textTransform: 'uppercase' }}>
             {t.eyebrow}
@@ -224,7 +225,7 @@ export default function Destination() {
               {autres.map((d) => (
                 <li key={d.ville}>
                   <Link to={lien(`/destinations/${enSlug(d.ville)}/`)} className="autre-ville">
-                    {d.photo ? <img src={d.photo} alt="" loading="lazy" decoding="async" /> : <span className="autre-ville-sans-photo" />}
+                    {d.photo ? <img src={d.photo} {...petitesTailles({ url: d.photo, tailles: d.photo_tailles }, '120px')} alt="" loading="lazy" decoding="async" /> : <span className="autre-ville-sans-photo" />}
                     <span>
                       <span className="autre-ville-nom">{d.ville}</span>
                       <span className="autre-ville-nb">{nb(d.nb)}</span>

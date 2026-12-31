@@ -5,6 +5,7 @@ export interface Destination {
   nb: number
   prix_min: number | string | null
   photo: string | null
+  photo_tailles?: boolean
 }
 
 let enCours: Promise<Destination[]> | null = null

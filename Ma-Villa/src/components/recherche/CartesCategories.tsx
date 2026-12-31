@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type FocusEvent } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
 import { useRequete } from '../../lib/useRequete'
+import { petitesTailles } from '../../lib/photo'
 import { useProgression, dansLaSection } from '../../lib/useProgression'
 import { useConfig } from '../../context/ConfigContext'
 import { useLangue } from '../../i18n/langue'
@@ -31,6 +32,7 @@ interface Vitrine {
   cle: string
   nb: number
   photo: string | null
+  photo_tailles?: boolean
 }
 
 /**
@@ -82,7 +84,7 @@ export default function CartesCategories() {
     contenu = (
       <ul className="cartes-categories" onFocus={amenerAuMilieu}>
         {cartes.map((c, i) => {
-          const { nb: n, photo } = parCle.get(c.cle)!
+          const { nb: n, photo, photo_tailles: tailles } = parCle.get(c.cle)!
           const promesse = promesses[c.cle]
           return (
             <li key={c.cle}>
@@ -91,7 +93,7 @@ export default function CartesCategories() {
                 className="carte-categorie"
               >
                 <div className="carte-categorie-photo" data-projecteur="photo">
-                  {photo && <img src={photo} alt="" loading="lazy" decoding="async" />}
+                  {photo && <img src={photo} {...petitesTailles({ url: photo, tailles }, '(min-width: 1024px) 400px, 80vw')} alt="" loading="lazy" decoding="async" />}
                 </div>
                 <p className="carte-categorie-nom">
                   {nomCategorie(c, langue, true)}

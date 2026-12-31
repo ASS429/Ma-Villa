@@ -9,6 +9,8 @@ class Photo extends Model
 {
     protected $fillable = ['photoable_id', 'photoable_type', 'url', 'alt', 'ordre'];
 
+    protected $casts = ['tailles' => 'boolean'];
+
     public function photoable(): MorphTo
     {
         return $this->morphTo();

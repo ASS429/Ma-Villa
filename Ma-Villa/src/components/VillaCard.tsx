@@ -4,6 +4,7 @@ import Inclinable from './ui/Inclinable'
 import type { VillaResume } from '../types'
 import { fcfa, noteLisible } from '../lib/format'
 import { lieu } from '../lib/lieu'
+import { petitesTailles } from '../lib/photo'
 import { useLangue } from '../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../i18n/hebergement'
 import { METIER } from '../i18n/metier'
@@ -66,6 +67,7 @@ export default function VillaCard({ villa, isFavori, onToggleFavori, prioritaire
           {photo ? (
             <img
               src={photo.url}
+              {...petitesTailles(photo, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw')}
               alt={photo.alt || `${villa.nom}, ${villa.ville}`}
               loading={prioritaire ? 'eager' : 'lazy'}
               decoding="async"

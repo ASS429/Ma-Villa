@@ -192,11 +192,11 @@ return [
             'heure_fin' => '23:59',
             'delai_min_heures' => 2,
             'photos' => [
-                ['src' => '/images/vehicules/outlander-cote.jpg', 'alt' => ['fr' => 'Le Mitsubishi Outlander Sport blanc, de profil', 'en' => 'The white Mitsubishi Outlander Sport, side view']],
-                ['src' => '/images/vehicules/outlander-trois-quarts.jpg', 'alt' => ['fr' => 'Vue de trois quarts arrière', 'en' => 'Three-quarter rear view']],
-                ['src' => '/images/vehicules/outlander-avant.jpg', 'alt' => ['fr' => "Vue de l'avant", 'en' => 'Front view']],
-                ['src' => '/images/vehicules/outlander-interieur.jpg', 'alt' => ['fr' => "L'intérieur, sièges en cuir et toit ouvrant", 'en' => 'The interior, leather seats and sunroof']],
-                ['src' => '/images/vehicules/outlander-arriere.jpg', 'alt' => ['fr' => "Vue de l'arrière", 'en' => 'Rear view']],
+                ['src' => '/images/vehicules/outlander-cote.webp', 'alt' => ['fr' => 'Le Mitsubishi Outlander Sport blanc, de profil', 'en' => 'The white Mitsubishi Outlander Sport, side view']],
+                ['src' => '/images/vehicules/outlander-trois-quarts.webp', 'alt' => ['fr' => 'Vue de trois quarts arrière', 'en' => 'Three-quarter rear view']],
+                ['src' => '/images/vehicules/outlander-avant.webp', 'alt' => ['fr' => "Vue de l'avant", 'en' => 'Front view']],
+                ['src' => '/images/vehicules/outlander-interieur.webp', 'alt' => ['fr' => "L'intérieur, sièges en cuir et toit ouvrant", 'en' => 'The interior, leather seats and sunroof']],
+                ['src' => '/images/vehicules/outlander-arriere.webp', 'alt' => ['fr' => "Vue de l'arrière", 'en' => 'Rear view']],
             ],
             'atouts' => [
                 'fr' => ['Blanc, climatisé', '4 passagers, 3 valises au moins', 'Toit ouvrant, sièges en cuir'],

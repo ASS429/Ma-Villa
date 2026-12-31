@@ -40,6 +40,49 @@ class ReductionImage
      */
     public function reduire(string $chemin, int $coteMax = self::COTE_MAX): void
     {
+        $this->travailler($chemin, function (\GdImage $source) use ($chemin, $coteMax) {
+            // Une image déjà raisonnable est simplement réencodée.
+            $ratio = min(1, $coteMax / max(imagesx($source), imagesy($source)));
+            imagejpeg($this->enTaille($source, $ratio), $chemin, 82);
+        });
+    }
+
+    /** Les largeurs des petites versions d'une photo, servies à la place de l'entière. */
+    public const PETITES = [480, 960];
+
+    /**
+     * Les petites versions, en WebP : `[480 => octets, 960 => octets]`, ou un
+     * tableau vide si l'image ne se lit pas. Jamais agrandies.
+     *
+     * @return array<int, string>
+     */
+    public function petites(string $chemin): array
+    {
+        $versions = [];
+        $this->travailler($chemin, function (\GdImage $source) use (&$versions) {
+            foreach (self::PETITES as $largeur) {
+                ob_start();
+                imagewebp($this->enTaille($source, min(1, $largeur / imagesx($source))), null, 78);
+                $versions[$largeur] = (string) ob_get_clean();
+            }
+        });
+
+        return count(array_filter($versions)) === count(self::PETITES) ? $versions : [];
+    }
+
+    private function enTaille(\GdImage $source, float $ratio): \GdImage
+    {
+        [$largeur, $hauteur] = [imagesx($source), imagesy($source)];
+        $cible = imagecreatetruecolor(max(1, (int) round($largeur * $ratio)), max(1, (int) round($hauteur * $ratio)));
+        imagefill($cible, 0, 0, imagecolorallocate($cible, 255, 255, 255));
+        imagecopyresampled($cible, $source, 0, 0, 0, 0, imagesx($cible), imagesy($cible), $largeur, $hauteur);
+
+        return $cible;
+    }
+
+    /** Décode l'image, la redresse, et la confie à `$geste`. Une image illisible ne lève rien. */
+    private function travailler(string $chemin, callable $geste): void
+    {
         if (! extension_loaded('gd')) {
             return;
         }
@@ -50,7 +93,7 @@ class ReductionImage
         // dimensions sont déjà plafonnées à l'entrée.
         $limite = ini_get('memory_limit');
         ini_set('memory_limit', '512M');
-        $source = $cible = null;
+        $source = null;
 
         try {
             $infos = @getimagesize($chemin);
@@ -58,7 +101,6 @@ class ReductionImage
                 return;
             }
 
-            [$largeur, $hauteur] = $infos;
             $source = match ($infos['mime']) {
                 'image/jpeg' => @imagecreatefromjpeg($chemin),
                 'image/png'  => @imagecreatefrompng($chemin),
@@ -78,23 +120,9 @@ class ReductionImage
                 : 0;
             if ($angle !== 0 && ($redressee = imagerotate($source, $angle, 0)) !== false) {
                 $source = $redressee;
-                [$largeur, $hauteur] = [imagesx($source), imagesy($source)];
             }
 
-            // Une image déjà raisonnable est simplement réencodée.
-            $cote = max($largeur, $hauteur);
-            $ratio = $cote > $coteMax ? $coteMax / $cote : 1.0;
-            $cible = imagecreatetruecolor((int) round($largeur * $ratio), (int) round($hauteur * $ratio));
-
-            imagefill($cible, 0, 0, imagecolorallocate($cible, 255, 255, 255));
-            imagecopyresampled(
-                $cible, $source,
-                0, 0, 0, 0,
-                imagesx($cible), imagesy($cible),
-                $largeur, $hauteur
-            );
-
-            imagejpeg($cible, $chemin, 82);
+            $geste($source);
             // Pas d'imagedestroy() : déprécié depuis PHP 8.5, et les objets
             // GdImage sont libérés par le ramasse-miettes.
         } catch (\Throwable $e) {
@@ -104,7 +132,7 @@ class ReductionImage
         } finally {
             // Libérer avant de redescendre : sous la mémoire déjà occupée, la
             // limite refuserait de baisser.
-            $source = $cible = null;
+            $source = null;
             ini_set('memory_limit', (string) $limite);
         }
     }

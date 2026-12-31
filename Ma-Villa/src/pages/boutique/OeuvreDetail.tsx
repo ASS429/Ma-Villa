@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
 import { useRequete } from '../../lib/useRequete'
 import { fcfa } from '../../lib/format'
+import { petitesTailles } from '../../lib/photo'
 import { QUANTITE_MAX } from '../../lib/commande'
 import type { Oeuvre } from '../../types'
 import ChargementPage from '../../components/ChargementPage'
@@ -109,7 +110,7 @@ export default function OeuvreDetail() {
               <div className={`oeuvre-image${vendue ? ' est-vendue' : ''}`}>
                 {photo ? (
                   // La clé rejoue l'entrée à chaque vignette choisie : la photo se pose.
-                  <img key={photo.url} className="oeuvre-photo" src={photo.url} alt={photo.alt || `${oeuvre.titre}, ${oeuvre.artiste}`} />
+                  <img key={photo.url} className="oeuvre-photo" src={photo.url} {...petitesTailles(photo, '(min-width: 900px) 560px, 100vw', { entiere: true })} alt={photo.alt || `${oeuvre.titre}, ${oeuvre.artiste}`} />
                 ) : (
                   <div className="carte-oeuvre-vide" aria-hidden="true"><ImageOff size={28} /></div>
                 )}
@@ -127,7 +128,7 @@ export default function OeuvreDetail() {
                       aria-label={t.voirPhoto(i + 1)}
                       aria-current={i === imageActive}
                     >
-                      <img src={p.url} alt="" loading="lazy" />
+                      <img src={p.url} {...petitesTailles(p, '80px')} alt="" loading="lazy" />
                     </button>
                   ))}
                 </div>

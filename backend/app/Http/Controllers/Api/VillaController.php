@@ -182,6 +182,7 @@ class VillaController extends Controller
                 'nb'       => (int) $ligne->nb,
                 'prix_min' => $planchers[$ligne->ville] ?? null,
                 'photo'    => $vitrine?->photos->first()?->url,
+                'photo_tailles' => (bool) $vitrine?->photos->first()?->tailles,
             ];
         });
 
@@ -213,6 +214,7 @@ class VillaController extends Controller
                 'cle'   => $categorie->cle,
                 'nb'    => $nb,
                 'photo' => $vitrine?->photos->first()?->url,
+                'photo_tailles' => (bool) $vitrine?->photos->first()?->tailles,
             ];
         })->filter()->values();
 

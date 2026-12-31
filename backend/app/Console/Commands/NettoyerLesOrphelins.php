@@ -37,7 +37,8 @@ class NettoyerLesOrphelins extends Command
         // Quarante-huit heures : le temps d'un formulaire laissé ouvert.
         $limite = now()->subHours(48)->getTimestamp();
         $orphelins = collect($disque->allFiles('uploads'))
-            ->reject(fn (string $chemin) => $montrees->has($chemin))
+            // Une petite version (`….480.webp`) suit le sort de sa photo.
+            ->reject(fn (string $chemin) => $montrees->has(preg_replace('/\.(480|960)\.webp$/', '', $chemin)))
             ->filter(fn (string $chemin) => $disque->lastModified($chemin) < $limite)
             ->values();
 

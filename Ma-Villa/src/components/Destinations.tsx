@@ -5,6 +5,7 @@ import { enSlug } from '../lib/villes'
 import { useRequete } from '../lib/useRequete'
 import { chargerDestinations } from '../lib/destinations'
 import { fcfa } from '../lib/format'
+import { petitesTailles } from '../lib/photo'
 import ScrollReveal from './ScrollReveal'
 import { TitreBascule } from './Effets'
 import { useLangue } from '../i18n/langue'
@@ -72,7 +73,7 @@ export default function Destinations() {
                       }}
                     >
                       {d.photo ? (
-                        <img src={d.photo} alt="" loading="lazy" decoding="async" />
+                        <img src={d.photo} {...petitesTailles({ url: d.photo, tailles: d.photo_tailles }, '(min-width: 1024px) 720px, 100vw')} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <span className="volet-sans-photo" />
                       )}

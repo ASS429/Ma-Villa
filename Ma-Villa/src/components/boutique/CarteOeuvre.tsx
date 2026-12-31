@@ -1,5 +1,6 @@
 import { ImageOff } from 'lucide-react'
 import { fcfa } from '../../lib/format'
+import { petitesTailles } from '../../lib/photo'
 import Badge from '../ui/Badge'
 import Inclinable from '../ui/Inclinable'
 import type { Oeuvre } from '../../types'
@@ -29,6 +30,7 @@ export default function CarteOeuvre({ oeuvre, prioritaire }: { oeuvre: Oeuvre; p
         {photo ? (
           <img
             src={photo.url}
+            {...petitesTailles(photo, '(min-width: 1024px) 320px, 50vw')}
             alt={photo.alt || `${oeuvre.titre}, ${oeuvre.artiste}`}
             loading={prioritaire ? 'eager' : 'lazy'}
             decoding="async"

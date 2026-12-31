@@ -77,6 +77,15 @@ Schedule::command('passetemps:effacer-devis-et-demandes')
  | démarrage, elle ne retarde jamais un déploiement. Sans rien à faire, elle ne lit
  | que le poids des fichiers.
  */
+/*
+ | Les petites versions des photos (31 décembre 2026). Sans rien à faire, une
+ | seule requête en base.
+ */
+Schedule::command('passetemps:preparer-les-tailles')
+    ->everyFiveMinutes()
+    ->withoutOverlapping()
+    ->runInBackground();
+
 Schedule::command('passetemps:alleger-photos --appliquer --duree-max=900')
     ->dailyAt('04:00')
     ->withoutOverlapping()
