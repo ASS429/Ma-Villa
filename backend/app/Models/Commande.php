@@ -10,15 +10,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /**
  * Une commande d'article.
  *
- * Un article par commande : une pièce est unique, l'exemplaire vendu ne peut
- * plus l'être. Le titre, l'artiste et le prix sont recopiés à la commande —
+ * Un article par commande, dans une taille et en un ou plusieurs exemplaires :
+ * il n'y a pas de panier. Le titre, l'artiste et le prix sont recopiés à la commande —
  * un changement de prix ne doit jamais réécrire une vente passée.
  */
 class Commande extends Model
 {
     protected $fillable = [
         'user_id', 'oeuvre_id',
-        'oeuvre_titre', 'oeuvre_artiste', 'montant_oeuvre',
+        'oeuvre_titre', 'oeuvre_artiste', 'taille', 'quantite', 'montant_oeuvre',
         'zone_livraison', 'frais_livraison', 'montant_total',
         'destinataire', 'telephone', 'adresse', 'ville', 'note',
         'mode_paiement', 'statut_paiement', 'statut',
@@ -29,6 +29,7 @@ class Commande extends Model
     protected function casts(): array
     {
         return [
+            'quantite'            => 'integer',
             'montant_oeuvre'      => 'integer',
             'frais_livraison'     => 'integer',
             'montant_total'       => 'integer',
@@ -74,6 +75,14 @@ class Commande extends Model
     public function scopeImmobilisante(Builder $query): Builder
     {
         return $query->where('statut', '!=', 'annulee');
+    }
+
+    /** « T-shirt · M × 2 » : ce qu'il faut préparer, en une ligne. */
+    public function article(): string
+    {
+        return $this->oeuvre_titre
+            .($this->taille ? " · {$this->taille}" : '')
+            .($this->quantite > 1 ? " × {$this->quantite}" : '');
     }
 
     public function estReglee(): bool

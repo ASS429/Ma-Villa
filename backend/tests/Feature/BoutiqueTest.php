@@ -283,12 +283,130 @@ class BoutiqueTest extends TestCase
         $this->actingAs($intrus, 'sanctum')->patchJson("/api/commandes/{$commande->id}/annuler")->assertStatus(403);
     }
 
-    public function test_un_visiteur_ne_peut_pas_commander(): void
+    /* ── Commander sans compte (31 décembre 2026) ─────────────────── */
+
+    public function test_un_visiteur_commande_sans_compte_et_regle_a_la_livraison(): void
+    {
+        $oeuvre = $this->oeuvre(['stock' => 3]);
+
+        $this->postJson('/api/commandes', $this->commandeValide($oeuvre))
+            ->assertCreated()
+            ->assertJsonPath('statut', 'confirmee')
+            ->assertJsonPath('user_id', null)
+            ->assertJsonPath('montant_total', 152000);
+
+        $this->assertSame(2, $oeuvre->fresh()->stock);
+    }
+
+    public function test_un_visiteur_ne_peut_ni_payer_en_ligne_ni_lire_une_commande(): void
     {
         $oeuvre = $this->oeuvre();
 
-        $this->postJson('/api/commandes', $this->commandeValide($oeuvre))->assertStatus(401);
+        $this->postJson('/api/commandes', $this->commandeValide($oeuvre, ['mode_paiement' => 'en_ligne']))
+            ->assertJsonValidationErrors('mode_paiement');
         $this->assertSame(0, Commande::count());
+
+        $commande = $this->postJson('/api/commandes', $this->commandeValide($oeuvre))->json('id');
+        $this->getJson("/api/commandes/{$commande}")->assertStatus(401);
+
+        // Sans propriétaire, elle n'appartient pas pour autant au premier compte venu.
+        $this->actingAs($this->client, 'sanctum')->getJson("/api/commandes/{$commande}")->assertStatus(403);
+        $this->actingAs($this->client, 'sanctum')->patchJson("/api/commandes/{$commande}/annuler")->assertStatus(403);
+    }
+
+    public function test_un_numero_injoignable_ou_un_robot_n_immobilise_rien(): void
+    {
+        $oeuvre = $this->oeuvre();
+
+        $this->postJson('/api/commandes', $this->commandeValide($oeuvre, ['telephone' => '12']))
+            ->assertJsonValidationErrors('telephone');
+        $this->postJson('/api/commandes', $this->commandeValide($oeuvre, ['site_web' => 'http://x']))
+            ->assertCreated();
+
+        $this->assertSame(0, Commande::count());
+        $this->assertSame(1, $oeuvre->fresh()->stock);
+    }
+
+    /* ── Tailles et quantité ──────────────────────────────────────── */
+
+    private function tshirt(): Oeuvre
+    {
+        return $this->oeuvre([
+            'prix' => 7000,
+            'tailles' => [['nom' => 'M', 'stock' => 2], ['nom' => 'L', 'stock' => 1]],
+        ]);
+    }
+
+    public function test_le_stock_total_est_la_somme_des_tailles(): void
+    {
+        $this->actingAs($this->admin, 'sanctum')->postJson('/api/admin/oeuvres', [
+            'titre' => 'T-shirt', 'artiste' => 'Guddi', 'categorie' => 'vetements', 'prix' => 7000,
+            'stock' => 99, 'tailles' => [['nom' => 'M', 'stock' => 2], ['nom' => 'L', 'stock' => 5]],
+        ])->assertCreated()->assertJsonPath('stock', 7);
+
+        $tshirt = Oeuvre::first();
+        $this->patchJson("/api/admin/oeuvres/{$tshirt->id}", ['stock' => 50])->assertOk()->assertJsonPath('stock', 7);
+        $this->patchJson("/api/admin/oeuvres/{$tshirt->id}", ['tailles' => [['nom' => 'M', 'stock' => 1], ['nom' => 'm', 'stock' => 1]]])
+            ->assertUnprocessable();
+        $this->patchJson("/api/admin/oeuvres/{$tshirt->id}", ['tailles' => [], 'stock' => 4])
+            ->assertOk()->assertJsonPath('stock', 4)->assertJsonPath('tailles', null);
+    }
+
+    public function test_commander_retire_les_exemplaires_de_la_taille_choisie(): void
+    {
+        $tshirt = $this->tshirt();
+
+        $this->postJson('/api/commandes', $this->commandeValide($tshirt, ['taille' => 'M', 'quantite' => 2, 'montant_total' => 1]))
+            ->assertCreated()
+            ->assertJsonPath('taille', 'M')
+            ->assertJsonPath('quantite', 2)
+            ->assertJsonPath('montant_oeuvre', 14000)
+            ->assertJsonPath('montant_total', 16000);
+
+        $tshirt->refresh();
+        $this->assertSame([0, 1], array_column($tshirt->tailles, 'stock'));
+        $this->assertSame(1, $tshirt->stock);
+        $this->assertSame('publiee', $tshirt->statut);
+    }
+
+    public function test_une_taille_absente_epuisee_ou_insuffisante_est_refusee(): void
+    {
+        $tshirt = $this->tshirt();
+        $commander = fn (array $sup) => $this->postJson('/api/commandes', $this->commandeValide($tshirt, $sup));
+
+        $commander([])->assertJsonValidationErrors('taille');
+        $commander(['taille' => 'XS'])->assertJsonValidationErrors('taille');
+        $commander(['taille' => 'L', 'quantite' => 2])->assertJsonValidationErrors('quantite');
+        $commander(['taille' => 'L', 'quantite' => 0])->assertJsonValidationErrors('quantite');
+        $commander(['taille' => 'L'])->assertCreated();
+        $commander(['taille' => 'L'])->assertJsonValidationErrors('quantite');
+
+        $this->assertSame(1, Commande::count());
+        $this->assertSame(2, $tshirt->fresh()->stock);
+    }
+
+    public function test_une_commande_ne_vide_pas_un_rayon(): void
+    {
+        $panier = $this->oeuvre(['stock' => 100]);
+
+        $this->postJson('/api/commandes', $this->commandeValide($panier, ['quantite' => 11]))
+            ->assertJsonValidationErrors('quantite');
+        $this->assertSame(100, $panier->fresh()->stock);
+    }
+
+    public function test_annuler_rend_les_exemplaires_a_leur_taille(): void
+    {
+        $tshirt = $this->oeuvre(['prix' => 7000, 'tailles' => [['nom' => 'M', 'stock' => 2]]]);
+        $id = $this->postJson('/api/commandes', $this->commandeValide($tshirt, ['taille' => 'M', 'quantite' => 2]))->json('id');
+        $this->assertSame('vendue', $tshirt->fresh()->statut);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->patchJson("/api/admin/commandes/{$id}/statut", ['statut' => 'annulee'])->assertOk();
+
+        $tshirt->refresh();
+        $this->assertSame([['nom' => 'M', 'stock' => 2]], $tshirt->tailles);
+        $this->assertSame(2, $tshirt->stock);
+        $this->assertSame('publiee', $tshirt->statut);
     }
 
     public function test_seul_l_admin_gere_le_stock(): void

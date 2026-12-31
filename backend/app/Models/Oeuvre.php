@@ -17,7 +17,7 @@ class Oeuvre extends Model
 {
     protected $fillable = [
         'titre', 'artiste', 'categorie', 'description', 'technique', 'dimensions',
-        'annee', 'prix', 'stock', 'statut', 'vedette',
+        'annee', 'prix', 'stock', 'tailles', 'statut', 'vedette',
     ];
 
     protected function casts(): array
@@ -25,9 +25,55 @@ class Oeuvre extends Model
         return [
             'prix'    => 'integer',
             'stock'   => 'integer',
+            'tailles' => 'array',
             'annee'   => 'integer',
             'vedette' => 'boolean',
         ];
+    }
+
+    /** Avec des tailles, le stock total est leur somme, d'où que vienne l'écriture. */
+    protected static function booted(): void
+    {
+        static::saving(function (Oeuvre $oeuvre) {
+            if ($oeuvre->tailles) {
+                $oeuvre->stock = array_sum(array_column($oeuvre->tailles, 'stock'));
+            }
+        });
+    }
+
+    /** Les exemplaires disponibles : de cette taille, ou de l'article sans tailles. */
+    public function stockDe(?string $taille): int
+    {
+        return $this->tailles
+            ? (int) (collect($this->tailles)->firstWhere('nom', $taille)['stock'] ?? 0)
+            : $this->stock;
+    }
+
+    /**
+     * Retirer (négatif) ou rendre (positif) des exemplaires. À appeler sur une
+     * ligne verrouillée.
+     *
+     * Une commande passée avant la saisie des tailles n'en porte pas : la rendre
+     * ne change rien ici, l'administrateur ajoute l'exemplaire à sa taille.
+     */
+    public function bougerLeStock(int $nombre, ?string $taille): void
+    {
+        if ($this->tailles) {
+            $tailles = collect($this->tailles);
+
+            // Retirée de la fiche entre-temps : l'exemplaire rendu la fait revenir.
+            if ($taille !== null && ! $tailles->contains('nom', $taille)) {
+                $tailles->push(['nom' => $taille, 'stock' => 0]);
+            }
+
+            $this->tailles = $tailles
+                ->map(fn (array $t) => $t['nom'] === $taille ? [...$t, 'stock' => $t['stock'] + $nombre] : $t)
+                ->all();
+        } else {
+            $this->stock += $nombre;
+        }
+
+        $this->save();
     }
 
     public function photos(): MorphMany
