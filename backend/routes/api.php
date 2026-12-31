@@ -78,6 +78,9 @@ Route::middleware('throttle:lecture')->group(function () {
     Route::get('/logements/{logement}/disponibilites', [DisponibiliteController::class, 'index']);
 });
 
+// Commander sans compte, comme une demande de service ; le suivi reste au compte.
+Route::post('/commandes', [CommandeController::class, 'store'])->middleware('throttle:10,1');
+
 // Services aux voyageurs (transport, repas), chacun ouvert par sa variable.
 // La demande est publique — une famille venue de l'étranger ne se crée pas de
 // compte pour un chauffeur —, d'où un débit plus serré que les écritures
@@ -164,7 +167,6 @@ Route::middleware(['auth:sanctum', 'throttle:compte'])->group(function () {
 
     // Commandes d'oeuvres. Une oeuvre par commande : une piece est unique.
     Route::get('/commandes', [CommandeController::class, 'index']);
-    Route::post('/commandes', [CommandeController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/commandes/{commande}', [CommandeController::class, 'show']);
     Route::patch('/commandes/{commande}/annuler', [CommandeController::class, 'annuler']);
     Route::post('/commandes/{commande}/paiement', [CommandeController::class, 'payer'])

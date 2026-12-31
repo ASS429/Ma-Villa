@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ImageOff, ShieldCheck, Truck, Wallet } from 'lucide-react'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
 import { useRequete } from '../../lib/useRequete'
 import { fcfa } from '../../lib/format'
+import { QUANTITE_MAX } from '../../lib/commande'
 import type { Oeuvre } from '../../types'
 import ChargementPage from '../../components/ChargementPage'
 import Seo from '../../components/Seo'
 import Navbar from '../../components/Navbar'
 import { TitreBascule } from '../../components/Effets'
 import Footer from '../../components/Footer'
-import Button, { ButtonLink } from '../../components/ui/Button'
+import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_BOUTIQUE } from '../../i18n/boutique'
@@ -27,7 +28,10 @@ export default function OeuvreDetail() {
   const moyens = paiement.actif
     ? t.moyensEnLigne(boutique.livraison, paiement.moyens.some((m) => m.cle === 'carte'))
     : boutique.livraison ? t.moyensLivraison : t.moyensBientot
+  const navigate = useNavigate()
   const [imageActive, setImageActive] = useState(0)
+  const [taille, setTaille] = useState('')
+  const [voulus, setVoulus] = useState(1)
 
   const { donnees: oeuvre, chargement, erreur, reessayer } = useRequete<Oeuvre>(
     async (signal) => (await api.get(`/oeuvres/${id}`, { signal })).data,
@@ -45,6 +49,20 @@ export default function OeuvreDetail() {
   const photos = oeuvre?.photos ?? []
   const photo = photos[imageActive] ?? photos[0]
   const vendue = oeuvre?.statut === 'vendue'
+
+  const tailles = oeuvre?.tailles ?? []
+  const reste = tailles.length ? tailles.find((x) => x.nom === taille)?.stock ?? 1 : oeuvre?.stock ?? 1
+  const maximum = Math.min(QUANTITE_MAX, Math.max(1, reste))
+  // Changer de taille peut en laisser moins que le nombre déjà choisi.
+  const quantite = Math.min(voulus, maximum)
+  // Sans compte, on ne règle qu'à la livraison : si elle est fermée, il en faut un.
+  const compteRequis = !user && !boutique.livraison
+
+  const commander = () => {
+    const choix = new URLSearchParams({ ...(taille && { taille }), quantite: String(quantite) })
+    const chemin = lien(`/boutique/${id}/commander?${choix}`)
+    navigate(compteRequis ? `${lien('/login')}?retour=${encodeURIComponent(chemin)}` : chemin)
+  }
 
   // Les frais les plus bas, pour annoncer « à partir de » sans mentir.
   const fraisMini = Math.min(...Object.values(boutique.zones).map((z) => z.frais), 0)
@@ -163,23 +181,46 @@ export default function OeuvreDetail() {
                       ? t.preneur
                       : t.epuise}
                   </p>
-                ) : user ? (
-                  <ButtonLink to={lien(`/boutique/${oeuvre.id}/commander`)} variante="primaire" bloc>
-                    {t.commander}
-                  </ButtonLink>
                 ) : (
-                  <>
-                    <ButtonLink
-                      to={`${lien('/login')}?retour=${lien(`/boutique/${oeuvre.id}/commander`)}`}
-                      variante="primaire"
-                      bloc
-                    >
-                      {t.seConnecter}
-                    </ButtonLink>
-                    <p className="oeuvre-prix-note">
-                      {t.compte}
-                    </p>
-                  </>
+                  <div className="oeuvre-choix">
+                    {tailles.length > 0 && (
+                      <fieldset className="particuliere-groupe">
+                        <legend className="champ-label">{t.taille}</legend>
+                        <div className="particuliere-puces">
+                          {tailles.map((x) => (
+                            <label
+                              key={x.nom}
+                              className={`particuliere-puce${taille === x.nom ? ' est-choisie' : ''}${x.stock < 1 ? ' est-epuisee' : ''}`}
+                            >
+                              <input
+                                type="radio"
+                                name="taille"
+                                value={x.nom}
+                                checked={taille === x.nom}
+                                disabled={x.stock < 1}
+                                onChange={() => setTaille(x.nom)}
+                              />
+                              {x.nom}
+                              {x.stock < 1 && <span className="sr-only"> ({t.tailleEpuisee})</span>}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+
+                    {oeuvre.stock > 1 && (
+                      <div className="compteur">
+                        <button type="button" onClick={() => setVoulus(quantite - 1)} disabled={quantite <= 1} aria-label={t.unDeMoins}>−</button>
+                        <span aria-live="polite">{t.quantite(quantite)}</span>
+                        <button type="button" onClick={() => setVoulus(quantite + 1)} disabled={quantite >= maximum} aria-label={t.unDePlus}>+</button>
+                      </div>
+                    )}
+
+                    <Button variante="primaire" bloc disabled={tailles.length > 0 && !taille} onClick={commander}>
+                      {compteRequis ? t.seConnecter : t.commander}
+                    </Button>
+                    {!user && <p className="oeuvre-prix-note">{compteRequis ? t.compte : t.sansCompte}</p>}
+                  </div>
                 )}
               </div>
 

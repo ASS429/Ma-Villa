@@ -277,13 +277,17 @@ export interface CategorieBoutique {
   total: number
 }
 
+export interface TailleOeuvre { nom: string; stock: number }
+
 export interface Oeuvre {
   id: number
   titre: string
   artiste: string
   categorie: string
-  /** Nombre d'exemplaires restants. 1 pour une pièce unique. */
+  /** Nombre d'exemplaires restants, toutes tailles confondues. 1 pour une pièce unique. */
   stock: number
+  /** Absentes quand l'article n'a pas de tailles. */
+  tailles?: TailleOeuvre[] | null
   description: string | null
   technique: string | null
   dimensions: string | null
@@ -306,6 +310,9 @@ export interface Commande {
   /** Recopiés à la commande : un changement de prix ne réécrit pas une vente passée. */
   oeuvre_titre: string
   oeuvre_artiste: string
+  taille: string | null
+  quantite: number
+  /** Le prix de tous les exemplaires de la commande. */
   montant_oeuvre: number
   zone_livraison: string
   frais_livraison: number

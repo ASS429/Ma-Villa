@@ -515,7 +515,7 @@ function routesClient(p: string) {
       <Route path={`${p}/boutique/commandes`} element={<PrivateRoute><MesCommandes /></PrivateRoute>} />
       <Route path={`${p}/boutique/commandes/:id`} element={<PrivateRoute><CommandeDetail /></PrivateRoute>} />
       <Route path={`${p}/boutique/:id`} element={<OeuvreDetail />} />
-      <Route path={`${p}/boutique/:id/commander`} element={<PrivateRoute><Commander /></PrivateRoute>} />
+      <Route path={`${p}/boutique/:id/commander`} element={<Commander />} />
     </Fragment>
   )
 }

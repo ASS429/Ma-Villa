@@ -228,19 +228,34 @@ class OeuvreController extends Controller
     {
         $requis = $partiel ? 'sometimes' : 'required';
 
-        return $request->validate([
+        $donnees = $request->validate([
             'titre'       => "{$requis}|string|max:160",
             'artiste'     => "{$requis}|string|max:120",
             'categorie'   => "{$requis}|in:".implode(',', array_keys((array) config('boutique.categories'))),
             'prix'        => "{$requis}|integer|min:1|max:100000000",
             'stock'       => 'sometimes|integer|min:0|max:9999',
+            'tailles'         => 'sometimes|nullable|array|max:20',
+            'tailles.*.nom'   => 'required|string|max:40|distinct:ignore_case',
+            'tailles.*.stock' => 'required|integer|min:0|max:9999',
             'description' => 'sometimes|nullable|string|max:4000',
             'technique'   => 'sometimes|nullable|string|max:120',
             'dimensions'  => 'sometimes|nullable|string|max:80',
             'annee'       => 'sometimes|nullable|integer|min:1800|max:'.(date('Y') + 1),
             'statut'      => 'sometimes|in:brouillon,publiee,vendue',
             'vedette'     => 'sometimes|boolean',
+        ], [
+            'tailles.*.nom.distinct' => 'Cette taille est déjà dans la liste.',
         ]);
+
+        if (isset($donnees['tailles'])) {
+            // Une liste vidée, c'est un article sans tailles.
+            $donnees['tailles'] = $donnees['tailles'] ?: null;
+        }
+        if (! empty($donnees['tailles'])) {
+            $donnees['stock'] = array_sum(array_column($donnees['tailles'], 'stock'));
+        }
+
+        return $donnees;
     }
 
     private function estAdmin(): bool

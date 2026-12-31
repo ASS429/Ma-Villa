@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { fcfa, dateCourte } from '../../lib/format'
+import { articleCommande } from '../../lib/commande'
 import { versPage, type Page } from '../../lib/page'
 import { LIBELLES_STATUT_COMMANDE, type Commande, type StatutCommande } from '../../types'
 import Button from '../../components/ui/Button'
@@ -96,7 +97,7 @@ export default function AdminCommandes() {
       <ListeConsole
         titre="Commandes"
         sousTitre={<>
-          Un article par commande. Marquer une commande livrée la solde lorsqu'elle
+          Marquer une commande livrée la solde lorsqu'elle
           est payable à la livraison — c'est le moment où l'argent change de mains.
         </>}
         chargement={chargement}
@@ -142,7 +143,7 @@ export default function AdminCommandes() {
                     )}
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p className="tableau-fort">{c.oeuvre_titre}</p>
+                      <p className="tableau-fort">{articleCommande(c)}</p>
                       <p className="tableau-second">{c.oeuvre_artiste} · {c.reference}</p>
                     </div>
 

@@ -486,6 +486,12 @@ toiles uniques mais surtout des bracelets, sandales, chemises — **reproductibl
   « vendu », reste visible, ne s'achète plus. Annuler rend l'exemplaire ;
   réapprovisionner remet en vente **sans second geste**. Une pièce unique
   (stock 1) garde exactement le comportement d'origine.
+- **`tailles`** (31 décembre 2026), facultatives : `[{nom, stock}]` sur l’article,
+  saisies dans `/admin/oeuvres`. Le `stock` devient leur somme, posée par le modèle
+  (`Oeuvre::booted`) — ne jamais l’écrire à part. Une commande porte `taille` et
+  `quantite` (dix au plus) ; `montant_oeuvre` vaut pour tous ses exemplaires.
+- **Commander sans compte** : `POST /commandes` est public, réglé à la livraison
+  seulement. Payer en ligne et suivre sa commande demandent un compte.
 - **Sept catégories**, dans `config/boutique.php` et **non en base** — à la
   différence des catégories de logement, qui portent unité de prix, formules et
   filtres. Celle-ci ne sert qu'à ranger : une table serait une jointure pour un

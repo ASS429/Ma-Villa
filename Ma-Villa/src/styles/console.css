@@ -1583,6 +1583,9 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .oeuvre-prix-note { margin: 0 0 var(--space-3); font: var(--t-caption); color: var(--text-3); }
+.oeuvre-choix { display: flex; flex-direction: column; gap: var(--space-4); }
+.oeuvre-choix legend, .tailles legend { margin-bottom: var(--space-2); }
+.oeuvre-choix .oeuvre-prix-note { margin: 0; text-align: center; }
 .oeuvre-indisponible { margin: 0; font: var(--t-body-sm); color: var(--text-2); }
 
 .oeuvre-garanties { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -1596,6 +1599,9 @@
 .oeuvre-garanties svg { color: var(--accent); flex: none; }
 
 /* ── Tunnel de commande ───────────────────────────────────────── */
+
+.commande-recue { display: flex; flex-direction: column; gap: var(--space-3); }
+.commande-recue p { margin: 0; }
 
 .achat-corps { display: flex; flex-direction: column; gap: var(--space-4); }
 .achat-champs { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-4); }
@@ -2574,3 +2580,7 @@
   .bouton-tactile, .lien-danger, .oeuvre-retour { min-height: 44px; display: inline-flex; align-items: center; }
   .recherche-404 input { min-height: 44px; }
 }
+
+/* Les tailles d'un article, à la saisie : nom, stock, retrait. */
+.tailles { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.taille-ligne { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--space-2); width: 100%; }
