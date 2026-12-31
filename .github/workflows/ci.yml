@@ -1,0 +1,105 @@
+# Joue tout ce qui se vérifie seul, à chaque poussée.
+#
+# La production est sur PostgreSQL et la suite tourne sur SQLite : deux bogues
+# étaient passés à travers cent tests pour cette raison. D'où deux passes. Les
+# branches sont testées avant `main`, que Render et Railway déploient aussitôt.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  serveur:
+    name: Serveur (${{ matrix.base }}, ${{ matrix.part }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [sqlite, pgsql]
+        # Trois tiers joués en même temps : la suite entière prend neuf minutes
+        # sur une machine de bureau, un tiers moins d'une ici.
+        part: [1, 2, 3]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: essai
+          POSTGRES_DB: essai
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          # La version de l'image de production (backend/Dockerfile).
+          php-version: '8.4'
+          extensions: gd, gmp, pdo_pgsql, pdo_sqlite, bcmath, exif, mbstring
+          coverage: none
+          tools: composer:v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Tests
+        env:
+          DB_CONNECTION: ${{ matrix.base }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: ${{ matrix.base == 'pgsql' && 'essai' || ':memory:' }}
+          DB_USERNAME: postgres
+          DB_PASSWORD: essai
+          PART: ${{ matrix.part }}
+        # Un fichier sur trois, dans l'ordre : chaque test est joué une fois et
+        # une seule. Chaque fichier repart d'une base neuve (RefreshDatabase).
+        run: |
+          find tests/Feature tests/Unit -name '*Test.php' | sort | awk -v p="$PART" 'NR % 3 == p - 1' > /tmp/fichiers
+          test -s /tmp/fichiers
+          php vendor/bin/phpunit --no-coverage --display-errors $(cat /tmp/fichiers)
+      - name: Alertes de sécurité des paquets
+        if: matrix.base == 'sqlite' && matrix.part == 1
+        run: composer audit --no-dev
+
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Ma-Villa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Ma-Villa/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b --force
+      - run: npx eslint src
+      - run: npm run test:regles
+      - run: npm run verifier:css
+      - run: python3 scripts/audit-collisions-css.py
+      - run: node scripts/villes.mjs
+      # Sans pré-rendu : il interroge l'API de production.
+      - run: npx vite build
+      - name: Alertes de sécurité des paquets servis
+        run: npm audit --omit=dev --audit-level=high
