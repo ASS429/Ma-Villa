@@ -145,9 +145,12 @@ export function GrapheTemps({ lignes, series, forme, format = String, hauteur = 
   return (
     <figure className="graphique" style={{ margin: 0 }}>
       {legende}
+      {/* Les flèches parcourent les périodes : le graphique est une image qui se lit au clavier. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         ref={ref}
         className="graphique-zone"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="img"
         aria-label={`${titre}. ${series.map((s, i) => `${s.nom} : ${format(totaux[i])}`).join(', ')}. Flèches gauche et droite pour lire chaque période ; le détail est aussi dans le tableau « Par période ».`}

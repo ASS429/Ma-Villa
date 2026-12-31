@@ -80,6 +80,10 @@ export default function ReglementsDevis({ devis, onChange }: Props) {
     }
   }
 
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!motif.trim() && !gesteEnCours) setGeste(null) }
+  const fenetre = useFenetre(fermerSansPerdre)
+
   if (chargement && !etat) {
     return <section className="panneau reglements"><h2 className="panneau-titre">Règlements</h2><p className="tableau-second">Chargement…</p></section>
   }
@@ -102,10 +106,6 @@ export default function ReglementsDevis({ devis, onChange }: Props) {
   const sejourEnCours = Boolean(reservation) && !annulee && !enAttenteDeDecision
   const peutEncaisser = etat.manques.length === 0 && !annulee && !enAttenteDeDecision && etat.solde > 0
   const part = etat.total > 0 ? Math.min(100, Math.round((etat.encaisse / etat.total) * 100)) : 0
-
-  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
-  const fermerSansPerdre = () => { if (!motif.trim() && !gesteEnCours) setGeste(null) }
-  const fenetre = useFenetre(fermerSansPerdre)
 
   return (
     <section className="panneau reglements" aria-labelledby="titre-reglements">
