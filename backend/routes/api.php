@@ -46,40 +46,43 @@ Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmai
     ->name('verification.verify');
 
 // Public
-Route::get('/configuration', ConfigurationController::class);
+Route::get('/configuration', ConfigurationController::class)->middleware('throttle:lecture');
 
 // Notification de paiement PayDunya. Publique par nature — le prestataire
 // n'a pas de session — mais authentifiée par le hash de la clé maîtresse.
-Route::post('/paiements/ipn', [PaiementController::class, 'ipn'])->name('paiements.ipn');
+Route::post('/paiements/ipn', [PaiementController::class, 'ipn'])->middleware('throttle:rappel')->name('paiements.ipn');
 
 // Rappel de deboursement, le symetrique cote sortant. PayDunya refuse
 // l'initiation si cette URL ne repond pas : elle doit rester publique,
 // et sa seule garde est la signature de la cle maitresse.
 Route::post('/reversements/rappel', RappelDeboursementController::class)
+    ->middleware('throttle:rappel')
     ->name('reversements.rappel');
 // Boutique d'oeuvres d'art. PasseTemps est le seul vendeur : pas de role
 // artiste, pas de moderation. Les routes repondent 404 tant que
 // BOUTIQUE_ACTIVE n'est pas levee -- un metier s'ouvre par decision.
-Route::get('/oeuvres', [OeuvreController::class, 'index']);
-Route::get('/oeuvres/artistes', [OeuvreController::class, 'artistes']);
-Route::get('/oeuvres/categories', [OeuvreController::class, 'categories']);
-Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show']);
+Route::middleware('throttle:lecture')->group(function () {
+    Route::get('/oeuvres', [OeuvreController::class, 'index']);
+    Route::get('/oeuvres/artistes', [OeuvreController::class, 'artistes']);
+    Route::get('/oeuvres/categories', [OeuvreController::class, 'categories']);
+    Route::get('/oeuvres/{oeuvre}', [OeuvreController::class, 'show']);
 
-Route::get('/villas', [VillaController::class, 'index']);
-Route::get('/destinations', [VillaController::class, 'destinations']);
-Route::get('/categories/vitrine', [VillaController::class, 'categoriesVitrine']);
-Route::get('/villas/{villa}', [VillaController::class, 'show']);
-Route::get('/villas/{villa}/occupation', [VillaController::class, 'occupation']);
-Route::get('/villas/{villa}/logements', [LogementController::class, 'index']);
-Route::get('/villas/{villa}/logements/{logement}', [LogementController::class, 'show'])->scopeBindings();
-Route::get('/logements/{logement}/tarifs', [TarifController::class, 'index']);
-Route::get('/logements/{logement}/disponibilites', [DisponibiliteController::class, 'index']);
+    Route::get('/villas', [VillaController::class, 'index']);
+    Route::get('/destinations', [VillaController::class, 'destinations']);
+    Route::get('/categories/vitrine', [VillaController::class, 'categoriesVitrine']);
+    Route::get('/villas/{villa}', [VillaController::class, 'show']);
+    Route::get('/villas/{villa}/occupation', [VillaController::class, 'occupation']);
+    Route::get('/villas/{villa}/logements', [LogementController::class, 'index']);
+    Route::get('/villas/{villa}/logements/{logement}', [LogementController::class, 'show'])->scopeBindings();
+    Route::get('/logements/{logement}/tarifs', [TarifController::class, 'index']);
+    Route::get('/logements/{logement}/disponibilites', [DisponibiliteController::class, 'index']);
+});
 
 // Services aux voyageurs (transport, repas), chacun ouvert par sa variable.
 // La demande est publique — une famille venue de l'étranger ne se crée pas de
 // compte pour un chauffeur —, d'où un débit plus serré que les écritures
 // authentifiées.
-Route::get('/prestations', [DemandeServiceController::class, 'catalogue']);
+Route::get('/prestations', [DemandeServiceController::class, 'catalogue'])->middleware('throttle:lecture');
 Route::post('/demandes-service', [DemandeServiceController::class, 'store'])->middleware('throttle:5,1');
 
 // Devis : établi en ligne depuis une fiche, sans compte (une entreprise le
@@ -94,11 +97,11 @@ Route::post('/demandes-particulieres/rappel', [DemandeParticuliereController::cl
 
 // Protégées
 //
-// Les routes qui écrivent portent une limite de débit. L'authentification
-// seule ne suffit pas : un compte légitime peut créer des milliers de
+// Chaque compte a son plafond (`compte`), et les routes qui coûtent le leur en
+// plus. L'authentification seule ne suffit pas : un compte légitime peut créer des milliers de
 // réservations ou saturer le stockage objet, facturé au volume. Les plafonds
 // sont larges — ils arrêtent une boucle, pas un usage soutenu.
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:compte'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::patch('/auth/profile', [AuthController::class, 'updateProfile']);
@@ -138,8 +141,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/logements/{logement}/disponibilites/{disponibilite}', [DisponibiliteController::class, 'destroy']);
 
     // Paiement
-    Route::post('/reservations/{reservation}/paiement', [PaiementController::class, 'initier']);
-    Route::get('/reservations/{reservation}/paiement', [PaiementController::class, 'statut']);
+    Route::post('/reservations/{reservation}/paiement', [PaiementController::class, 'initier'])->middleware('throttle:paiement');
+    Route::get('/reservations/{reservation}/paiement', [PaiementController::class, 'statut'])->middleware('throttle:suivi');
 
     // Réservations
     Route::get('/reservations', [ReservationController::class, 'index']);
@@ -165,8 +168,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/commandes/{commande}', [CommandeController::class, 'show']);
     Route::patch('/commandes/{commande}/annuler', [CommandeController::class, 'annuler']);
     Route::post('/commandes/{commande}/paiement', [CommandeController::class, 'payer'])
-        ->middleware('throttle:10,1');
-    Route::get('/commandes/{commande}/paiement/statut', [CommandeController::class, 'statut']);
+        ->middleware('throttle:paiement');
+    Route::get('/commandes/{commande}/paiement/statut', [CommandeController::class, 'statut'])->middleware('throttle:suivi');
 
     // Preferences de notification : trois canaux, cinq sujets. Le bareme
     // complet est rendu par le serveur, verrous compris.
@@ -174,7 +177,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/notifications/preferences', [PreferencesNotificationController::class, 'update']);
 
     // Upload fichier (retourne URL)
-    Route::post('/upload', [PhotoController::class, 'upload'])->middleware('throttle:40,1');
+    Route::post('/upload', [PhotoController::class, 'upload'])->middleware('throttle:televersement');
 
     // Photos
     Route::post('/villas/{villa}/photos', [PhotoController::class, 'storeForVilla']);

@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => \App\Http\Middleware\AdminMiddleware::class]);
+        $middleware->append(\App\Http\Middleware\EntetesDeSecurite::class);
 
         // Ce back n'expose aucune interface, donc aucune route « login ». Le
         // middleware d'authentification y redirigeait pourtant toute requête

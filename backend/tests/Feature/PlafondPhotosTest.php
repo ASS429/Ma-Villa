@@ -39,7 +39,7 @@ class PlafondPhotosTest extends TestCase
     private function lot(int $combien): array
     {
         return ['photos' => array_map(
-            fn ($i) => ['url' => "https://exemple.test/p{$i}.jpg", 'alt' => "photo {$i}", 'ordre' => $i],
+            fn ($i) => ['url' => config('app.url')."/storage/uploads/p{$i}.jpg", 'alt' => "photo {$i}", 'ordre' => $i],
             range(0, $combien - 1),
         )];
     }

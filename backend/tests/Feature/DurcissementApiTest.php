@@ -75,7 +75,14 @@ class DurcissementApiTest extends TestCase
         $proprietaire = User::factory()->proprietaire()->create();
         $villa = Villa::factory()->validee()->create(['user_id' => $proprietaire->id]);
 
-        foreach (['javascript:alert(1)', 'pas-une-url', 'ftp://ailleurs.test/p.jpg'] as $url) {
+        foreach ([
+            'javascript:alert(1)', 'pas-une-url', 'ftp://ailleurs.test/p.jpg',
+            // Hébergée ailleurs, elle pourrait changer après la relecture.
+            'https://ailleurs.test/uploads/p.jpg', 'http://postgres.railway.internal:5432/',
+            // Notre adresse, mais pas une photo envoyée.
+            config('app.url').'/api/configuration', config('app.url').'/storage/uploads/../../.env',
+            config('app.url').'.ailleurs.test/storage/uploads/p.jpg',
+        ] as $url) {
             $this->actingAs($proprietaire, 'sanctum')
                  ->postJson("/api/villas/{$villa->id}/photos", ['photos' => [['url' => $url]]])
                  ->assertStatus(422);
@@ -84,17 +91,23 @@ class DurcissementApiTest extends TestCase
         $this->assertDatabaseCount('photos', 0);
     }
 
-    public function test_une_url_https_reste_acceptee(): void
+    public function test_une_photo_de_notre_stockage_reste_acceptee(): void
     {
+        // Le montage de production : un stockage objet, et les photos d'avant servies par l'API.
+        config(['filesystems.media' => 's3', 'filesystems.disks.s3.url' => 'https://photos.exemple.sn',
+            'filesystems.disks.s3.region' => 'auto', 'filesystems.disks.s3.bucket' => 'essai']);
         $proprietaire = User::factory()->proprietaire()->create();
         $villa = Villa::factory()->validee()->create(['user_id' => $proprietaire->id]);
 
         $this->actingAs($proprietaire, 'sanctum')
              ->postJson("/api/villas/{$villa->id}/photos", [
-                 'photos' => [['url' => 'https://media.mavilla.sn/uploads/abc.jpg', 'alt' => 'Salon']],
+                 'photos' => [
+                     ['url' => 'https://photos.exemple.sn/uploads/lot/abc.jpg', 'alt' => 'Salon'],
+                     ['url' => config('app.url').'/storage/uploads/V1.jpg'],
+                 ],
              ])->assertStatus(201);
 
-        $this->assertDatabaseCount('photos', 1);
+        $this->assertDatabaseCount('photos', 2);
     }
 
     /** Un seul appel pouvait insérer des milliers de lignes. */
@@ -103,7 +116,7 @@ class DurcissementApiTest extends TestCase
         $proprietaire = User::factory()->proprietaire()->create();
         $villa = Villa::factory()->validee()->create(['user_id' => $proprietaire->id]);
 
-        $photos = array_fill(0, 41, ['url' => 'https://media.mavilla.sn/uploads/a.jpg']);
+        $photos = array_fill(0, 41, ['url' => config('app.url').'/storage/uploads/a.jpg']);
 
         $this->actingAs($proprietaire, 'sanctum')
              ->postJson("/api/villas/{$villa->id}/photos", ['photos' => $photos])

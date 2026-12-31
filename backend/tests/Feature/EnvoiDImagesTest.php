@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Photo;
 use App\Models\User;
+use App\Models\Villa;
+use App\Services\DocumentPdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -96,5 +100,63 @@ class EnvoiDImagesTest extends TestCase
 
         [$largeur, $hauteur] = getimagesizefromstring(Storage::disk('public')->get(Storage::disk('public')->allFiles()[0]));
         $this->assertSame([200, 300], [$largeur, $hauteur], 'La photo est restée couchée.');
+    }
+
+    public function test_un_compte_client_n_envoie_pas_de_photo(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/upload', ['file' => UploadedFile::fake()->create('photo.jpg', 10, 'image/jpeg')])
+            ->assertForbidden();
+
+        $this->assertEmpty(Storage::disk('public')->allFiles());
+    }
+
+    /** Le nom vient du navigateur : une vidéo nommée « x.html » serait servie comme une page. */
+    public function test_l_extension_vient_du_contenu_et_non_du_nom(): void
+    {
+        $video = "\0\0\0\x18ftypmp42\0\0\0\0mp42isom".str_repeat("\0", 64);
+
+        $url = $this->actingAs(User::factory()->proprietaire()->create(), 'sanctum')
+            ->postJson('/api/upload', ['file' => UploadedFile::fake()->createWithContent('visite.html', $video)])
+            ->assertOk()->json('url');
+
+        $this->assertStringEndsWith('.mp4', $url);
+    }
+
+    /** Le serveur lit lui-même les photos d'un catalogue : jamais ailleurs que chez nous. */
+    public function test_le_serveur_ne_va_pas_lire_une_adresse_etrangere(): void
+    {
+        Http::fake();
+
+        $this->assertSame([], DocumentPdf::imagesDistantes([
+            'reseau' => 'http://127.0.0.1:5432/', 'ailleurs' => 'https://ailleurs.test/uploads/a.jpg',
+        ]));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_les_orphelins_se_comptent_et_ne_partent_que_sur_demande(): void
+    {
+        $disque = Storage::disk('public');
+        foreach (['montree', 'orpheline', 'annonce-effacee', 'recente', 'avatar'] as $nom) {
+            $disque->put("uploads/{$nom}.jpg", 'x');
+            touch($disque->path("uploads/{$nom}.jpg"), now()->subDays($nom === 'recente' ? 0 : 5)->getTimestamp());
+        }
+        $disque->put('originaux/uploads/orpheline.jpg', 'x');
+
+        $villa = Villa::factory()->create();
+        $villa->photos()->create(['url' => config('app.url').'/storage/uploads/montree.jpg', 'ordre' => 0]);
+        // La ligne a survécu à son annonce, comme avant décembre 2026.
+        Photo::create(['photoable_type' => Villa::class, 'photoable_id' => 999999, 'url' => config('app.url').'/storage/uploads/annonce-effacee.jpg', 'ordre' => 0]);
+        User::factory()->create(['avatar' => config('app.url').'/storage/uploads/avatar.jpg']);
+
+        $this->artisan('passetemps:nettoyer-les-orphelins')
+            ->expectsOutputToContain('2 fichier(s), 0.0 Mo, et 1 ligne(s) sans annonce à supprimer')->assertSuccessful();
+        $this->assertCount(6, $disque->allFiles(), 'Une simulation a supprimé quelque chose.');
+
+        $this->artisan('passetemps:nettoyer-les-orphelins', ['--appliquer' => true])->assertSuccessful();
+        $this->assertEqualsCanonicalizing(
+            ['uploads/montree.jpg', 'uploads/recente.jpg', 'uploads/avatar.jpg'], $disque->allFiles());
+        $this->assertSame(1, Photo::count());
     }
 }

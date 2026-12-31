@@ -38,6 +38,9 @@ Schedule::command('passetemps:annuler-demandes-sans-reponse')
     ->withoutOverlapping()
     ->runInBackground();
 
+// Les sessions éteintes depuis plus d'un jour ne servent plus à rien.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
 Schedule::command('passetemps:suivre-reversements')
     ->everyFiveMinutes()
     ->withoutOverlapping()

@@ -28,6 +28,7 @@ class Diagnostic extends Command
         $this->verifierBase();
         $this->verifierStockage();
         $this->verifierFile();
+        $this->verifierCache();
         $this->verifierMail();
 
         $this->newLine();
@@ -56,6 +57,18 @@ class Diagnostic extends Command
         } catch (\Throwable $e) {
             $this->alerte('Base inaccessible : '.$e->getMessage());
         }
+    }
+
+    /** Les limites de débit et les verrous des tâches planifiées y vivent. */
+    private function verifierCache(): void
+    {
+        $magasin = (string) config('cache.default');
+
+        // « array » s'oublie à la fin de chaque requête : aucun plafond ne
+        // compte, connexion comprise. C'était le cas jusqu'au 31 décembre 2026.
+        in_array($magasin, ['array', 'null'], true)
+            ? $this->alerte("Cache « {$magasin} » : aucune limite de débit ne compte. Posez CACHE_STORE=database.")
+            : $this->ok("Cache « {$magasin} »");
     }
 
     private function verifierStockage(): void

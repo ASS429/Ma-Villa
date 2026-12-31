@@ -42,7 +42,7 @@ class VillaRequest extends FormRequest
             'nom'         => 'required|string|max:255',
             'ville'       => 'required|string|max:100',
             'quartier'    => 'sometimes|nullable|string|max:100',
-            'description' => 'sometimes|nullable|string',
+            'description' => 'sometimes|nullable|string|max:5000',
             'adresse'     => 'sometimes|nullable|string|max:255',
             'latitude'    => 'nullable|numeric|between:-90,90',
             'longitude'   => 'nullable|numeric|between:-180,180',

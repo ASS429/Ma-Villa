@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Photo;
+use App\Services\MediaHeberge;
 use App\Services\ReductionImage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -56,7 +57,7 @@ class AllegerPhotos extends Command
                     return false;
                 }
 
-                $chemin = $this->cheminDepuisUrl((string) $photo->url);
+                $chemin = MediaHeberge::chemin($photo->url);
                 // Une même image peut servir à l'annonce et à un logement : une fois suffit.
                 if ($chemin === null || isset($dejaVus[$chemin])) {
                     continue;
@@ -132,21 +133,5 @@ class AllegerPhotos extends Command
         ));
 
         return $echecs > 0 ? self::FAILURE : self::SUCCESS;
-    }
-
-    /**
-     * `uploads/xxx.jpg` depuis l'URL publique d'une photo du disque des médias
-     * (stockage objet ou disque local) ; null pour une adresse d'ailleurs.
-     */
-    private function cheminDepuisUrl(string $url): ?string
-    {
-        $racine = rtrim(Storage::disk(config('filesystems.media'))->url(''), '/');
-        $chemin = str_starts_with($url, $racine.'/') ? substr($url, strlen($racine) + 1) : null;
-        // Le disque local sert ses fichiers sous /storage/, avec ou sans domaine.
-        if ($chemin === null && preg_match('#/storage/(uploads/[^?]+)$#', $url, $m)) {
-            $chemin = $m[1];
-        }
-
-        return $chemin !== null && str_starts_with($chemin, 'uploads/') ? $chemin : null;
     }
 }

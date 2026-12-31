@@ -37,8 +37,8 @@ class LogementRequest extends FormRequest
              */
             'type'        => 'required_without:categorie|in:villa_entiere,appartement,residence,studio,chambre,hotel,auberge',
             'nom'         => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'capacite'    => 'required|integer|min:1',
+            'description' => 'nullable|string|max:5000',
+            'capacite'    => 'required|integer|min:1|max:1000',
             // Le séjour le plus court accepté à la nuitée. Facultatif : une nuit.
             'nuits_minimum' => 'sometimes|integer|min:1|max:30',
         ];

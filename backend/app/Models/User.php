@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -91,6 +93,34 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $this->attributes['phone'] = $valeur === '' ? null : $valeur;
         $this->attributes['phone_normalise'] = self::normaliserNumero($valeur);
+    }
+
+    /* ══ La session ════════════════════════════════════════════════ */
+
+    /**
+     * Une session s'éteint quand on ne s'en sert plus : un appareil prêté ou
+     * perdu n'ouvre pas le compte indéfiniment. Celle d'un administrateur,
+     * qui voit tous les clients et l'argent, dure moins.
+     */
+    private function finDeSession(): Carbon
+    {
+        return now()->addDays($this->role === 'admin' ? 7 : 60);
+    }
+
+    public function ouvrirUneSession(): string
+    {
+        return $this->createToken('auth_token', ['*'], $this->finDeSession())->plainTextToken;
+    }
+
+    /** À chaque visite, au plus une écriture par jour : qui revient n'est jamais déconnecté. */
+    public function prolongerLaSession(): void
+    {
+        $jeton = $this->currentAccessToken();
+        $fin = $this->finDeSession();
+
+        if ($jeton instanceof PersonalAccessToken && ($jeton->expires_at === null || $jeton->expires_at->lt($fin->copy()->subDay()))) {
+            $jeton->forceFill(['expires_at' => $fin])->save();
+        }
     }
 
     /** Emails transactionnels en français, pointant vers le front. */

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  ScrollText, CheckCircle2, XCircle, Star, StarOff, UserX, MessageSquareX, HandCoins, ArrowRightLeft,
+  ScrollText, CheckCircle2, XCircle, Star, StarOff, UserX, MessageSquareX, HandCoins, ArrowRightLeft, LogIn,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useRequete } from '../../lib/useRequete'

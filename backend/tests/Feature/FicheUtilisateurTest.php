@@ -27,7 +27,7 @@ class FicheUtilisateurTest extends TestCase
         $villa = Villa::factory()->validee()->create(['user_id' => $proprio->id, 'nom' => 'Résidence Sorano', 'ville' => 'Dakar']);
         $logement = Logement::create(['villa_id' => $villa->id, 'nom' => 'F4', 'type' => 'appartement', 'capacite' => 6, 'disponible' => true]);
         $tarif = Tarif::create(['logement_id' => $logement->id, 'type_tarif' => 'nuitee', 'prix' => 228000, 'avec_clim' => true, 'avec_buffet' => false]);
-        Photo::create(['photoable_type' => Villa::class, 'photoable_id' => $villa->id, 'url' => 'https://photos.example/sorano.jpg', 'ordre' => 0]);
+        Photo::create(['photoable_type' => Villa::class, 'photoable_id' => $villa->id, 'url' => config('app.url').'/storage/uploads/sorano.jpg', 'ordre' => 0]);
 
         return [$proprio, $villa, $logement, $tarif];
     }
@@ -75,7 +75,7 @@ class FicheUtilisateurTest extends TestCase
         $image = imagecreatetruecolor(1200, 800);
         ob_start();
         imagejpeg($image);
-        Http::fake(['photos.example/*' => Http::response(ob_get_clean(), 200, ['Content-Type' => 'image/jpeg'])]);
+        Http::fake(['*/storage/uploads/sorano.jpg' => Http::response(ob_get_clean(), 200, ['Content-Type' => 'image/jpeg'])]);
 
         $reponse = $this->actingAs($admin, 'sanctum')->get("/api/admin/utilisateurs/{$proprio->id}/documents/catalogue")->assertOk();
         $this->assertStringStartsWith('%PDF', $reponse->getContent());

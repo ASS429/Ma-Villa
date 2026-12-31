@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AbonnementPush;
+use App\Models\JournalAdmin;
 use App\Models\User;
+use App\Notifications\ConnexionAdministrateur;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -19,6 +22,9 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /** Un hachage que rien n'ouvre, au coût habituel. */
+    private const HACHAGE_SANS_COMPTE = '$2y$12$mxQaZkwJHqyRLVW2Fkbqz.nkNdsFrnd21Ny7UDRkuOx55pJ8mSazS';
+
     public function register(Request $request): JsonResponse
     {
         $this->adresseEnMinuscules($request);
@@ -53,7 +59,7 @@ class AuthController extends Controller
             "Email de vérification non envoyé à {$user->email}"
         );
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->ouvrirUneSession();
 
         return response()->json([
             'user' => $user,
@@ -71,7 +77,7 @@ class AuthController extends Controller
             // couperait la connexion à tout le monde le temps du décalage.
             'identifiant' => 'required_without:email|nullable|string|max:255',
             'email'       => 'required_without:identifiant|nullable|string|max:255',
-            'password'    => 'required|string',
+            'password'    => 'required|string|max:255',
         ]);
 
         $identifiant = trim((string) ($data['identifiant'] ?? $data['email']));
@@ -86,6 +92,9 @@ class AuthController extends Controller
 
         // Sans limite, l'endpoint permet de tester des mots de passe en boucle.
         $cle = 'login:'.$empreinte.'|'.$request->ip();
+        // Le compte lui-même a son plafond, plus large : changer d'adresse à
+        // chaque essai ne donne pas des essais sans fin.
+        $cleDuCompte = 'login-compte:'.$empreinte;
 
         // Le message d'échec porte sur le champ que l'écran affiche.
         $champ = isset($data['identifiant']) ? 'identifiant' : 'email';
@@ -95,6 +104,14 @@ class AuthController extends Controller
 
             throw ValidationException::withMessages([
                 $champ => ["Trop de tentatives. Réessayez dans {$secondes} secondes."],
+            ]);
+        }
+
+        if (RateLimiter::tooManyAttempts($cleDuCompte, 30)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cleDuCompte) / 60);
+
+            throw ValidationException::withMessages([
+                $champ => ["Trop de tentatives sur ce compte. Réessayez dans {$minutes} min, ou choisissez un nouveau mot de passe."],
             ]);
         }
 
@@ -109,8 +126,13 @@ class AuthController extends Controller
             $user = null;
         }
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        // Le hachage se vérifie même sans compte : une réponse plus rapide dirait
+        // que l'adresse est inconnue, malgré le message identique.
+        $bon = Hash::check($data['password'], $user->password ?? self::HACHAGE_SANS_COMPTE);
+
+        if (! $user || ! $bon) {
             RateLimiter::hit($cle, 60);
+            RateLimiter::hit($cleDuCompte, 3600);
 
             // Un message unique, quelle que soit la cause. Distinguer
             // « ce compte n'existe pas » de « mot de passe incorrect »
@@ -124,8 +146,13 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($cle);
+        RateLimiter::clear($cleDuCompte);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        if ($user->role === 'admin') {
+            $this->signalerLaConnexion($user, $request);
+        }
+
+        $token = $user->ouvrirUneSession();
 
         return response()->json([
             'user' => $user,
@@ -306,8 +333,28 @@ class AuthController extends Controller
         return response()->json(['message' => 'Déconnecté avec succès.']);
     }
 
+    /**
+     * Un administrateur voit tous les clients et note l'argent reçu : une
+     * connexion que personne n'attendait doit se voir tout de suite.
+     */
+    private function signalerLaConnexion(User $admin, Request $request): void
+    {
+        $appareil = Str::limit((string) $request->userAgent(), 200);
+        JournalAdmin::consigner($admin, 'admin.connexion', $admin, $admin->name, ['appareil' => $appareil], $request->ip());
+
+        $this->envoyerSansBloquer(
+            fn () => Notification::send(
+                User::where('role', 'admin')->get(),
+                new ConnexionAdministrateur($admin->name, $appareil, (string) $request->ip(), now()),
+            ),
+            'Alerte de connexion non envoyée'
+        );
+    }
+
     public function me(Request $request): JsonResponse
     {
+        $request->user()->prolongerLaSession();
+
         return response()->json($request->user());
     }
 

@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Services\PayDunya;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Markdown;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Mime\Address;
 
@@ -27,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->poserLAdresseDeReponse();
+        $this->poserLesLimitesDeDebit();
 
         // Les mails glissent dans leur texte des noms choisis par les
         // utilisateurs — le sien, celui d'une annonce. Sans cela, un nom
@@ -71,5 +75,34 @@ class AppServiceProvider extends ServiceProvider
 
             $message->replyTo(new Address($adresse, (string) config('mail.reply_to.name')));
         });
+    }
+
+    /**
+     * Des plafonds larges : ils arrêtent une boucle ou un robot, pas un usage
+     * soutenu. Ceux qui sont plus serrés restent écrits sur leur route.
+     *
+     * Les lectures publiques se comptent par adresse, et beaucoup d'abonnés
+     * mobiles partagent la même chez un opérateur : d'où dix par seconde.
+     */
+    private function poserLesLimitesDeDebit(): void
+    {
+        $qui = fn (Request $r) => $r->user()?->id ?? $r->ip();
+
+        RateLimiter::for('lecture', fn (Request $r) => Limit::perMinute(600)->by($r->ip()));
+        RateLimiter::for('compte', fn (Request $r) => $r->isMethodSafe()
+            ? Limit::perMinute(300)->by('lit|'.$qui($r))
+            : Limit::perMinute(60)->by('ecrit|'.$qui($r)));
+
+        // Chaque appel crée une facture chez PayDunya, ou l'interroge. L'écran
+        // d'attente relit toutes les trois à cinq secondes.
+        RateLimiter::for('paiement', fn (Request $r) => Limit::perMinute(6)->by($qui($r)));
+        RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(40)->by($qui($r)));
+        RateLimiter::for('rappel', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
+
+        // Le stockage se paie au volume : dix annonces complètes par jour.
+        RateLimiter::for('televersement', fn (Request $r) => [
+            Limit::perMinute(40)->by('minute|'.$qui($r)),
+            Limit::perDay(400)->by('jour|'.$qui($r)),
+        ]);
     }
 }

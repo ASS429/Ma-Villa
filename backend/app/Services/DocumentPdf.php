@@ -63,14 +63,15 @@ final class DocumentPdf
      */
     public static function imagesDistantes(array $urls, int $largeur = 640, ?float $ratio = null): array
     {
-        $valides = array_filter($urls, fn ($u) => is_string($u) && preg_match('#^https?://#', $u));
+        // Le serveur ne va lire que nos propres fichiers, sans suivre de redirection.
+        $valides = array_filter($urls, fn ($u) => is_string($u) && str_starts_with($u, 'http') && MediaHeberge::chemin($u) !== null);
         if ($valides === []) {
             return [];
         }
 
         try {
             $reponses = Http::pool(fn (Pool $pool) => array_map(
-                fn ($cle) => $pool->as((string) $cle)->timeout(8)->get($valides[$cle]),
+                fn ($cle) => $pool->as((string) $cle)->withoutRedirecting()->timeout(8)->get($valides[$cle]),
                 array_keys($valides),
             ));
         } catch (\Throwable) {
