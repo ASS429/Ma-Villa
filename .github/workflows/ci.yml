@@ -98,10 +98,10 @@ jobs:
       - run: npm ci
       - run: npx tsc -b --force
       - run: npx eslint src
+      - run: npm test
       - run: npm run test:regles
       - run: npm run verifier:css
       - run: python3 scripts/audit-collisions-css.py
-      - run: node scripts/villes.mjs
       # Sans pré-rendu : il interroge l'API de production.
       - run: npx vite build
       - run: npm run verifier:site

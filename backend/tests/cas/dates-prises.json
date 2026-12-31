@@ -1,0 +1,13 @@
+[
+  { "cas": "arriver le jour du départ", "pris": "nuitee", "demande": "nuitee", "du": 12, "au": 14, "libre": true },
+  { "cas": "partir le jour de l'arrivée", "pris": "nuitee", "demande": "nuitee", "du": 8, "au": 10, "libre": true },
+  { "cas": "commencer pendant le séjour", "pris": "nuitee", "demande": "nuitee", "du": 11, "au": 13, "libre": false },
+  { "cas": "finir pendant le séjour", "pris": "nuitee", "demande": "nuitee", "du": 9, "au": 11, "libre": false },
+  { "cas": "les mêmes dates", "pris": "nuitee", "demande": "nuitee", "du": 10, "au": 12, "libre": false },
+  { "cas": "englober le séjour", "pris": "nuitee", "demande": "nuitee", "du": 9, "au": 13, "libre": false },
+  { "cas": "un jour de battement demandé", "pris": "nuitee", "battement": true, "demande": "nuitee", "du": 12, "au": 14, "libre": false },
+  { "cas": "un jour de battement respecté", "pris": "nuitee", "battement": true, "demande": "nuitee", "du": 13, "au": 14, "libre": true },
+  { "cas": "une journée le jour du départ", "pris": "nuitee", "demande": "journee", "du": 12, "au": 12, "libre": false },
+  { "cas": "une nuit le dernier jour d'une journée", "pris": "journee", "demande": "nuitee", "du": 12, "au": 13, "libre": false },
+  { "cas": "une journée le lendemain", "pris": "nuitee", "demande": "journee", "du": 13, "au": 13, "libre": true }
+]

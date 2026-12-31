@@ -10,6 +10,12 @@ import type { Langue } from '../types'
  */
 const LOCALE: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB' }
 
+/**
+ * Toute date se lit à l'heure de Dakar, qui est l'heure universelle : l'API sert
+ * une date de séjour à minuit, et le 12 août se lisait « 11 août » à New York.
+ */
+const timeZone = 'Africa/Dakar'
+
 /** « Thiès » → « thies » : pour comparer une saisie sans dépendre des accents ni des majuscules. */
 export function sansAccents(texte: string): string {
   return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -35,6 +41,7 @@ export function dateCourte(iso: string, langue: Langue = 'fr'): string {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    timeZone,
   })
 }
 
@@ -43,6 +50,7 @@ export function dateNumerique(iso: string, langue: Langue = 'fr'): string {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
+    timeZone,
   })
 }
 
@@ -82,15 +90,15 @@ export function periode(debut: string, fin: string, langue: Langue = 'fr'): stri
   const d = new Date(debut)
   const f = new Date(fin)
 
-  const memeMois = d.getMonth() === f.getMonth() && d.getFullYear() === f.getFullYear()
+  const memeMois = d.getUTCMonth() === f.getUTCMonth() && d.getUTCFullYear() === f.getUTCFullYear()
 
   if (memeMois) {
-    return `${d.getDate()} – ${dateCourte(fin, langue)}`
+    return `${d.getUTCDate()} – ${dateCourte(fin, langue)}`
   }
 
-  const memeAnnee = d.getFullYear() === f.getFullYear()
+  const memeAnnee = d.getUTCFullYear() === f.getUTCFullYear()
   const debutLisible = memeAnnee
-    ? d.toLocaleDateString(LOCALE[langue], { day: 'numeric', month: 'short' })
+    ? d.toLocaleDateString(LOCALE[langue], { day: 'numeric', month: 'short', timeZone })
     : dateCourte(debut, langue)
 
   return `${debutLisible} – ${dateCourte(fin, langue)}`
@@ -128,5 +136,5 @@ export function depuis(iso: string, langue: Langue = 'fr'): string {
   if (jours === 1) return en ? 'yesterday' : 'hier'
   if (jours < 7) return en ? `${jours} d` : `${jours} j`
 
-  return new Date(iso).toLocaleDateString(LOCALE[langue], { day: 'numeric', month: 'short' })
+  return new Date(iso).toLocaleDateString(LOCALE[langue], { day: 'numeric', month: 'short', timeZone })
 }

@@ -161,7 +161,7 @@ export default function AdminJournal() {
                       <p style={{ margin: 0, font: 'var(--t-caption)', color: 'var(--text-3)' }}>{t.auteur_email}</p>
                     </td>
                     <td style={{ color: 'var(--text-3)' }}>
-                      <time dateTime={t.created_at} title={new Date(t.created_at).toLocaleString('fr-FR')}>
+                      <time dateTime={t.created_at} title={new Date(t.created_at).toLocaleString('fr-FR', { timeZone: 'Africa/Dakar' })}>
                         {depuis(t.created_at)}
                       </time>
                     </td>

@@ -31,7 +31,7 @@ export const enSlug = (ville) =>
  * La règle : une partie déjà contenue dans une autre ne s'écrit pas, accents et
  * casse ignorés, la plus longue gagne ; à égalité, la ville.
  *
- * `node scripts/villes.mjs` vérifie les cas qui comptent.
+ * `tests/partages.test.ts` compare les deux.
  */
 export function lieuCourt(quartier, ville) {
   const cle = (t) =>
@@ -47,25 +47,4 @@ export function lieuCourt(quartier, ville) {
     .sort((a, b) => a.rang - b.rang)
     .map((p) => p.texte)
     .join(', ')
-}
-
-/* ── Contrôle, à l'exécution directe : `node scripts/villes.mjs` ───── */
-
-if (process.argv[1]?.endsWith('villes.mjs')) {
-  const { strictEqual } = await import('node:assert')
-
-  // Les cas viennent des annonces réelles : les propriétaires écrivent souvent
-  // la ville dans le quartier, et « Thies » sans accent.
-  strictEqual(lieuCourt('Thies', 'Thiès'), 'Thiès')
-  strictEqual(lieuCourt('Saly Carrefour', 'Saly'), 'Saly Carrefour')
-  strictEqual(lieuCourt('Malika plage', 'Dakar'), 'Malika plage, Dakar')
-  strictEqual(lieuCourt(null, 'Dakar'), 'Dakar')
-  strictEqual(lieuCourt('Yoff', null), 'Yoff')
-  strictEqual(lieuCourt('  ', 'Dakar'), 'Dakar')
-  strictEqual(lieuCourt(null, null), '')
-
-  strictEqual(enSlug('Saint-Louis'), 'saint-louis')
-  strictEqual(enSlug('Thiès'), 'thies')
-
-  console.log('villes.mjs : 9 contrôles passés')
 }

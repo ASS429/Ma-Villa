@@ -1,0 +1,20 @@
+[
+  { "cas": "deux nuits", "type": "nuitee", "prix": 50000, "du": "2026-08-12", "au": "2026-08-14", "unites": 2, "montant": 100000, "sans_reduction": 100000, "prix_applique": "unite" },
+  { "cas": "une nuit au moins", "type": "nuitee", "prix": 50000, "du": "2026-08-12", "au": "2026-08-12", "unites": 1, "montant": 50000, "sans_reduction": 50000, "prix_applique": "unite" },
+  { "cas": "la fin de février", "type": "nuitee", "prix": 10000, "du": "2027-02-26", "au": "2027-03-02", "unites": 4, "montant": 40000, "sans_reduction": 40000, "prix_applique": "unite" },
+  { "cas": "le passage de l'année", "type": "nuitee", "prix": 10000, "du": "2026-12-30", "au": "2027-01-02", "unites": 3, "montant": 30000, "sans_reduction": 30000, "prix_applique": "unite" },
+  { "cas": "le changement d'heure des pays du nord", "type": "nuitee", "prix": 10000, "du": "2027-03-13", "au": "2027-03-15", "unites": 2, "montant": 20000, "sans_reduction": 20000, "prix_applique": "unite" },
+  { "cas": "une journée", "type": "journee", "prix": 30000, "du": "2026-08-12", "au": "2026-08-12", "unites": 1, "montant": 30000, "sans_reduction": 30000, "prix_applique": "unite" },
+  { "cas": "trois journées, bornes comprises", "type": "journee", "prix": 30000, "du": "2026-08-10", "au": "2026-08-12", "unites": 3, "montant": 90000, "sans_reduction": 90000, "prix_applique": "unite" },
+  { "cas": "deux demi-journées", "type": "demi_journee", "prix": 20000, "du": "2026-08-12", "au": "2026-08-13", "unites": 2, "montant": 40000, "sans_reduction": 40000, "prix_applique": "unite" },
+  { "cas": "un pass", "type": "pass", "prix": 15000, "du": "2026-08-12", "au": "2026-08-12", "unites": 1, "montant": 15000, "sans_reduction": 15000, "prix_applique": "unite" },
+  { "cas": "le prix à la semaine ne vaut pas pour une journée", "type": "journee", "prix": 30000, "prix_semaine": 100000, "du": "2026-08-12", "au": "2026-08-21", "unites": 10, "montant": 300000, "sans_reduction": 300000, "prix_applique": "unite" },
+  { "cas": "six nuits, pas encore la semaine", "type": "nuitee", "prix": 100000, "prix_semaine": 630000, "du": "2026-08-01", "au": "2026-08-07", "unites": 6, "montant": 600000, "sans_reduction": 600000, "prix_applique": "unite" },
+  { "cas": "sept nuits, la semaine", "type": "nuitee", "prix": 100000, "prix_semaine": 630000, "du": "2026-08-01", "au": "2026-08-08", "unites": 7, "montant": 630000, "sans_reduction": 700000, "prix_applique": "semaine" },
+  { "cas": "dix nuits, la semaine au prorata", "type": "nuitee", "prix": 100000, "prix_semaine": 630000, "du": "2026-08-01", "au": "2026-08-11", "unites": 10, "montant": 900000, "sans_reduction": 1000000, "prix_applique": "semaine" },
+  { "cas": "une semaine plus chère que les nuits ne coûte rien de plus", "type": "nuitee", "prix": 50000, "prix_semaine": 400000, "du": "2026-08-01", "au": "2026-08-08", "unites": 7, "montant": 350000, "sans_reduction": 350000, "prix_applique": "unite" },
+  { "cas": "vingt-neuf nuits, pas encore le mois", "type": "nuitee", "prix": 100000, "prix_semaine": 630000, "prix_mois": 1500000, "du": "2026-08-01", "au": "2026-08-30", "unites": 29, "montant": 2610000, "sans_reduction": 2900000, "prix_applique": "semaine" },
+  { "cas": "trente nuits, le mois", "type": "nuitee", "prix": 100000, "prix_semaine": 630000, "prix_mois": 1500000, "du": "2026-08-01", "au": "2026-08-31", "unites": 30, "montant": 1500000, "sans_reduction": 3000000, "prix_applique": "mois" },
+  { "cas": "l'arrondi au franc", "type": "nuitee", "prix": 20000, "prix_semaine": 100000, "du": "2026-08-01", "au": "2026-08-09", "unites": 8, "montant": 114286, "sans_reduction": 160000, "prix_applique": "semaine" },
+  { "cas": "l'arrondi d'un demi-franc monte", "type": "nuitee", "prix": 50000, "prix_mois": 50001, "du": "2026-08-01", "au": "2026-09-15", "unites": 45, "montant": 75002, "sans_reduction": 2250000, "prix_applique": "mois" }
+]
