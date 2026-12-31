@@ -5,14 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
- * Une commande d'article.
+ * Une commande d'articles.
  *
- * Un article par commande, dans une taille et en un ou plusieurs exemplaires :
- * il n'y a pas de panier. Le titre, l'artiste et le prix sont recopiés à la commande —
- * un changement de prix ne doit jamais réécrire une vente passée.
+ * Ses `lignes` disent ce qu'elle contient. `oeuvre_id`, `oeuvre_titre`,
+ * `oeuvre_artiste`, `taille` et `quantite` n'en sont que le résumé (le premier
+ * article), gardé pour l'application mobile déjà distribuée ; `montant_oeuvre`
+ * est le total des lignes. Titres et prix sont recopiés à la commande — un
+ * changement de prix ne doit jamais réécrire une vente passée.
  */
 class Commande extends Model
 {
@@ -59,6 +62,11 @@ class Commande extends Model
         return $this->morphMany(TentativeDePaiement::class, 'payable');
     }
 
+    public function lignes(): HasMany
+    {
+        return $this->hasMany(CommandeLigne::class)->orderBy('id');
+    }
+
     public function oeuvre(): BelongsTo
     {
         return $this->belongsTo(Oeuvre::class);
@@ -77,12 +85,10 @@ class Commande extends Model
         return $query->where('statut', '!=', 'annulee');
     }
 
-    /** « T-shirt · M × 2 » : ce qu'il faut préparer, en une ligne. */
+    /** « T-shirt · M × 2, Panier » : ce qu'il faut préparer, d'un seul tenant. */
     public function article(): string
     {
-        return $this->oeuvre_titre
-            .($this->taille ? " · {$this->taille}" : '')
-            .($this->quantite > 1 ? " × {$this->quantite}" : '');
+        return $this->lignes->map->libelle()->join(', ');
     }
 
     public function estReglee(): bool
