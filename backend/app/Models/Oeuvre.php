@@ -81,9 +81,9 @@ class Oeuvre extends Model
         return $this->morphMany(Photo::class, 'photoable')->orderBy('ordre');
     }
 
-    public function commandes(): HasMany
+    public function lignesDeCommande(): HasMany
     {
-        return $this->hasMany(Commande::class);
+        return $this->hasMany(CommandeLigne::class);
     }
 
     /**

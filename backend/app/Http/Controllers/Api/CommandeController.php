@@ -10,6 +10,7 @@ use App\Services\PayDunya;
 use App\Services\Push;
 use App\Services\ReglementEnLigne;
 use App\Services\Telephone;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -56,7 +57,7 @@ class CommandeController extends Controller
 
         return response()->json(
             Commande::where('user_id', $request->user()->id)
-                ->with('oeuvre.photos')
+                ->with(self::AVEC_ARTICLES)
                 ->latest()
                 ->get()
         );
@@ -67,10 +68,13 @@ class CommandeController extends Controller
         $this->exigerBoutiqueOuverte();
         $this->exigerAcces($request, $commande);
 
-        return response()->json($commande->load('oeuvre.photos'));
+        return response()->json($commande->load(self::AVEC_ARTICLES));
     }
 
-    /** Au-delà, la commande se prend avec l'équipe : une requête ne vide pas un rayon. */
+    /** Ce que lisent tous les écrans ; `oeuvre` seul sert l'application déjà distribuée. */
+    private const AVEC_ARTICLES = ['oeuvre.photos', 'lignes.oeuvre.photos'];
+
+    /** Par article. Au-delà, la commande se prend avec l'équipe. */
     private const QUANTITE_MAX = 10;
 
     /**
@@ -117,10 +121,17 @@ class CommandeController extends Controller
             $request->merge(['telephone' => Telephone::nettoyer($request->input('telephone'))]);
         }
 
+        // Un seul article, commandé depuis sa fiche ou par une version plus
+        // ancienne de l'application, est un panier d'un article.
+        if (! $request->has('articles')) {
+            $request->merge(['articles' => [$request->only(['oeuvre_id', 'taille', 'quantite'])]]);
+        }
+
         $donnees = $request->validate([
-            'oeuvre_id'      => 'required|integer|exists:oeuvres,id',
-            'taille'         => 'sometimes|nullable|string|max:40',
-            'quantite'       => 'sometimes|integer|min:1|max:'.self::QUANTITE_MAX,
+            'articles'             => 'required|list|min:1|max:20',
+            'articles.*.oeuvre_id' => 'required|integer|exists:oeuvres,id',
+            'articles.*.taille'    => 'sometimes|nullable|string|max:40',
+            'articles.*.quantite'  => 'sometimes|integer|min:1|max:'.self::QUANTITE_MAX,
             'zone_livraison' => 'required|in:'.implode(',', array_keys($zones)),
             'mode_paiement'  => 'required|in:'.implode(',', $modes),
             'destinataire'   => 'required|string|max:120',
@@ -132,41 +143,33 @@ class CommandeController extends Controller
             'mode_paiement.in' => 'Ce moyen de règlement n\'est pas proposé.',
             'zone_livraison.in' => 'Cette zone de livraison n\'est pas desservie.',
             'telephone.regex' => 'Écrivez le numéro en chiffres, sans lettres.',
-            'quantite.max' => 'Au-delà de '.self::QUANTITE_MAX.' exemplaires, écrivez-nous : nous préparons la commande avec vous.',
+            'articles.*.quantite.max' => 'Au-delà de '.self::QUANTITE_MAX.' exemplaires, écrivez-nous : nous préparons la commande avec vous.',
         ]);
 
-        $resultat = DB::transaction(function () use ($donnees, $zones, $client) {
-            $oeuvre = Oeuvre::whereKey($donnees['oeuvre_id'])->lockForUpdate()->first();
+        // Tout ou rien : un refus sur un article annule ce qui a été retiré des autres.
+        $commande = DB::transaction(function () use ($donnees, $zones, $client) {
+            // Verrouillés dans le même ordre par tous : deux paniers croisés
+            // s'attendraient sinon l'un l'autre.
+            $oeuvres = Oeuvre::whereIn('id', array_column($donnees['articles'], 'oeuvre_id'))
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
 
-            if (! $oeuvre || ! $oeuvre->estAchetable()) {
-                return null;
+            $lignes = [];
+            foreach ($donnees['articles'] as $i => $article) {
+                $lignes[] = $this->retirerDuStock($oeuvres[$article['oeuvre_id']], $article, $i);
             }
 
-            $taille = $oeuvre->tailles ? ($donnees['taille'] ?? null) : null;
-            $quantite = (int) ($donnees['quantite'] ?? 1);
-            $reste = $oeuvre->stockDe($taille);
-
-            if ($oeuvre->tailles && ! in_array($taille, array_column($oeuvre->tailles, 'nom'), true)) {
-                throw ValidationException::withMessages(['taille' => 'Choisissez votre taille.']);
-            }
-            if ($quantite > $reste) {
-                throw ValidationException::withMessages(['quantite' => $reste === 0
-                    ? "La taille {$taille} est épuisée. Choisissez-en une autre."
-                    : "Il n'en reste que {$reste}".($taille ? " en {$taille}" : '').'.']);
-            }
-
-            $montant = $oeuvre->prix * $quantite;
+            $autres = count($lignes) - 1;
+            $montant = array_sum(array_column($lignes, 'montant'));
+            // Une seule livraison, quel que soit le nombre d'articles.
             $frais = (int) ($zones[$donnees['zone_livraison']]['frais'] ?? 0);
 
             $commande = Commande::create([
                 'user_id'         => $client?->id,
-                'oeuvre_id'       => $oeuvre->id,
-                // Figés à la commande : un changement de prix ne doit jamais
-                // réécrire une vente passée.
-                'oeuvre_titre'    => $oeuvre->titre,
-                'oeuvre_artiste'  => $oeuvre->artiste,
-                'taille'          => $taille,
-                'quantite'        => $quantite,
+                'oeuvre_id'       => $lignes[0]['oeuvre_id'],
+                'oeuvre_titre'    => $lignes[0]['titre'].($autres ? " et {$autres} autre".($autres > 1 ? 's' : '').' article'.($autres > 1 ? 's' : '') : ''),
+                'oeuvre_artiste'  => $lignes[0]['artiste'],
+                'taille'          => $autres ? null : $lignes[0]['taille'],
+                'quantite'        => $autres ? 1 : $lignes[0]['quantite'],
                 'montant_oeuvre'  => $montant,
                 'zone_livraison'  => $donnees['zone_livraison'],
                 'frais_livraison' => $frais,
@@ -186,31 +189,58 @@ class CommandeController extends Controller
                 'statut'          => $donnees['mode_paiement'] === 'livraison' ? 'confirmee' : 'en_attente',
                 'reference'       => 'MV-ART-'.Str::upper(Str::random(8)),
             ]);
-
-            // L'exemplaire quitte le stock dès la commande, avant même le
-            // paiement. Attendre le règlement laisserait une fenêtre pendant
-            // laquelle un second acheteur peut prendre le même.
-            //
-            // À zéro, l'article passe « vendu » : il reste visible en vitrine,
-            // mais ne s'achète plus. Pour une pièce unique — stock à 1 — c'est
-            // exactement le comportement d'origine.
-            $oeuvre->bougerLeStock(-$quantite, $taille);
-            if ($oeuvre->stock <= 0) {
-                $oeuvre->update(['statut' => 'vendue']);
-            }
+            $commande->lignes()->createMany($lignes);
 
             return $commande;
         });
 
-        if ($resultat === null) {
-            return response()->json([
-                'message' => 'Cet article vient d\'être vendu. Il n\'est plus disponible.',
-            ], 409);
+        $this->prevenirLAdministration($commande);
+
+        return response()->json($commande->load(self::AVEC_ARTICLES), 201);
+    }
+
+    /**
+     * Retire un article du stock et rend la ligne de commande, prix figé.
+     *
+     * L'exemplaire quitte le stock dès la commande, avant même le paiement :
+     * attendre le règlement laisserait une fenêtre pendant laquelle un second
+     * acheteur peut prendre le même. À zéro, l'article passe « vendu » : il
+     * reste visible en vitrine, mais ne s'achète plus.
+     */
+    private function retirerDuStock(Oeuvre $oeuvre, array $article, int $rang): array
+    {
+        if (! $oeuvre->estAchetable()) {
+            throw new HttpResponseException(response()->json([
+                'message' => "L'article « {$oeuvre->titre} » vient d'être vendu. Il n'est plus disponible.",
+            ], 409));
         }
 
-        $this->prevenirLAdministration($resultat);
+        $taille = $oeuvre->tailles ? ($article['taille'] ?? null) : null;
+        $quantite = (int) ($article['quantite'] ?? 1);
+        $reste = $oeuvre->stockDe($taille);
 
-        return response()->json($resultat->load('oeuvre.photos'), 201);
+        if ($oeuvre->tailles && ! in_array($taille, array_column($oeuvre->tailles, 'nom'), true)) {
+            throw ValidationException::withMessages(["articles.{$rang}.taille" => "{$oeuvre->titre} : choisissez votre taille."]);
+        }
+        if ($quantite > $reste) {
+            throw ValidationException::withMessages(["articles.{$rang}.quantite" => $reste === 0
+                ? "{$oeuvre->titre} : la taille {$taille} est épuisée. Choisissez-en une autre."
+                : "{$oeuvre->titre} : il n'en reste que {$reste}".($taille ? " en {$taille}" : '').'.']);
+        }
+
+        $oeuvre->bougerLeStock(-$quantite, $taille);
+        if ($oeuvre->stock <= 0) {
+            $oeuvre->update(['statut' => 'vendue']);
+        }
+
+        return [
+            'oeuvre_id' => $oeuvre->id,
+            'titre'     => $oeuvre->titre,
+            'artiste'   => $oeuvre->artiste,
+            'taille'    => $taille,
+            'quantite'  => $quantite,
+            'montant'   => $oeuvre->prix * $quantite,
+        ];
     }
 
     /**
@@ -242,7 +272,7 @@ class CommandeController extends Controller
 
         $this->libererEtAnnuler($commande);
 
-        return response()->json($commande->fresh()->load('oeuvre'));
+        return response()->json($commande->fresh()->load(self::AVEC_ARTICLES));
     }
 
     /* ══ Côté administration ══════════════════════════════════════ */
@@ -256,7 +286,7 @@ class CommandeController extends Controller
 
         return response()->json(
             Commande::query()
-                ->with(['oeuvre.photos', 'client:id,name,email'])
+                ->with([...self::AVEC_ARTICLES, 'client:id,name,email'])
                 ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->input('statut')))
                 ->latest()
                 ->latest('id')
@@ -320,7 +350,7 @@ class CommandeController extends Controller
 
         $this->prevenirLAcheteur($commande->fresh());
 
-        return response()->json($commande->fresh()->load('oeuvre.photos', 'client:id,name,email'));
+        return response()->json($commande->fresh()->load([...self::AVEC_ARTICLES, 'client:id,name,email']));
     }
 
     /**
@@ -351,7 +381,7 @@ class CommandeController extends Controller
             $request->ip(),
         );
 
-        return response()->json($commande->fresh()->load('oeuvre.photos', 'client:id,name,email'));
+        return response()->json($commande->fresh()->load([...self::AVEC_ARTICLES, 'client:id,name,email']));
     }
 
     /* ══ Interne ══════════════════════════════════════════════════ */
@@ -378,19 +408,21 @@ class CommandeController extends Controller
 
             $commande->update(['statut' => 'annulee']);
 
-            // L'exemplaire retourne au stock : une commande abandonnée ne doit
-            // pas immobiliser un article pour toujours.
-            $oeuvre = Oeuvre::whereKey($commande->oeuvre_id)->lockForUpdate()->first();
-            if (! $oeuvre) {
-                return;
-            }
+            // Les exemplaires retournent au stock : une commande abandonnée ne
+            // doit pas immobiliser un article pour toujours.
+            $lignes = $verrouillee->lignes;
+            $oeuvres = Oeuvre::whereIn('id', $lignes->pluck('oeuvre_id'))
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
 
-            $oeuvre->bougerLeStock($verrouillee->quantite, $verrouillee->taille);
+            foreach ($lignes as $ligne) {
+                $oeuvre = $oeuvres[$ligne->oeuvre_id];
+                $oeuvre->bougerLeStock($ligne->quantite, $ligne->taille);
 
-            // Et il redevient achetable, sauf si l'administrateur l'avait
-            // volontairement retiré en brouillon entre-temps.
-            if ($oeuvre->statut === 'vendue' && $oeuvre->stock > 0) {
-                $oeuvre->update(['statut' => 'publiee']);
+                // Et l'article redevient achetable, sauf si l'administrateur
+                // l'avait volontairement retiré en brouillon entre-temps.
+                if ($oeuvre->statut === 'vendue' && $oeuvre->stock > 0) {
+                    $oeuvre->update(['statut' => 'publiee']);
+                }
             }
         });
     }
@@ -477,16 +509,16 @@ class CommandeController extends Controller
         try {
             $facture = $this->paydunya->creerFacture(
                 montant: $commande->montant_total,
-                description: "Œuvre « {$commande->article()} » — {$commande->oeuvre_artiste}",
+                description: "Boutique : {$commande->article()}",
                 articles: [
-                    'item_0' => [
-                        'name'        => $commande->article(),
-                        'quantity'    => $commande->quantite,
-                        'unit_price'  => (string) intdiv($commande->montant_oeuvre, $commande->quantite),
-                        'total_price' => (string) $commande->montant_oeuvre,
-                        'description' => $commande->oeuvre_artiste,
-                    ],
-                    'item_1' => [
+                    ...$commande->lignes->mapWithKeys(fn ($ligne, $i) => ["item_{$i}" => [
+                        'name'        => $ligne->libelle(),
+                        'quantity'    => $ligne->quantite,
+                        'unit_price'  => (string) intdiv($ligne->montant, $ligne->quantite),
+                        'total_price' => (string) $ligne->montant,
+                        'description' => $ligne->artiste,
+                    ]])->all(),
+                    'item_'.$commande->lignes->count() => [
                         'name'        => 'Livraison',
                         'quantity'    => 1,
                         'unit_price'  => (string) $commande->frais_livraison,

@@ -8,6 +8,7 @@ use App\Models\Oeuvre;
 use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -156,7 +157,10 @@ class OeuvreController extends Controller
         return response()->json(
             Oeuvre::query()
                 ->with('photos')
-                ->withCount(['commandes as commandes_actives' => fn ($q) => $q->immobilisante()])
+                // Une commande de deux tailles du même article n'en est qu'une.
+                ->withCount(['lignesDeCommande as commandes_actives' => fn ($q) => $q
+                    ->select(DB::raw('count(distinct commande_id)'))
+                    ->whereHas('commande', fn ($c) => $c->immobilisante())])
                 ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->input('statut')))
                 ->latest()
                 ->latest('id')
@@ -210,7 +214,7 @@ class OeuvreController extends Controller
      */
     public function destroy(Oeuvre $oeuvre): JsonResponse
     {
-        if ($oeuvre->commandes()->exists()) {
+        if ($oeuvre->lignesDeCommande()->exists()) {
             return response()->json([
                 'message' => 'Cet article a déjà été commandé : il ne peut plus être supprimé. '
                            .'Repassez-le en brouillon pour le retirer de la vitrine.',

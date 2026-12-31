@@ -374,12 +374,12 @@ class BoutiqueTest extends TestCase
         $tshirt = $this->tshirt();
         $commander = fn (array $sup) => $this->postJson('/api/commandes', $this->commandeValide($tshirt, $sup));
 
-        $commander([])->assertJsonValidationErrors('taille');
-        $commander(['taille' => 'XS'])->assertJsonValidationErrors('taille');
-        $commander(['taille' => 'L', 'quantite' => 2])->assertJsonValidationErrors('quantite');
-        $commander(['taille' => 'L', 'quantite' => 0])->assertJsonValidationErrors('quantite');
+        $commander([])->assertJsonValidationErrors('articles.0.taille');
+        $commander(['taille' => 'XS'])->assertJsonValidationErrors('articles.0.taille');
+        $commander(['taille' => 'L', 'quantite' => 2])->assertJsonValidationErrors('articles.0.quantite');
+        $commander(['taille' => 'L', 'quantite' => 0])->assertJsonValidationErrors('articles.0.quantite');
         $commander(['taille' => 'L'])->assertCreated();
-        $commander(['taille' => 'L'])->assertJsonValidationErrors('quantite');
+        $commander(['taille' => 'L'])->assertJsonValidationErrors('articles.0.quantite');
 
         $this->assertSame(1, Commande::count());
         $this->assertSame(2, $tshirt->fresh()->stock);
@@ -390,7 +390,7 @@ class BoutiqueTest extends TestCase
         $panier = $this->oeuvre(['stock' => 100]);
 
         $this->postJson('/api/commandes', $this->commandeValide($panier, ['quantite' => 11]))
-            ->assertJsonValidationErrors('quantite');
+            ->assertJsonValidationErrors('articles.0.quantite');
         $this->assertSame(100, $panier->fresh()->stock);
     }
 
@@ -407,6 +407,83 @@ class BoutiqueTest extends TestCase
         $this->assertSame([['nom' => 'M', 'stock' => 2]], $tshirt->tailles);
         $this->assertSame(2, $tshirt->stock);
         $this->assertSame('publiee', $tshirt->statut);
+    }
+
+    /* ── Le panier ───────────────────────────────────────────────── */
+
+    /** @param array<int, array<string, mixed>> $articles */
+    private function panierValide(array $articles, array $sup = []): array
+    {
+        $commande = $this->commandeValide(new Oeuvre, $sup + ['articles' => $articles]);
+        unset($commande['oeuvre_id']);
+
+        return $commande;
+    }
+
+    public function test_un_panier_fait_une_commande_et_une_seule_livraison(): void
+    {
+        $tshirt = $this->tshirt();
+        $panier = $this->oeuvre(['titre' => 'Panier', 'prix' => 2000, 'stock' => 100]);
+
+        $id = $this->postJson('/api/commandes', $this->panierValide([
+            ['oeuvre_id' => $panier->id, 'quantite' => 3],
+            ['oeuvre_id' => $tshirt->id, 'taille' => 'M', 'quantite' => 1],
+            ['oeuvre_id' => $tshirt->id, 'taille' => 'L', 'quantite' => 1],
+        ], ['montant_total' => 1]))
+            ->assertCreated()
+            ->assertJsonPath('oeuvre_titre', 'Panier et 2 autres articles')
+            ->assertJsonPath('montant_oeuvre', 20000)
+            ->assertJsonPath('frais_livraison', 2000)
+            ->assertJsonPath('montant_total', 22000)
+            ->assertJsonCount(3, 'lignes')
+            ->assertJsonPath('lignes.0.montant', 6000)
+            ->assertJsonPath('lignes.2.taille', 'L')
+            ->json('id');
+
+        $this->assertSame(97, $panier->fresh()->stock);
+        $this->assertSame([1, 0], array_column($tshirt->fresh()->tailles, 'stock'));
+
+        // En console : deux tailles du même article ne font pas deux commandes.
+        $this->actingAs($this->admin, 'sanctum');
+        $liste = collect($this->getJson('/api/admin/oeuvres')->assertOk()->json('data'))->keyBy('id');
+        $this->assertSame(1, $liste[$tshirt->id]['commandes_actives']);
+
+        // Annuler rend chaque article à son stock, chaque exemplaire à sa taille.
+        $this->patchJson("/api/admin/commandes/{$id}/statut", ['statut' => 'annulee'])->assertOk();
+        $this->assertSame(100, $panier->fresh()->stock);
+        $this->assertSame([2, 1], array_column($tshirt->fresh()->tailles, 'stock'));
+        $this->assertSame(0, collect($this->getJson('/api/admin/oeuvres')->json('data'))->keyBy('id')[$tshirt->id]['commandes_actives']);
+    }
+
+    public function test_un_article_refuse_ne_retire_rien_aux_autres(): void
+    {
+        $panier = $this->oeuvre(['titre' => 'Panier', 'prix' => 2000, 'stock' => 100]);
+        $tshirt = $this->tshirt();
+        $vendue = $this->oeuvre(['titre' => 'Teranga', 'stock' => 0, 'statut' => 'vendue']);
+
+        $this->postJson('/api/commandes', $this->panierValide([
+            ['oeuvre_id' => $panier->id, 'quantite' => 3],
+            ['oeuvre_id' => $tshirt->id, 'taille' => 'L', 'quantite' => 2],
+        ]))->assertJsonValidationErrors('articles.1.quantite');
+
+        $this->postJson('/api/commandes', $this->panierValide([
+            ['oeuvre_id' => $panier->id],
+            ['oeuvre_id' => $vendue->id],
+        ]))->assertStatus(409)->assertJsonPath('message', "L'article « Teranga » vient d'être vendu. Il n'est plus disponible.");
+
+        $this->postJson('/api/commandes', $this->panierValide([]))->assertJsonValidationErrors('articles');
+
+        $this->assertSame(100, $panier->fresh()->stock);
+        $this->assertSame(0, Commande::count());
+    }
+
+    public function test_un_article_commande_dans_un_panier_ne_se_supprime_pas(): void
+    {
+        $premier = $this->oeuvre(['stock' => 5]);
+        $second = $this->oeuvre(['titre' => 'Panier', 'stock' => 5]);
+        $this->postJson('/api/commandes', $this->panierValide([['oeuvre_id' => $premier->id], ['oeuvre_id' => $second->id]]))->assertCreated();
+
+        $this->actingAs($this->admin, 'sanctum')->deleteJson("/api/admin/oeuvres/{$second->id}")->assertUnprocessable();
     }
 
     public function test_seul_l_admin_gere_le_stock(): void
