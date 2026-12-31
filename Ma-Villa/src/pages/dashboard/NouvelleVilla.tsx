@@ -410,7 +410,6 @@ export default function NouvelleVilla() {
                   value={villa.nom}
                   onChange={(e) => setVilla({ ...villa, nom: e.target.value })}
                   placeholder="Villa Baobab"
-                  autoFocus
                 />
               </label>
               <label className="champ">

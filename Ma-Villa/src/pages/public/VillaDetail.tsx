@@ -20,9 +20,10 @@ import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import NotFound from '../NotFound'
 import { fcfa, dateCourte, noteLisible, aujourdhui, ajouterJours } from '../../lib/format'
+import { chevauche } from '../../lib/occupation'
 import { prixSejour } from '../../lib/prix'
 import { petitesTailles } from '../../lib/photo'
-import { type Occupation, type PlagePrise, type Photo, type TypeTarif, type VillaDetail as Villa } from '../../types'
+import { type Occupation, type Photo, type TypeTarif, type VillaDetail as Villa } from '../../types'
 import { lieu } from '../../lib/lieu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
@@ -30,20 +31,13 @@ import { modeReservation } from '../../lib/ouverture'
 import { CalendarDays, House, MapPin, Users } from 'lucide-react'
 import { useMetier } from '../../i18n/metier'
 import { useProgression, recouverte } from '../../lib/useProgression'
+import { useFenetre } from '../../lib/useFenetre'
 import { TitreBascule } from '../../components/Effets'
 
 /* ─── Utilitaires ────────────────────────────────────────────── */
 
 function estVideo(url: string) {
   return /\.(mp4|webm|mov)(\?.*)?$/i.test(url)
-}
-
-
-/** Le séjour touche-t-il une plage déjà prise ? Même règle que `Reservation::scopeChevauchant`. */
-function chevauche(debut: string, fin: string, plages: PlagePrise[], nuitee: boolean) {
-  return plages.some((p) => nuitee && p.bords_libres
-    ? p.date_debut < fin && p.date_fin > debut
-    : p.date_debut <= fin && p.date_fin >= debut)
 }
 
 /* ─── Barre de progression de lecture ────────────────────────── */
@@ -79,42 +73,37 @@ function Lightbox({ photos, idx, onClose, onPrev, onNext }: {
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      else if (e.key === 'ArrowLeft') onPrev()
+      if (e.key === 'ArrowLeft') onPrev()
       else if (e.key === 'ArrowRight') onNext()
     }
     window.addEventListener('keydown', onKey)
-    // La page derrière ne doit pas défiler pendant la visionneuse.
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
-    }
-  }, [onClose, onPrev, onNext])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onPrev, onNext])
+  const fenetre = useFenetre(onClose)
 
   const courante = photos[idx]
   const t = TEXTES_HEBERGEMENT[useLangue().langue].fiche
 
   return (
     <div
+      ref={fenetre}
       className="fixed inset-0 z-[60] flex items-center justify-center"
       style={{ background: 'rgba(0,0,0,0.96)' }}
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t.photoSur(idx + 1, photos.length)}
     >
-      <button onClick={onClose} className="absolute top-4 right-5 text-white/60 hover:text-white text-4xl leading-none" aria-label={t.fermer}>×</button>
+      <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
+      <button data-foyer onClick={onClose} className="absolute top-4 right-5 text-white/60 hover:text-white text-4xl leading-none" aria-label={t.fermer}>×</button>
 
       {photos.length > 1 && (
         <>
-          <button onClick={(e) => { e.stopPropagation(); onPrev() }} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-5xl px-2" aria-label={t.photoPrecedente}>‹</button>
-          <button onClick={(e) => { e.stopPropagation(); onNext() }} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-5xl px-2" aria-label={t.photoSuivante}>›</button>
+          <button onClick={onPrev} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-5xl px-2" aria-label={t.photoPrecedente}>‹</button>
+          <button onClick={onNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-5xl px-2" aria-label={t.photoSuivante}>›</button>
         </>
       )}
 
-      <div className="max-w-5xl w-full px-4 md:px-16 flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+      <div className="relative max-w-5xl w-full px-4 md:px-16 flex flex-col items-center">
         {estVideo(courante.url) ? (
           <video src={courante.url} className="max-h-[85vh] w-full object-contain" controls autoPlay loop muted playsInline />
         ) : (
@@ -185,16 +174,16 @@ function Galerie({ photos, onAgrandir }: {
                   ? <video src={p.url} controls autoPlay loop muted playsInline />
                   : <span className="w-full h-full flex items-center justify-center text-3xl th-text-1">▶</span>
               ) : (
-                <img
-                  src={p.url}
-                  {...petitesTailles(p, '(min-width: 1024px) 976px, 100vw', { entiere: true })}
-                  alt={p.alt || t.photo(i + 1)}
-                  className="cursor-zoom-in"
-                  onClick={() => onAgrandir(i)}
-                  {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
-                  decoding="async"
-                  draggable={false}
-                />
+                <button type="button" className="cursor-zoom-in" onClick={() => onAgrandir(i)}>
+                  <img
+                    src={p.url}
+                    {...petitesTailles(p, '(min-width: 1024px) 976px, 100vw', { entiere: true })}
+                    alt={p.alt || t.photo(i + 1)}
+                    {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
+                    decoding="async"
+                    draggable={false}
+                  />
+                </button>
               )}
             </div>
           ))}

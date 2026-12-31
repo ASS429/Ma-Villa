@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Button from '../ui/Button'
 import { aujourdhui } from '../../lib/format'
+import { useFenetre } from '../../lib/useFenetre'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_RECHERCHE } from '../../i18n/recherche'
 
@@ -42,7 +43,7 @@ export default function FeuilleRecherche({
   const { langue } = useLangue()
   const t = TEXTES_RECHERCHE[langue]
   const [criteres, setCriteres] = useState<CriteresRecherche>(initiaux)
-  const panneau = useRef<HTMLDivElement>(null)
+  const panneau = useFenetre(onFermer)
 
   /*
    | Six au plus : au-delà, les pastilles deviennent un mur de boutons sur un
@@ -62,18 +63,6 @@ export default function FeuilleRecherche({
   // Une ville venue de l'adresse mais sans annonce reste visible, pas effacée.
   if (criteres.ville && !pourvues.includes(criteres.ville)) autres.push(criteres.ville)
 
-  useEffect(() => {
-    const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') onFermer() }
-    window.addEventListener('keydown', surTouche)
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    panneau.current?.focus()
-    return () => {
-      window.removeEventListener('keydown', surTouche)
-      document.body.style.overflow = overflow
-    }
-  }, [onFermer])
-
   const maj = (cle: keyof CriteresRecherche, valeur: string) =>
     setCriteres((c) => {
       const suivant = { ...c, [cle]: valeur }
@@ -92,7 +81,6 @@ export default function FeuilleRecherche({
       role="dialog"
       aria-modal="true"
       aria-label={t.barre.rechercherUne}
-      tabIndex={-1}
     >
       <header className="feuille-entete">
         <h2 className="feuille-titre">{t.barre.ouAllezVous}</h2>

@@ -5,6 +5,7 @@ import api from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
+import { useFenetre } from '../../lib/useFenetre'
 import { fcfa, dateCourte } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
@@ -122,6 +123,10 @@ export default function AdminReversements() {
       setEnvoi(false)
     }
   }
+
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!envoi && !reference.trim() && !note.trim()) setCible(null) }
+  const fenetre = useFenetre(fermerSansPerdre)
 
   return (
     <div>
@@ -264,10 +269,10 @@ export default function AdminReversements() {
               renoncer à l'écran. */}
           <div
             className="console-voile"
-            onClick={() => { if (!envoi && !reference.trim() && !note.trim()) setCible(null) }}
+            onClick={fermerSansPerdre}
             aria-hidden="true"
           />
-          <div className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-versement">
+          <div ref={fenetre} className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-versement">
             <div className="modale-entete">
               <h2 id="titre-versement" className="panneau-titre" style={{ margin: 0 }}>
                 Versement à {cible.nom}

@@ -5,6 +5,7 @@ import api from '../../services/api'
 import { useRequete } from '../../lib/useRequete'
 import { useToast } from '../../context/ToastContext'
 import { messageErreur } from '../../lib/erreurs'
+import { useFenetre } from '../../lib/useFenetre'
 import { depuis } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import { ChampZoneTexte } from '../../components/ui/Champ'
@@ -138,6 +139,10 @@ export default function AdminVillas() {
     // L'URL suit l'onglet : la page se recharge et se partage telle qu'on la voit.
     setParametres(valeur === 'en_attente' ? {} : { statut: valeur }, { replace: true })
   }
+
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!motif.trim()) setARetirer(null) }
+  const fenetre = useFenetre(fermerSansPerdre)
 
   return (
     <div>
@@ -383,10 +388,10 @@ export default function AdminVillas() {
               motif — ce que la règle cherche justement à empêcher. */}
           <div
             className="console-voile"
-            onClick={() => { if (!motif.trim()) setARetirer(null) }}
+            onClick={fermerSansPerdre}
             aria-hidden="true"
           />
-          <div className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-retrait">
+          <div ref={fenetre} className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-retrait">
             <div className="modale-entete">
               <h2 id="titre-retrait" className="panneau-titre" style={{ margin: 0 }}>
                 {refus ? 'Refuser' : 'Retirer'} « {aRetirer.nom} »

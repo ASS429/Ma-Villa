@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext'
 import { useConfig } from '../context/ConfigContext'
 import { useLiensServices } from '../prestations/useLiensServices'
 import { usePanier } from '../lib/panier'
+import { useFenetre } from '../lib/useFenetre'
 import { cheminSansLangue, useLangue } from '../i18n/langue'
 import { COMMUN } from '../i18n/commun'
 import ChoixLangue from '../i18n/ChoixLangue'
@@ -255,29 +256,20 @@ export function TiroirMobile({ fermer }: { fermer: () => void }) {
     ...(boutique.actif && user ? [{ to: lien('/boutique/commandes'), label: t.mesCommandes, Icone: Package }] : []),
     ...(user ? [{ to: dashLink, label: user.role === 'admin' ? t.admin : t.monEspace, Icone: LayoutDashboard }] : []),
   ]
-  const bouton = useRef<HTMLButtonElement>(null)
   const [heure] = useState(heureAuSenegal)
   const moment = momentDe(heure)
 
-  useEffect(() => {
-    bouton.current?.focus()
-    const racine = document.documentElement
-    const avant = racine.style.overflow
-    racine.style.overflow = 'hidden'
-    const clavier = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer() }
-    addEventListener('keydown', clavier)
-    return () => { racine.style.overflow = avant; removeEventListener('keydown', clavier) }
-  }, [fermer])
+  const fenetre = useFenetre(fermer)
 
   return createPortal(
-    <div className="tiroir lg:hidden" role="dialog" aria-modal="true" aria-label={t.menu} onClick={fermer}>
-      <div className="tiroir-voile" aria-hidden="true" />
-      <div className="tiroir-panneau" onClick={(e) => e.stopPropagation()}>
+    <div className="tiroir lg:hidden" ref={fenetre} role="dialog" aria-modal="true" aria-label={t.menu}>
+      <div className="tiroir-voile" onClick={fermer} aria-hidden="true" />
+      <div className="tiroir-panneau">
         <div className={`tiroir-scene ciel-${moment}`}>
           <img src={VILLAS[moment]} alt="" decoding="async" />
           <div className="tiroir-scene-haut">
             <Marque taille="sm" sombre={moment === 'soir' || moment === 'nuit'} onClick={fermer} />
-            <button ref={bouton} onClick={fermer} className="commande-entete" aria-label={t.fermerMenu}>
+            <button data-foyer onClick={fermer} className="commande-entete" aria-label={t.fermerMenu}>
               <IconX />
             </button>
           </div>

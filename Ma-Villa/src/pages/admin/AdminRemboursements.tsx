@@ -5,6 +5,7 @@ import api from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
+import { useFenetre } from '../../lib/useFenetre'
 import { fcfa, dateCourte, depuis, periode } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
@@ -282,6 +283,10 @@ export default function AdminRemboursements() {
     }
   }
 
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!envoi && !motif.trim() && !reference.trim()) fermer() }
+  const fenetre = useFenetre(fermerSansPerdre)
+
   return (
     <div>
       <h1 className="console-titre">Remboursements</h1>
@@ -452,10 +457,10 @@ export default function AdminRemboursements() {
         <>
           <div
             className="console-voile"
-            onClick={() => { if (!envoi && !motif.trim() && !reference.trim()) fermer() }}
+            onClick={fermerSansPerdre}
             aria-hidden="true"
           />
-          <div className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-remboursement">
+          <div ref={fenetre} className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-remboursement">
             <div className="modale-entete">
               <h2 id="titre-remboursement" className="panneau-titre" style={{ margin: 0 }}>
                 Rembourser {cible.titre}

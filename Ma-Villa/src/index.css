@@ -4289,7 +4289,8 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.galerie-diapo > img,
+.galerie-diapo > button { display: block; width: 100%; height: 100%; outline-offset: -3px; }
+.galerie-diapo img,
 .galerie-diapo > video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Fiche au téléphone (15 déc., d'après l'appli de voyage de la vidéo 4) : la
@@ -4317,7 +4318,7 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
 /* La photo s'enfonce et s'assombrit à mesure que le contenu la recouvre
    (`--p` posé par VillaDetail, de 0 à 1 sur la hauteur de la photo). */
 @media (prefers-reduced-motion: no-preference) {
-  .fiche-photos .galerie-diapo > img { scale: calc(1 + min(var(--p, 0), 1) * 0.1); }
+  .fiche-photos .galerie-diapo img { scale: calc(1 + min(var(--p, 0), 1) * 0.1); }
   @layer components {
     .fiche-photo-cadre::after {
       content: '';

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useFenetre } from '../../lib/useFenetre'
 import {
   LayoutGrid, Building2, Users, MessageSquare, CreditCard,
   Menu, X, Sun, Moon, LogOut, ArrowLeft, BellRing, ScrollText, Banknote, Undo2, Send, Palette, Receipt, ShoppingBag, Inbox, Mail, FileText, PartyPopper, ConciergeBell, CalendarCheck, Contact, ChartColumn,
@@ -176,13 +177,7 @@ export default function AdminLayout() {
     setTiroir(false)
   }
 
-  // Échap ferme le tiroir, comme toute surface modale.
-  useEffect(() => {
-    if (!tiroir) return
-    const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') setTiroir(false) }
-    document.addEventListener('keydown', surTouche)
-    return () => document.removeEventListener('keydown', surTouche)
-  }, [tiroir])
+  const fenetre = useFenetre(() => setTiroir(false))
 
   const deconnecter = () => { logout(); navigate('/login') }
 
@@ -251,7 +246,7 @@ export default function AdminLayout() {
         {tiroir && (
           <>
             <div className="console-voile" onClick={() => setTiroir(false)} aria-hidden="true" />
-            <div className="console-tiroir" role="dialog" aria-label="Navigation" aria-modal="true">
+            <div ref={fenetre} className="console-tiroir" role="dialog" aria-label="Navigation" aria-modal="true">
               <div className="console-marque">
                 <Marque taille="sm" role="Admin" onClick={() => setTiroir(false)} />
                 <Button

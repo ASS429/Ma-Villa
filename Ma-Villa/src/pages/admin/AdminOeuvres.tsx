@@ -4,6 +4,7 @@ import api from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
+import { useFenetre } from '../../lib/useFenetre'
 import { fcfa } from '../../lib/format'
 import { versPage, type Page } from '../../lib/page'
 import { LIBELLES_STATUT_OEUVRE, type Oeuvre, type StatutOeuvre, type TailleOeuvre } from '../../types'
@@ -172,6 +173,10 @@ export default function AdminOeuvres() {
     }
   }
 
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!envoi && !formulaireCommence) fermer() }
+  const fenetre = useFenetre(fermerSansPerdre)
+
   return (
     <div>
       <ListeConsole
@@ -238,10 +243,10 @@ export default function AdminOeuvres() {
               commencé. Ici la saisie peut représenter dix minutes de travail. */}
           <div
             className="console-voile"
-            onClick={() => { if (!envoi && !formulaireCommence) fermer() }}
+            onClick={fermerSansPerdre}
             aria-hidden="true"
           />
-          <div className="modale modale-large" role="dialog" aria-modal="true" aria-labelledby="titre-oeuvre">
+          <div ref={fenetre} className="modale modale-large" role="dialog" aria-modal="true" aria-labelledby="titre-oeuvre">
             <div className="modale-entete">
               <h2 id="titre-oeuvre" className="panneau-titre" style={{ margin: 0 }}>
                 {edition ? edition.titre : 'Nouvel article'}

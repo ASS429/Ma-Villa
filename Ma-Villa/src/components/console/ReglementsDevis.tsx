@@ -4,6 +4,7 @@ import { Download, X } from 'lucide-react'
 import api from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
+import { useFenetre } from '../../lib/useFenetre'
 import { erreursParChamp, messageErreur } from '../../lib/erreurs'
 import { aujourdhui, dateCourte, fcfa } from '../../lib/format'
 import { relireAttentes } from '../../lib/attentes'
@@ -101,6 +102,10 @@ export default function ReglementsDevis({ devis, onChange }: Props) {
   const sejourEnCours = Boolean(reservation) && !annulee && !enAttenteDeDecision
   const peutEncaisser = etat.manques.length === 0 && !annulee && !enAttenteDeDecision && etat.solde > 0
   const part = etat.total > 0 ? Math.min(100, Math.round((etat.encaisse / etat.total) * 100)) : 0
+
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!motif.trim() && !gesteEnCours) setGeste(null) }
+  const fenetre = useFenetre(fermerSansPerdre)
 
   return (
     <section className="panneau reglements" aria-labelledby="titre-reglements">
@@ -215,8 +220,8 @@ export default function ReglementsDevis({ devis, onChange }: Props) {
 
       {geste && (
         <>
-          <div className="console-voile" onClick={() => { if (!motif.trim() && !gesteEnCours) setGeste(null) }} aria-hidden="true" />
-          <div className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-geste-reglement">
+          <div className="console-voile" onClick={fermerSansPerdre} aria-hidden="true" />
+          <div ref={fenetre} className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-geste-reglement">
             <div className="modale-entete">
               <h2 id="titre-geste-reglement" className="panneau-titre" style={{ margin: 0 }}>
                 {geste.type === 'annuler' && `Annuler le reçu ${geste.reglement.numero}`}

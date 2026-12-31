@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useFenetre } from '../../lib/useFenetre'
 import {
   Home, Building2, CalendarDays, Heart, User,
   Menu, X, Sun, Moon, LogOut, ArrowLeft, Plus, Wallet,
@@ -102,12 +103,7 @@ function Espace() {
     setTiroir(false)
   }
 
-  useEffect(() => {
-    if (!tiroir) return
-    const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') setTiroir(false) }
-    document.addEventListener('keydown', surTouche)
-    return () => document.removeEventListener('keydown', surTouche)
-  }, [tiroir])
+  const fenetre = useFenetre(() => setTiroir(false))
 
   const deconnecter = () => { logout(); navigate('/login') }
 
@@ -178,7 +174,7 @@ function Espace() {
         {tiroir && (
           <>
             <div className="console-voile" onClick={() => setTiroir(false)} aria-hidden="true" />
-            <div className="console-tiroir" role="dialog" aria-label="Navigation" aria-modal="true">
+            <div ref={fenetre} className="console-tiroir" role="dialog" aria-label="Navigation" aria-modal="true">
               <div className="console-marque">
                 <Marque taille="sm" onClick={() => setTiroir(false)} />
                 <Button

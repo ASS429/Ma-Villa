@@ -11,6 +11,7 @@ import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import ListeConsole from '../../components/console/ListeConsole'
 import { messageErreur } from '../../lib/erreurs'
+import { useFenetre } from '../../lib/useFenetre'
 import { fcfa, dateCourte, nuits, aujourdhui } from '../../lib/format'
 import { lienAppel } from '../../lib/contact'
 import { unitesSejour } from '../../lib/prix'
@@ -154,6 +155,10 @@ export default function Reservations() {
     setAAnnuler(null)
     setMotif('')
   }
+
+  // Un clic à côté ou Échap ne perd jamais une saisie commencée.
+  const fermerSansPerdre = () => { if (!motif.trim() && enCours === null) setAAnnuler(null) }
+  const fenetre = useFenetre(fermerSansPerdre)
 
   return (
     <div>
@@ -369,10 +374,10 @@ export default function Reservations() {
         <>
           <div
             className="console-voile"
-            onClick={() => { if (!motif.trim() && enCours === null) setAAnnuler(null) }}
+            onClick={fermerSansPerdre}
             aria-hidden="true"
           />
-          <div className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-annulation">
+          <div ref={fenetre} className="modale" role="dialog" aria-modal="true" aria-labelledby="titre-annulation">
             <div className="modale-entete">
               <h2 id="titre-annulation" className="panneau-titre" style={{ margin: 0 }}>
                 Demander l'annulation

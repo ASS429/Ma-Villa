@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Button from '../ui/Button'
 import { fcfa } from '../../lib/format'
+import { useFenetre } from '../../lib/useFenetre'
 import { TYPES_LOGEMENT_PROPOSES } from '../../types'
 import { useLangue } from '../../i18n/langue'
 import { METIER } from '../../i18n/metier'
@@ -42,37 +43,19 @@ export default function FeuilleFiltres({
   const t = TEXTES_RECHERCHE[langue].filtres
   const metier = METIER[langue]
   const [brouillon, setBrouillon] = useState<Brouillon>(initiaux)
-  const panneau = useRef<HTMLDivElement>(null)
+  const panneau = useFenetre(onFermer)
 
   const maj = (cle: keyof Brouillon, valeur: string) =>
     setBrouillon((b) => ({ ...b, [cle]: b[cle] === valeur ? '' : valeur }))
 
-  useEffect(() => {
-    const surTouche = (e: KeyboardEvent) => { if (e.key === 'Escape') onFermer() }
-    window.addEventListener('keydown', surTouche)
-
-    // La page derrière ne doit pas défiler pendant que la feuille est ouverte.
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    panneau.current?.focus()
-
-    return () => {
-      window.removeEventListener('keydown', surTouche)
-      document.body.style.overflow = overflow
-    }
-  }, [onFermer])
-
   return (
-    <div className="feuille-fond" onClick={onFermer}>
+    <div className="feuille-fond" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onFermer() }}>
       <div
         ref={panneau}
         className="feuille"
         role="dialog"
         aria-modal="true"
         aria-label={t.dialogue}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
       >
         <header className="feuille-entete">
           <h2 className="feuille-titre">{t.titre}</h2>
