@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DemandeService;
 use App\Models\JournalAdmin;
 use App\Models\Reglement;
+use App\Models\User;
 use App\Services\Prestations;
 use App\Services\Push;
 use App\Services\Telephone;
