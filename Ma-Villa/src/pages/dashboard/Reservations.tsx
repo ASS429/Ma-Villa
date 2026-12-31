@@ -301,7 +301,8 @@ export default function Reservations() {
 
                   {/* Le formulaire d'avis vit sur la fiche, réservé à qui a
                       séjourné : rien n'y menait depuis la réservation. */}
-                  {!estProprietaire && r.statut === 'confirmee' && r.date_fin < aujourdhui() && (
+                  {!estProprietaire && r.statut === 'confirmee' && r.date_fin < aujourdhui()
+                    && paye && Number(r.paiement?.solde ?? 0) <= 0 && (
                     <Link to={`/hebergements/${r.logement.villa.id}/#avis`} className="btn btn-secondaire btn-sm">
                       <Star size={15} aria-hidden="true" />
                       <span>Donner votre avis</span>

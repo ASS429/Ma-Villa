@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\PayDunya;
+use App\Services\Telephone;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Markdown;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -98,6 +99,23 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('paiement', fn (Request $r) => Limit::perMinute(6)->by($qui($r)));
         RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(40)->by($qui($r)));
         RateLimiter::for('rappel', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
+
+        // Les formulaires ouverts à tous. Les plafonds du jour ne comptent que les
+        // demandes reçues : une saisie à corriger n'en consomme pas.
+        RateLimiter::for('demande', function (Request $r) {
+            $recue = fn ($reponse) => $reponse->getStatusCode() === 201;
+            $assez = fn (Request $r, array $enTetes) => response()->json(['message' => $r->input('langue') === 'en'
+                ? 'We already have several requests from you today. For anything else, call us or write on WhatsApp.'
+                : 'Nous avons déjà plusieurs demandes de votre part aujourd’hui. Pour la suite, appelez-nous ou écrivez-nous sur WhatsApp.',
+            ], 429, $enTetes);
+            $numero = is_string($r->input('telephone')) ? Telephone::local($r->input('telephone')) : '';
+
+            return array_values(array_filter([
+                Limit::perMinute(5)->by('minute|'.$r->ip()),
+                Limit::perDay(100)->by('jour|'.$r->ip())->after($recue)->response($assez),
+                $numero === '' ? null : Limit::perDay(6)->by('numero|'.$numero)->after($recue)->response($assez),
+            ]));
+        });
 
         // Le stockage se paie au volume : dix annonces complètes par jour.
         RateLimiter::for('televersement', fn (Request $r) => [

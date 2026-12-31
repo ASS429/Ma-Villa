@@ -24,6 +24,9 @@ interface Villa {
   created_at: string
   /** Servi seulement sur l'onglet Brouillons : l'étape où le propriétaire a calé. */
   manques?: { etape: string; message: string }[]
+  /** Servis seulement sur l'onglet Modifiées. */
+  modifiee_apres_validation_le?: string | null
+  coordonnees?: boolean
 }
 
 const ONGLETS = [
@@ -33,6 +36,8 @@ const ONGLETS = [
   // « tout est traité ».
   { valeur: 'brouillon', label: 'Brouillons' },
   { valeur: 'validee', label: 'Validées' },
+  // En ligne, mais changées depuis la validation : elles se relisent.
+  { valeur: 'modifiees', label: 'Modifiées' },
   { valeur: 'rejetee', label: 'Rejetées' },
 ]
 
@@ -68,7 +73,7 @@ export default function AdminVillas() {
     return () => clearTimeout(t)
   }, [recherche])
 
-  const requete = `statut=${statut}&page=${page}${terme ? `&recherche=${encodeURIComponent(terme)}` : ''}`
+  const requete = `${statut === 'modifiees' ? 'statut=validee&modifiees=1' : `statut=${statut}`}&page=${page}${terme ? `&recherche=${encodeURIComponent(terme)}` : ''}`
 
   const { donnees, chargement, erreur, reessayer } = useRequete<Page<Villa> | Villa[]>(
     async (signal) => (await api.get(`/admin/villas?${requete}`, { signal })).data,
@@ -97,6 +102,19 @@ export default function AdminVillas() {
       reessayer()
     } catch (err) {
       toast.erreur(messageErreur(err, "La décision n'a pas pu être enregistrée."))
+    } finally {
+      setEnCours(null)
+    }
+  }
+
+  const marquerRelue = async (villa: Villa) => {
+    setEnCours(villa.id)
+    try {
+      await api.patch(`/admin/villas/${villa.id}/relue`)
+      toast.succes(`« ${villa.nom} » relue.`)
+      reessayer()
+    } catch (err) {
+      toast.erreur(messageErreur(err, "La relecture n'a pas pu être enregistrée."))
     } finally {
       setEnCours(null)
     }
@@ -184,7 +202,9 @@ export default function AdminVillas() {
                 ? <>Aucune annonce en attente. <strong>Tout est traité.</strong></>
                 : statut === 'brouillon'
                   ? <>Aucun brouillon en cours. Personne n'est bloqué en chemin.</>
-                  : 'Aucun hébergement dans cette catégorie.'}
+                  : statut === 'modifiees'
+                    ? <>Aucune annonce modifiée depuis sa validation. <strong>Tout est relu.</strong></>
+                    : 'Aucun hébergement dans cette catégorie.'}
           </p>
         </div>
       ) : (
@@ -207,7 +227,9 @@ export default function AdminVillas() {
                         qu'il faut passer, pas un courriel à écrire. */}
                     {villa.proprietaire?.phone && <> · {villa.proprietaire.phone}</>}
                     {villa.proprietaire?.email && <> · {villa.proprietaire.email}</>}
-                    {' · '}{statut === 'brouillon' ? 'commencée' : 'déposée'} {depuis(villa.created_at)}
+                    {' · '}{villa.modifiee_apres_validation_le
+                      ? <>modifiée {depuis(villa.modifiee_apres_validation_le)}</>
+                      : <>{statut === 'brouillon' ? 'commencée' : 'déposée'} {depuis(villa.created_at)}</>}
                   </p>
 
                   {/* Ce qui manque, dit à l'exploitant dans les mots qu'il
@@ -236,8 +258,18 @@ export default function AdminVillas() {
                     </div>
                   )}
 
+                  {villa.coordonnees && (
+                    <div className="console-note console-note-alerte" style={{ marginTop: 'var(--space-3)', marginBottom: 0 }}>
+                      <AlertTriangle size={16} aria-hidden="true" />
+                      <p>
+                        <strong>Le texte donne un numéro, un lien ou invite à appeler.</strong> Le client
+                        peut réserver sans PasseTemps : demandez au propriétaire de le retirer.
+                      </p>
+                    </div>
+                  )}
+
                   {villa.description && (
-                    <p className="line-clamp-2" style={{ margin: 'var(--space-2) 0 0', font: 'var(--t-body-sm)', color: 'var(--text-3)' }}>
+                    <p className={statut === 'modifiees' ? undefined : 'line-clamp-2'} style={{ margin: 'var(--space-2) 0 0', whiteSpace: statut === 'modifiees' ? 'pre-line' : undefined, font: 'var(--t-body-sm)', color: 'var(--text-3)' }}>
                       {villa.description}
                     </p>
                   )}
@@ -286,7 +318,18 @@ export default function AdminVillas() {
                     </>
                   )}
 
-                  {statut === 'validee' && (
+                  {statut === 'modifiees' && (
+                    <Button
+                      variante="primaire" taille="sm"
+                      onClick={() => marquerRelue(villa)}
+                      disabled={enCours === villa.id}
+                      iconeAvant={<Check size={15} />}
+                    >
+                      Marquer relue
+                    </Button>
+                  )}
+
+                  {(statut === 'validee' || statut === 'modifiees') && (
                     <>
                       <Button
                         variante={villa.vedette ? 'primaire' : 'secondaire'}

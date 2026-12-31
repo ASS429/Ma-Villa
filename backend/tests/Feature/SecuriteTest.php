@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Logement;
+use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\Tarif;
 use App\Models\User;
@@ -115,6 +116,14 @@ class SecuriteTest extends TestCase
             'date_debut' => now()->subDays(10)->toDateString(),
             'date_fin'   => now()->subDays(7)->toDateString(),
         ]);
+
+        // Confirmé, terminé, mais jamais réglé : rien ne dit que le séjour a eu lieu.
+        $this->actingAs($client, 'sanctum')
+             ->postJson('/api/avis', ['villa_id' => $villa->id, 'note' => 5])
+             ->assertForbidden();
+
+        $paiement = new Paiement(['reservation_id' => $reservation->id, 'methode' => 'wave', 'montant' => 50000, 'statut' => 'reussi']);
+        $paiement->save();
 
         $this->actingAs($client, 'sanctum')
              ->postJson('/api/avis', ['villa_id' => $villa->id, 'note' => 5, 'commentaire' => 'Parfait'])

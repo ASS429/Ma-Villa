@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\DemandeService;
 use App\Models\JournalAdmin;
 use App\Models\Reglement;
-use App\Models\User;
 use App\Services\Prestations;
 use App\Services\Push;
 use App\Services\Telephone;
@@ -478,13 +477,11 @@ class DemandeServiceController extends Controller
     {
         $quand = Carbon::parse($demande->date_service)->locale('fr')->isoFormat('D MMM');
 
-        foreach (User::where('role', 'admin')->get() as $admin) {
-            $this->push->versUtilisateur($admin, [
-                'titre'  => 'Demande de service — '.$demande->libelle_prestation,
-                'corps'  => "{$demande->nom} · {$quand} · {$demande->personnes} pers. · {$demande->telephone}",
-                'url'    => '/admin/demandes',
-                'groupe' => "demande-service-{$demande->id}",
-            ]);
-        }
+        $this->push->demandeALEquipe([
+            'titre'  => 'Demande de service — '.$demande->libelle_prestation,
+            'corps'  => "{$demande->nom} · {$quand} · {$demande->personnes} pers. · {$demande->telephone}",
+            'url'    => '/admin/demandes',
+            'groupe' => "demande-service-{$demande->id}",
+        ]);
     }
 }

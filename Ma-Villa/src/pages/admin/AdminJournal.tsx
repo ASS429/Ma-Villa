@@ -31,6 +31,7 @@ interface Trace {
 const ACTIONS: Record<string, { libelle: string; Icone: typeof CheckCircle2; ton: string }> = {
   'villa.validee': { libelle: 'Annonce validée', Icone: CheckCircle2, ton: 'var(--success)' },
   'villa.rejetee': { libelle: 'Annonce rejetée', Icone: XCircle, ton: 'var(--danger)' },
+  'villa.relue': { libelle: 'Annonce relue', Icone: CheckCircle2, ton: 'var(--success)' },
   'villa.mise_en_vedette': { libelle: 'Mise en vedette', Icone: Star, ton: 'var(--gold)' },
   'villa.retiree_vedette': { libelle: 'Retirée de la vedette', Icone: StarOff, ton: 'var(--text-3)' },
   'compte.supprime': { libelle: 'Compte supprimé', Icone: UserX, ton: 'var(--danger)' },

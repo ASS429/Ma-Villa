@@ -912,7 +912,7 @@ export default function VillaDetail() {
                         <Etoiles note={a.note} />
                       </div>
                       {a.commentaire && <p className="text-sm th-text-2 leading-relaxed">{a.commentaire}</p>}
-                      <p className="text-xs th-text-3 mt-2">{dateCourte(a.created_at, langue)}</p>
+                      <p className="text-xs th-text-3 mt-2">{t.sejourVerifie} · {dateCourte(a.created_at, langue)}</p>
                     </div>
                   ))}
                 </div>

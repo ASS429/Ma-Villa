@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\DemandeParticuliere;
 use App\Models\JournalAdmin;
 use App\Models\Logement;
-use App\Models\User;
 use App\Models\Villa;
 use App\Services\Push;
 use App\Services\Telephone;
@@ -144,14 +143,12 @@ class DemandeParticuliereController extends Controller
 
     private function prevenirLAdministration(DemandeParticuliere $demande, Villa $villa): void
     {
-        foreach (User::where('role', 'admin')->get() as $admin) {
-            $this->push->versUtilisateur($admin, [
-                'titre'  => "Demande particulière — {$demande->libelle_type}",
-                'corps'  => "{$demande->nom} · {$villa->nom}".($demande->invites ? " · {$demande->invites} invités" : ''),
-                'url'    => '/admin/demandes-particulieres',
-                'groupe' => "demande-particuliere-{$demande->id}",
-            ]);
-        }
+        $this->push->demandeALEquipe([
+            'titre'  => "Demande particulière — {$demande->libelle_type}",
+            'corps'  => "{$demande->nom} · {$villa->nom}".($demande->invites ? " · {$demande->invites} invités" : ''),
+            'url'    => '/admin/demandes-particulieres',
+            'groupe' => "demande-particuliere-{$demande->id}",
+        ]);
     }
 
     /**

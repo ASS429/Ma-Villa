@@ -13,6 +13,7 @@ use App\Services\FermetureDeCompte;
 use App\Services\Suppression;
 use App\Services\PositionApprochee;
 use App\Services\Recherche;
+use App\Services\Relecture;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -225,6 +226,7 @@ class AdminController extends Controller
          */
         $request->validate([
             'statut' => 'sometimes|in:brouillon,en_attente,validee,rejetee',
+            'modifiees' => 'sometimes|boolean',
             'recherche' => 'sometimes|nullable|string|max:100',
             'par_page' => 'sometimes|integer|min:5|max:100',
         ]);
@@ -233,6 +235,7 @@ class AdminController extends Controller
 
         $villas = Villa::with('proprietaire')
             ->where('statut', $statut)
+            ->when($request->boolean('modifiees'), fn ($q) => $q->whereNotNull('modifiee_apres_validation_le')->with('logements:id,villa_id,nom,description'))
             ->when($request->filled('recherche'), fn ($q) => Recherche::dans($q, ['nom', 'ville'], (string) $request->input('recherche')))
             // `id` départage les annonces importées à la même seconde : voir
             // VillaController::index.
@@ -248,6 +251,12 @@ class AdminController extends Controller
                 $villa->manques = $villa->ceQuiManque();
 
                 return $villa;
+            });
+        }
+
+        if ($request->boolean('modifiees')) {
+            $villas->getCollection()->each(function (Villa $villa) {
+                $villa->makeVisible('modifiee_apres_validation_le')->coordonnees = Relecture::aDesCoordonnees($villa);
             });
         }
 
@@ -328,7 +337,8 @@ class AdminController extends Controller
         ]);
 
         $avant = $villa->statut;
-        $villa->update(['statut' => $donnees['statut']]);
+        // Une décision vaut relecture.
+        $villa->fill(['statut' => $donnees['statut']])->forceFill(['modifiee_apres_validation_le' => null])->save();
 
         // Publiée sans position, elle manquerait à la carte des résultats.
         if ($donnees['statut'] === 'validee' && ($villa->latitude === null || $villa->longitude === null)) {
@@ -365,6 +375,15 @@ class AdminController extends Controller
             // on ne le prévient que d'une vraie mise en ligne.
             $this->prevenirDeLaMiseEnLigne($villa);
         }
+
+        return response()->json($villa);
+    }
+
+    /** L'annonce modifiée a été relue : elle sort de la file jusqu'à la prochaine retouche. */
+    public function marquerRelue(Request $request, Villa $villa): JsonResponse
+    {
+        $villa->forceFill(['modifiee_apres_validation_le' => null])->save();
+        JournalAdmin::consigner($request->user(), 'villa.relue', $villa, $villa->nom, [], $request->ip());
 
         return response()->json($villa);
     }

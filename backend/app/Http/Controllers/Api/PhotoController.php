@@ -8,6 +8,7 @@ use App\Models\Oeuvre;
 use App\Models\Villa;
 use App\Services\MediaHeberge;
 use App\Services\ReductionImage;
+use App\Services\Relecture;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -65,6 +66,8 @@ class PhotoController extends Controller
 
         $created = $villa->photos()->createMany($photos->toArray());
 
+        Relecture::signaler($villa);
+
         return response()->json($created, 201);
     }
 
@@ -85,6 +88,8 @@ class PhotoController extends Controller
         ]);
 
         $created = $logement->photos()->createMany($photos->toArray());
+
+        Relecture::signaler($villa);
 
         return response()->json($created, 201);
     }

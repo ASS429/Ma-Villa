@@ -102,7 +102,8 @@ export function messageErreur(erreur: unknown, repli?: string): string {
   }
 
   const message = (data as { message?: string })?.message
-  if (message && message !== 'Server Error') return message
+  // Laravel répond ces deux-là en anglais, quelle que soit la langue de la page.
+  if (message && message !== 'Server Error' && message !== 'Too Many Attempts.') return message
 
   switch (status) {
     case 401: return m[401]

@@ -45,6 +45,7 @@ class Villa extends Model
             // Posée par `PositionApprochee`, hors `$fillable` : elle dit
             // si la position est celle du quartier, pas celle du logement.
             'position_approximative' => 'boolean',
+            'modifiee_apres_validation_le' => 'datetime',
         ];
     }
 
@@ -53,7 +54,7 @@ class Villa extends Model
      * qui reçoit l'argent. Ils ne se posent que par migration ou par la
      * console. Masqués aussi : le client n'a pas à lire notre part.
      */
-    protected $hidden = ['majoration', 'circuit'];
+    protected $hidden = ['majoration', 'circuit', 'modifiee_apres_validation_le'];
 
     /** Le prix affiché comprend notre part, et l'argent va aux associés. */
     public function passeParLesAssocies(): bool

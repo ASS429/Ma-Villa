@@ -31,7 +31,7 @@ class AvisController extends Controller
         // plateforme : elle ne doit venir que de séjours réellement effectués.
         if (! $this->aSejourne($user->id, $data['villa_id'])) {
             return response()->json([
-                'message' => 'Vous ne pouvez laisser un avis qu\'après un séjour confirmé et terminé dans cette villa.',
+                'message' => 'Un avis se laisse après un séjour réglé et terminé dans cet hébergement.',
             ], 403);
         }
 
@@ -64,6 +64,8 @@ class AvisController extends Controller
         return Reservation::where('user_id', $userId)
             ->where('statut', 'confirmee')
             ->where('date_fin', '<', now()->toDateString())
+            // Réglé, en ligne ou auprès de l'équipe : une demande confirmée entre proches ne vaut pas séjour.
+            ->whereHas('paiement', fn ($p) => $p->abouti()->where('solde', '<=', 0))
             ->whereHas('logement', fn ($q) => $q->where('villa_id', $villaId))
             ->exists();
     }

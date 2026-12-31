@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LogementRequest;
 use App\Models\Logement;
 use App\Models\Villa;
+use App\Services\Relecture;
 use App\Services\Suppression;
 use Illuminate\Http\JsonResponse;
 
@@ -22,6 +23,7 @@ class LogementController extends Controller
     {
         $this->authorize('update', $villa);
         $logement = $villa->logements()->create($request->donnees());
+        Relecture::signaler($villa);
 
         return response()->json($logement, 201);
     }
@@ -37,6 +39,10 @@ class LogementController extends Controller
     {
         $this->authorize('update', $villa);
         $logement->update($request->donnees());
+
+        if ($logement->wasChanged(['nom', 'description'])) {
+            Relecture::signaler($villa);
+        }
 
         return response()->json($logement);
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\DemandeService;
 use App\Models\JournalAdmin;
 use App\Models\User;
+use App\Services\Push;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -305,6 +306,48 @@ class DemandeServiceTest extends TestCase
 
         $this->postJson('/api/demandes-service', $this->demande())->assertStatus(429);
         $this->assertSame(5, DemandeService::count());
+    }
+
+    /** Changer d'adresse ne donne pas des demandes sans fin sous un même numéro. */
+    public function test_un_meme_numero_s_arrete_a_six_demandes_par_jour(): void
+    {
+        $envoyer = fn (int $ip, array $champs) => $this->withServerVariables(['REMOTE_ADDR' => "41.0.0.{$ip}"])
+            ->postJson('/api/demandes-service', $this->demande($champs));
+
+        // Une saisie refusée n'est pas une demande.
+        $envoyer(1, ['telephone' => '77 123 45 67', 'nom' => ''])->assertStatus(422);
+
+        for ($i = 1; $i <= 6; $i++) {
+            $envoyer($i, ['telephone' => $i % 2 ? '77 123 45 67' : '+221 77 123 45 67'])->assertCreated();
+        }
+
+        $this->assertStringContainsString('WhatsApp',
+            $envoyer(7, ['telephone' => '771234567', 'langue' => 'fr'])->assertStatus(429)->json('message'));
+        $envoyer(7, ['telephone' => '78 000 00 00'])->assertCreated();
+
+        $this->travel(25)->hours();
+        $envoyer(8, ['telephone' => '771234567'])->assertCreated();
+    }
+
+    public function test_une_rafale_de_demandes_ne_sature_pas_le_telephone_de_l_equipe(): void
+    {
+        User::factory()->admin()->create();
+        $titres = [];
+        $this->partialMock(Push::class)->shouldReceive('versUtilisateur')
+            ->andReturnUsing(function ($admin, $charge) use (&$titres) {
+                $titres[] = $charge['titre'];
+
+                return 1;
+            });
+
+        for ($i = 1; $i <= 7; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "41.0.0.{$i}"])
+                ->postJson('/api/demandes-service', $this->demande(['telephone' => "77 000 00 0{$i}"]))->assertCreated();
+        }
+
+        $this->assertCount(4, $titres);
+        $this->assertSame('Plusieurs demandes à la suite', $titres[3]);
+        $this->assertSame(7, DemandeService::count());
     }
 
     /* ── La console ──────────────────────────────────────────────── */

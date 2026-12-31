@@ -90,17 +90,17 @@ Route::post('/commandes', [CommandeController::class, 'store'])->middleware('thr
 // compte pour un chauffeur —, d'où un débit plus serré que les écritures
 // authentifiées.
 Route::get('/prestations', [DemandeServiceController::class, 'catalogue'])->middleware('throttle:lecture');
-Route::post('/demandes-service', [DemandeServiceController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/demandes-service', [DemandeServiceController::class, 'store'])->middleware('throttle:demande');
 
 // Devis : établi en ligne depuis une fiche, sans compte (une entreprise le
 // demande pour payer), puis téléchargé par un lien qui porte sa clé.
-Route::post('/devis', [DevisController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/devis', [DevisController::class, 'store'])->middleware('throttle:demande');
 Route::get('/devis/{numero}/pdf', [DevisController::class, 'pdf'])->middleware('throttle:30,1');
 Route::get('/reglements/{numero}/pdf', [ReglementController::class, 'pdf'])->middleware('throttle:30,1');
 
 // Événement, groupe, séminaire, long séjour : ce qu'une réservation ne sait pas dire.
-Route::post('/demandes-particulieres', [DemandeParticuliereController::class, 'store'])->middleware('throttle:5,1');
-Route::post('/demandes-particulieres/rappel', [DemandeParticuliereController::class, 'rappel'])->middleware('throttle:5,1');
+Route::post('/demandes-particulieres', [DemandeParticuliereController::class, 'store'])->middleware('throttle:demande');
+Route::post('/demandes-particulieres/rappel', [DemandeParticuliereController::class, 'rappel'])->middleware('throttle:demande');
 
 // Protégées
 //
@@ -210,6 +210,7 @@ Route::middleware(['auth:sanctum', 'throttle:compte'])->group(function () {
         Route::get('/villas', [AdminController::class, 'villas']);
         Route::patch('/villas/{villa}/statut', [AdminController::class, 'validerVilla']);
         Route::patch('/villas/{villa}/vedette', [AdminController::class, 'toggleVedette']);
+        Route::patch('/villas/{villa}/relue', [AdminController::class, 'marquerRelue']);
         Route::get('/utilisateurs', [AdminController::class, 'utilisateurs']);
         Route::get('/utilisateurs/{user}/fiche', [FicheUtilisateurController::class, 'show']);
         Route::get('/utilisateurs/{user}/documents/{type}', [FicheUtilisateurController::class, 'document'])->middleware('throttle:20,1');

@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\Tarif;
 use App\Models\Villa;
 use App\Services\Commission;
+use App\Services\Relecture;
 use App\Services\Suppression;
 use App\Services\Ville;
 use Illuminate\Database\Eloquent\Builder;
@@ -506,6 +507,10 @@ class VillaController extends Controller
             $villa->position_approximative = false;
         }
         $villa->save();
+
+        if ($villa->wasChanged(['nom', 'description', 'adresse'])) {
+            Relecture::signaler($villa);
+        }
 
         return response()->json($villa);
     }

@@ -11,7 +11,6 @@ use App\Models\Logement;
 use App\Models\Reglement;
 use App\Models\Reservation;
 use App\Models\Tarif;
-use App\Models\User;
 use App\Services\DocumentPdf;
 use App\Services\MontantEnLettres;
 use App\Services\PrixSejour;
@@ -564,13 +563,11 @@ class DevisController extends Controller
     {
         $total = number_format($devis->total, 0, ',', "\u{00A0}");
 
-        foreach (User::where('role', 'admin')->get() as $admin) {
-            $this->push->versUtilisateur($admin, [
-                'titre'  => "Devis demandé en ligne — {$devis->numero}",
-                'corps'  => "{$devis->client_nom} · {$devis->titre} · {$total} FCFA",
-                'url'    => '/admin/devis',
-                'groupe' => "devis-{$devis->id}",
-            ]);
-        }
+        $this->push->demandeALEquipe([
+            'titre'  => "Devis demandé en ligne — {$devis->numero}",
+            'corps'  => "{$devis->client_nom} · {$devis->titre} · {$total} FCFA",
+            'url'    => '/admin/devis',
+            'groupe' => "devis-{$devis->id}",
+        ]);
     }
 }

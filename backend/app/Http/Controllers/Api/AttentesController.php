@@ -14,6 +14,7 @@ use App\Models\Reversement;
 use App\Models\Temoin;
 use App\Models\TentativeDePaiement;
 use App\Models\Villa;
+use App\Services\Relecture;
 use App\Services\Sauvegarde;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -66,6 +67,7 @@ class AttentesController extends Controller
             $this->demandesParticulieres(),
             $this->devisEnLigne(),
             $this->annoncesAValider(),
+            $this->annoncesModifiees(),
             $this->brouillonsBloques(),
             $this->annulationsDemandees(),
             $this->soldesAttendus(),
@@ -300,6 +302,40 @@ class AttentesController extends Controller
                 : "Tant qu'elles ne sont pas validées, elles n'existent pour personne.",
             'lien'         => '/admin/villas',
             'libelle_lien' => 'Examiner',
+        ];
+    }
+
+    /**
+     * Des annonces en ligne dont le texte ou les photos ont changé. Celles qui donnent un
+     * numéro ou un lien passent en tête : le client réserverait sans nous.
+     */
+    private function annoncesModifiees(): ?array
+    {
+        $modifiees = Villa::where('statut', 'validee')->whereNotNull('modifiee_apres_validation_le')
+            ->with('logements:id,villa_id,nom,description')
+            ->get(['id', 'nom', 'description', 'adresse']);
+
+        if ($modifiees->isEmpty()) {
+            return null;
+        }
+
+        $compte = $modifiees->count();
+        $avec = $modifiees->filter(fn (Villa $v) => Relecture::aDesCoordonnees($v))->count();
+
+        return [
+            'cle'          => 'annonces_modifiees',
+            'gravite'      => $avec > 0 ? 'urgent' : 'calme',
+            'compte'       => $compte,
+            'titre'        => $compte === 1
+                ? 'Une annonce en ligne est à relire'
+                : "{$compte} annonces en ligne sont à relire",
+            'detail'       => match (true) {
+                $avec === 0 => 'Leur propriétaire a changé le texte ou les photos depuis votre validation.',
+                $avec === 1 => 'Une annonce donne un numéro, un lien ou invite à appeler : le client peut réserver sans PasseTemps.',
+                default     => "{$avec} annonces donnent un numéro, un lien ou invitent à appeler : le client peut réserver sans PasseTemps.",
+            },
+            'lien'         => '/admin/villas?statut=modifiees',
+            'libelle_lien' => 'Relire',
         ];
     }
 

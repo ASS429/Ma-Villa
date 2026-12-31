@@ -6,6 +6,7 @@ use App\Models\AbonnementPush;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
@@ -53,6 +54,35 @@ class Push
             AbonnementPush::where('user_id', $utilisateur->id)->get(),
             $charge
         );
+    }
+
+    /**
+     * Une demande arrivée par un formulaire public. À la quatrième en dix minutes, une
+     * seule alerte annonce la série, puis plus rien : « Ce qui attend » les garde toutes,
+     * et le téléphone de l'équipe reste utilisable.
+     *
+     * @param  array<string, mixed>  $charge
+     */
+    public function demandeALEquipe(array $charge): void
+    {
+        $rang = RateLimiter::hit('demandes-publiques', 600);
+
+        if ($rang > 4) {
+            return;
+        }
+
+        if ($rang === 4) {
+            $charge = [
+                'titre'  => 'Plusieurs demandes à la suite',
+                'corps'  => 'Elles sont toutes dans « Ce qui attend ».',
+                'url'    => '/admin',
+                'groupe' => 'demandes-en-serie',
+            ];
+        }
+
+        foreach (User::where('role', 'admin')->get() as $admin) {
+            $this->versUtilisateur($admin, $charge);
+        }
     }
 
     /**
