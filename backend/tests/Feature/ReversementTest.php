@@ -73,6 +73,52 @@ class ReversementTest extends TestCase
         return $paiement->refresh();
     }
 
+    /* ── Une annulation demandée gèle le dossier ─────────────────── */
+
+    /**
+     * Le client a payé, puis demandé l'annulation : personne n'a encore dit à
+     * qui revient l'argent. Le verser pendant ce temps, c'est devoir le
+     * réclamer si la décision est de rembourser.
+     */
+    public function test_une_annulation_en_attente_gele_le_versement(): void
+    {
+        $paiement = $this->sejourPaye(100000, termine: true);
+        $paiement->reservation->update(['annulation_demandee_le' => now()->subDay(), 'annulation_motif' => 'Vol annulé']);
+        $admin = User::factory()->admin()->create();
+
+        $this->assertSame(0, Paiement::query()->exigible()->count());
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/reversements', [
+            'user_id' => $this->proprietaire->id, 'methode' => 'wave',
+        ])->assertStatus(422);
+        $this->assertNull($paiement->fresh()->reversement_id);
+
+        // Le propriétaire le voit, sans montant promis.
+        $this->actingAs($this->proprietaire, 'sanctum')->getJson('/api/proprietaire/revenus')
+            ->assertOk()
+            ->assertJsonPath('du', 0)
+            ->assertJsonPath('a_venir', 0)
+            ->assertJsonPath('lignes.0.etat', 'decision');
+
+        // L'argent est toujours chez nous : la console le compte.
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/attentes')
+            ->assertOk()
+            ->assertJsonPath('fonds.exigible', 0)
+            ->assertJsonPath('fonds.en_decision', 88000)
+            ->assertJsonPath('fonds.detenus', 88000);
+    }
+
+    /** La demande tranchée — ici, le séjour est maintenu — rend la part exigible. */
+    public function test_la_decision_prise_degele_le_versement(): void
+    {
+        $paiement = $this->sejourPaye(100000, termine: true);
+        $paiement->reservation->update(['annulation_demandee_le' => now()->subDay()]);
+        $this->assertSame(0, Paiement::query()->exigible()->count());
+
+        $paiement->reservation->update(['annulation_demandee_le' => null]);
+        $this->assertSame(1, Paiement::query()->exigible()->count());
+    }
+
     /* ── Ce qui est dû, et quand ─────────────────────────────────── */
 
     /**
@@ -297,11 +343,11 @@ class ReversementTest extends TestCase
     }
 
     /**
-     * La trace survit à la suppression du bénéficiaire : le nom est recopié,
-     * pas seulement relié. Une écriture comptable qui disparaît avec son
-     * destinataire ne prouve rien le jour d'un litige.
+     * Un propriétaire versé ne s'efface plus : la base refuse, puisque ses
+     * réservations payées partiraient avec lui. Et le nom est recopié sur le
+     * versement, pas seulement relié — un compte fermé reste lisible.
      */
-    public function test_le_versement_survit_a_la_suppression_du_beneficiaire(): void
+    public function test_un_beneficiaire_verse_ne_s_efface_pas(): void
     {
         $this->sejourPaye(100000, termine: true);
         $admin = User::factory()->admin()->create();
@@ -311,11 +357,14 @@ class ReversementTest extends TestCase
         ])->assertStatus(201);
 
         $nom = $this->proprietaire->name;
-        $this->proprietaire->delete();
+        try {
+            \Illuminate\Support\Facades\DB::transaction(fn () => $this->proprietaire->delete());
+            $this->fail('Effacer ce compte aurait emporté un séjour payé.');
+        } catch (\Illuminate\Database\QueryException) {
+        }
 
         $reversement = Reversement::first();
-        $this->assertNotNull($reversement, 'Le versement ne doit pas partir avec son bénéficiaire.');
-        $this->assertNull($reversement->user_id);
+        $this->assertSame($this->proprietaire->id, $reversement->user_id);
         $this->assertSame($nom, $reversement->beneficiaire_nom);
         $this->assertSame('88000.00', $reversement->montant);
     }

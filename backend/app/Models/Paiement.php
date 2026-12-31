@@ -100,6 +100,7 @@ class Paiement extends Model
             ->where('circuit', 'direct')
             ->whereNull('reversement_id')
             ->where('solde', '<=', 0)
+            ->sansAnnulationEnAttente()
             ->sejourMaintenuOuPartRestante()
             ->whereHas('reservation', fn (Builder $q) => $q
                 ->whereDate('date_fin', '<=', now()->toDateString()));
@@ -120,6 +121,26 @@ class Paiement extends Model
     }
 
     /**
+     * Le client a demandé l'annulation et personne n'a encore tranché : le dossier
+     * est gelé. Verser au propriétaire, ou transmettre aux associés, avant de savoir
+     * à qui revient l'argent, c'est devoir aller le réclamer si l'on rembourse.
+     */
+    public function scopeSansAnnulationEnAttente(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('reservation',
+            fn (Builder $r) => $r->whereNotNull('annulation_demandee_le'));
+    }
+
+    /** Ce gel, vu de l'autre côté : la part que la décision attribuera. */
+    public function scopeEnDecision(Builder $query): Builder
+    {
+        return $query->abouti()
+            ->where('circuit', 'direct')
+            ->whereNull('reversement_id')
+            ->whereHas('reservation', fn (Builder $r) => $r->whereNotNull('annulation_demandee_le'));
+    }
+
+    /**
      * Séjour terminé, mais le client n'a pas tout payé : la part reçue reste chez nous,
      * ni à venir ni exigible, jusqu'au solde ou à la clôture du dossier.
      */
@@ -129,6 +150,7 @@ class Paiement extends Model
             ->where('circuit', 'direct')
             ->whereNull('reversement_id')
             ->where('solde', '>', 0)
+            ->sansAnnulationEnAttente()
             ->whereHas('reservation', fn (Builder $q) => $q
                 ->where('statut', '!=', 'annulee')
                 ->whereDate('date_fin', '<=', now()->toDateString()));
@@ -149,6 +171,7 @@ class Paiement extends Model
         return $query->abouti()
             ->where('circuit', 'direct')
             ->whereNull('reversement_id')
+            ->sansAnnulationEnAttente()
             ->sejourMaintenuOuPartRestante()
             ->whereHas('reservation', fn (Builder $q) => $q
                 ->whereDate('date_fin', '>', now()->toDateString()));
@@ -196,6 +219,7 @@ class Paiement extends Model
             ->where('circuit', 'associe')
             ->whereNull('transmis_le')
             ->where('solde', '<=', 0)
+            ->sansAnnulationEnAttente()
             ->where(fn (Builder $p) => $p
                 ->whereHas('reservation', fn (Builder $r) => $r->where('statut', '!=', 'annulee'))
                 ->orWhere(fn (Builder $s) => $s

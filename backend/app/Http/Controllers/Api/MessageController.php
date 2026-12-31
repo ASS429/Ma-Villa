@@ -36,10 +36,18 @@ class MessageController extends Controller
         $this->authorize('view', $reservation);
         $moi = $request->user();
 
-        $reservation->messages()
-            ->whereNull('lu_le')
-            ->where('user_id', '!=', $moi->id)
-            ->update(['lu_le' => now()]);
+        // Seulement pour les deux parties : l'équipe qui ouvre un fil pour
+        // arbitrer éteignait la pastille du client et du propriétaire, qui ne
+        // savaient plus qu'un message les attendait.
+        $estPartie = $moi->id === $reservation->user_id
+            || $moi->id === $reservation->logement?->villa?->user_id;
+
+        if ($estPartie) {
+            $reservation->messages()
+                ->whereNull('lu_le')
+                ->where('user_id', '!=', $moi->id)
+                ->update(['lu_le' => now()]);
+        }
 
         return response()->json(
             $reservation->messages()->with('auteur:id,name,role')->get()

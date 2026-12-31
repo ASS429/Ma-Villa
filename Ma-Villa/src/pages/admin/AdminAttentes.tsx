@@ -28,6 +28,7 @@ interface Fonds {
   exigible: number
   a_venir: number
   retenu?: number
+  en_decision?: number
   detenus: number
   non_versable: number
   automatique: boolean
@@ -154,6 +155,12 @@ export default function AdminAttentes() {
               <div>
                 <dt>Solde attendu</dt>
                 <dd>{fcfaCourt(fonds.retenu ?? 0)}</dd>
+              </div>
+            )}
+            {(fonds.en_decision ?? 0) > 0 && (
+              <div>
+                <dt>Annulation à trancher</dt>
+                <dd>{fcfaCourt(fonds.en_decision ?? 0)}</dd>
               </div>
             )}
           </dl>

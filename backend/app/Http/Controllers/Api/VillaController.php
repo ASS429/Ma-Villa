@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\Tarif;
 use App\Models\Villa;
 use App\Services\Commission;
+use App\Services\Suppression;
 use App\Services\Ville;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -428,7 +429,10 @@ class VillaController extends Controller
         }
 
         $villa->load([
-                  'logements.tarifs', 'photos', 'avis.client',
+                  'logements.tarifs', 'photos',
+                  // Par colonnes : la relation entière servait au public
+                  // l'adresse et le numéro de chaque auteur d'avis.
+                  'avis.client:id,name,avatar',
                   // Le propriétaire est réduit à ce qu'un visiteur a besoin de
                   // savoir : qui loue. Sans cette restriction, la relation
                   // partait entière — email et téléphone personnel compris,
@@ -447,6 +451,8 @@ class VillaController extends Controller
         // Le client le reçoit une fois sa réservation confirmée, par email et
         // sur sa fiche de réservation ; d'ici là, la messagerie sert à poser
         // ses questions.
+        $villa->avis->each->masquerLeNomComplet();
+
         if (! $this->peutPrevisualiser($request, $villa)) {
             $villa->makeHidden('telephone');
         }
@@ -506,16 +512,17 @@ class VillaController extends Controller
     {
         $this->authorize('delete', $villa);
 
-        // La suppression emporte logements, réservations et paiements : l'argent reçu sur
-        // cette annonce disparaîtrait de ce qu'on doit au propriétaire ou au client.
-        if (\App\Models\Paiement::where('statut', 'reussi')
-            ->whereHas('reservation.logement', fn ($q) => $q->where('villa_id', $villa->id))->exists()) {
+        // Ce qu'on doit au propriétaire ou au client se lit sur les réservations
+        // de cette annonce : elles ne disparaissent pas avec elle.
+        if ($obstacle = Suppression::obstacle(Suppression::deLAnnonce($villa))) {
             return response()->json([
-                'message' => 'Cette annonce a des réservations payées : elle ne se supprime pas. Retirez-la plutôt de la vente.',
+                'message' => $obstacle === Suppression::ARGENT
+                    ? 'Cette annonce a des réservations payées : elle ne se supprime pas. Retirez-la plutôt de la vente.'
+                    : 'Un séjour est prévu ou demandé sur cette annonce : répondez-y avant de la supprimer.',
             ], 409);
         }
 
-        $villa->delete();
+        Suppression::annonce($villa);
 
         return response()->json(['message' => 'Villa supprimée.']);
     }

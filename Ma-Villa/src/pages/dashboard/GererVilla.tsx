@@ -301,8 +301,13 @@ export default function GererVilla() {
   }
 
   const deleteTarif = async (logementId: number, tarifId: number) => {
-    await api.delete(`/logements/${logementId}/tarifs/${tarifId}`)
-    fetchVilla()
+    try {
+      await api.delete(`/logements/${logementId}/tarifs/${tarifId}`)
+      fetchVilla()
+    } catch (err) {
+      // Un prix auquel on a déjà réservé reste : le serveur dit quoi faire.
+      toast.erreur(messageErreur(err, 'Le tarif n’a pas pu être supprimé.'))
+    }
   }
 
   const startEditLogement = (logement: Logement) => {

@@ -296,7 +296,7 @@ final class Pilotage
             $etat('clients', 'Comptes clients', 'nombre', $d['comptes']->where('role', 'client')->count()),
             $etat('devis_ouverts', 'Devis en cours de validité', 'fcfa', (int) $ouverts->sum('total'), "{$ouverts->count()} devis sans réponse du client."),
             $etat('du_proprietaires', 'Dû aux propriétaires', 'fcfa', (int) Paiement::query()->exigible()->sum('montant_proprietaire'), 'Séjours terminés et soldés, pas encore reversés.'),
-            $etat('detenu', 'Détenu pour les propriétaires', 'fcfa', (int) (Paiement::query()->exigible()->sum('montant_proprietaire') + Paiement::query()->aVenir()->sum('montant_proprietaire') + Paiement::query()->retenuFauteDeSolde()->sum('montant_proprietaire')), 'Leur part de l’argent reçu : dû, à venir ou retenu en attendant un solde.'),
+            $etat('detenu', 'Détenu pour les propriétaires', 'fcfa', (int) (Paiement::query()->exigible()->sum('montant_proprietaire') + Paiement::query()->aVenir()->sum('montant_proprietaire') + Paiement::query()->retenuFauteDeSolde()->sum('montant_proprietaire') + Paiement::query()->enDecision()->sum('montant_proprietaire')), 'Leur part de l’argent reçu : dû, à venir, ou retenu en attendant un solde ou une décision d’annulation.'),
             $etat('a_encaisser', 'Reste à encaisser', 'fcfa', (int) Paiement::query()->soldeOuvert()->sum('solde'), 'Soldes des dossiers où un acompte a été reçu.'),
         ];
     }

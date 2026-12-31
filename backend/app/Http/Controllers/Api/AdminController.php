@@ -9,6 +9,8 @@ use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Villa;
+use App\Services\FermetureDeCompte;
+use App\Services\Suppression;
 use App\Services\PositionApprochee;
 use App\Services\Recherche;
 use Illuminate\Http\JsonResponse;
@@ -457,6 +459,17 @@ class AdminController extends Controller
             ], 422);
         }
 
+        // De l'argent est passé par ce compte, ou un séjour l'attend : ses
+        // écritures se gardent. L'écran propose alors de le fermer.
+        if ($obstacle = Suppression::obstacle(Suppression::duCompte($user))) {
+            return response()->json([
+                'message' => $obstacle === Suppression::ARGENT
+                    ? 'De l’argent est enregistré sur ce compte : il ne se supprime pas. Fermez-le plutôt.'
+                    : 'Un séjour est prévu sur ce compte : il ne se supprime pas. Annulez-le d’abord.',
+                'a_fermer' => $obstacle === Suppression::ARGENT,
+            ], 409);
+        }
+
         // Consigné avant la suppression : après, le nom et l'adresse ont
         // disparu, et la trace ne dirait plus qui a été fermé.
         JournalAdmin::consigner(
@@ -468,9 +481,47 @@ class AdminController extends Controller
             $request->ip(),
         );
 
-        $user->delete();
+        Suppression::compte($user);
 
         return response()->json(['message' => 'Utilisateur supprimé.']);
+    }
+
+    /**
+     * Ferme un compte sans effacer ses écritures : plus personne n'y entre,
+     * ses annonces quittent la vente, l'argent enregistré reste lisible.
+     */
+    public function fermerUtilisateur(Request $request, User $user): JsonResponse
+    {
+        if ($user->role === 'admin') {
+            return response()->json(['message' => 'Un compte administrateur ne se ferme pas depuis cet écran.'], 422);
+        }
+
+        if (FermetureDeCompte::estFerme($user)) {
+            return response()->json(['message' => 'Ce compte est déjà fermé.'], 409);
+        }
+
+        if (($du = FermetureDeCompte::resteDu($user)) > 0) {
+            return response()->json([
+                'message' => 'Il reste '.number_format($du, 0, ',', ' ').' FCFA à verser à ce propriétaire : versez-les avant de fermer son compte.',
+            ], 409);
+        }
+
+        if (FermetureDeCompte::sejoursAVenir($user)) {
+            return response()->json(['message' => 'Un séjour est prévu sur ce compte : attendez sa fin, ou annulez-le.'], 409);
+        }
+
+        JournalAdmin::consigner(
+            $request->user(),
+            'compte.ferme',
+            $user,
+            $user->name,
+            ['email' => $user->email, 'role' => $user->role],
+            $request->ip(),
+        );
+
+        FermetureDeCompte::fermer($user);
+
+        return response()->json(['message' => 'Compte fermé. Ses paiements et ses reçus sont gardés.']);
     }
 
     public function supprimerAvis(Request $request, Avis $avi): JsonResponse

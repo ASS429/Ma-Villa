@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
@@ -49,6 +50,25 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $requete) => $requete->is('api/*') || $requete->expectsJson()
         );
+
+        // Le dernier filet des écritures : une clé étrangère qui refuse une
+        // suppression (PostgreSQL 23503, SQLite 23000) n'est pas une panne. Les
+        // contrôleurs disent pourquoi avant d'en arriver là ; ici, un chemin
+        // oublié rend un refus lisible au lieu d'une erreur 500.
+        $exceptions->render(function (QueryException $e, Request $requete) {
+            $refusee = $e->getCode() === '23503'
+                || str_contains($e->getMessage(), 'FOREIGN KEY constraint failed');
+
+            if (! $requete->is('api/*') || ! $requete->isMethod('delete') || ! $refusee) {
+                return null;
+            }
+
+            report($e);
+
+            return response()->json([
+                'message' => 'Des réservations ou des paiements en dépendent : cet élément ne se supprime pas.',
+            ], 409);
+        });
 
         // « Unauthenticated. » est juste, mais ne dit pas quoi faire — et
         // l'erreur la plus courante n'est pas une session expirée : c'est une

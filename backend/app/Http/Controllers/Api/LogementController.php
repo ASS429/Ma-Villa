@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LogementRequest;
 use App\Models\Logement;
 use App\Models\Villa;
+use App\Services\Suppression;
 use Illuminate\Http\JsonResponse;
 
 class LogementController extends Controller
@@ -52,15 +53,15 @@ class LogementController extends Controller
     {
         $this->authorize('update', $villa);
 
-        // La suppression emporte réservations et paiements : l'argent reçu sur ce logement
-        // disparaîtrait de ce qu'on doit au propriétaire ou au client.
-        if ($logement->reservations()->whereHas('paiement', fn ($q) => $q->where('statut', 'reussi'))->exists()) {
+        if ($obstacle = Suppression::obstacle($logement->reservations()->getQuery())) {
             return response()->json([
-                'message' => 'Ce logement a des réservations payées : il ne se supprime pas. Rendez-le indisponible.',
+                'message' => $obstacle === Suppression::ARGENT
+                    ? 'Ce logement a des réservations payées : il ne se supprime pas. Rendez-le indisponible.'
+                    : 'Un séjour est prévu ou demandé dans ce logement : répondez-y avant de le supprimer.',
             ], 409);
         }
 
-        $logement->delete();
+        Suppression::logement($logement);
 
         return response()->json(['message' => 'Logement supprimé.']);
     }

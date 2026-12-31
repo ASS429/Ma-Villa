@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AxiosError } from 'axios'
 import { Link } from 'react-router-dom'
 import { Search, Trash2, Users, ShieldCheck, ArrowRightLeft } from 'lucide-react'
 import api from '../../services/api'
@@ -52,6 +53,7 @@ export default function AdminUtilisateurs() {
   const [terme, setTerme] = useState('')
   const [page, setPage] = useState(1)
   const [aSupprimer, setASupprimer] = useState<Utilisateur | null>(null)
+  const [aFermer, setAFermer] = useState<Utilisateur | null>(null)
 
   useEffect(() => {
     const t = setTimeout(() => { setTerme(recherche); setPage(1) }, 350)
@@ -75,11 +77,26 @@ export default function AdminUtilisateurs() {
       toast.succes(`Compte de ${u.name} supprimé.`)
       reessayer()
     } catch (err) {
+      // De l'argent est enregistré sur ce compte : il ne s'efface pas, il se
+      // ferme. On propose l'autre geste au lieu de laisser devant un refus.
+      if (err instanceof AxiosError && err.response?.data?.a_fermer) setAFermer(u)
       // Le serveur refuse la suppression d'un administrateur : le message
       // qu'il renvoie explique pourquoi, il faut le montrer tel quel.
-      toast.erreur(messageErreur(err, "Le compte n'a pas pu être supprimé."))
+      else toast.erreur(messageErreur(err, "Le compte n'a pas pu être supprimé."))
     } finally {
       setASupprimer(null)
+    }
+  }
+
+  const fermer = async (u: Utilisateur) => {
+    try {
+      const r = await api.post(`/admin/utilisateurs/${u.id}/fermer`)
+      toast.succes(r.data?.message ?? 'Compte fermé.')
+      reessayer()
+    } catch (err) {
+      toast.erreur(messageErreur(err, "Le compte n'a pas pu être fermé."))
+    } finally {
+      setAFermer(null)
     }
   }
 
@@ -107,12 +124,23 @@ export default function AdminUtilisateurs() {
           detail={
             (aSupprimer.villas_count ?? 0) > 0
               ? `Ce propriétaire a ${aSupprimer.villas_count} annonce(s). Elles seront supprimées avec son compte, et cette action est irréversible.`
-              : 'Cette action est irréversible. Ses réservations et ses avis seront supprimés.'
+              : 'Cette action est irréversible. Ses demandes et ses avis seront supprimés.'
           }
           confirmLabel="Supprimer"
           danger
           onConfirm={() => supprimer(aSupprimer)}
           onCancel={() => setASupprimer(null)}
+        />
+      )}
+
+      {aFermer && (
+        <ConfirmModal
+          message={`Fermer le compte de ${aFermer.name} ?`}
+          detail="De l’argent est enregistré sur ce compte : ses paiements et ses reçus se gardent. Le fermer coupe l’accès, efface son adresse et son numéro, et retire ses annonces de la vente. C’est définitif."
+          confirmLabel="Fermer le compte"
+          danger
+          onConfirm={() => fermer(aFermer)}
+          onCancel={() => setAFermer(null)}
         />
       )}
 

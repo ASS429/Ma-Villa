@@ -40,7 +40,7 @@ class AvisController extends Controller
             ['note' => $data['note'], 'commentaire' => $data['commentaire'] ?? null]
         );
 
-        return response()->json($avis->load('client'), 201);
+        return response()->json($avis->load('client:id,name,avatar'), 201);
     }
 
     /**

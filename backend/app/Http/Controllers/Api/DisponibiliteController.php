@@ -31,8 +31,8 @@ class DisponibiliteController extends Controller
         // Le motif est une note du propriétaire pour lui-même (« loué sur
         // Airbnb à M. X ») : la route est publique, il ne sort que pour lui et
         // pour l'admin.
-        if (! $utilisateur?->can('update', $logement->villa)) {
-            $plages->each->makeHidden('motif');
+        if ($utilisateur?->can('update', $logement->villa)) {
+            $plages->each->makeVisible('motif');
         }
 
         return response()->json($plages);
@@ -51,7 +51,7 @@ class DisponibiliteController extends Controller
             ->chevauchant($dispo->date_debut->toDateString(), $dispo->date_fin->toDateString())
             ->count();
 
-        return response()->json($dispo->toArray() + ['reservations_concernees' => $reservations], 201);
+        return response()->json($dispo->makeVisible('motif')->toArray() + ['reservations_concernees' => $reservations], 201);
     }
 
     public function destroy(Logement $logement, int $disponibilite): JsonResponse

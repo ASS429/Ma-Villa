@@ -205,6 +205,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/utilisateurs/{user}/fiche', [FicheUtilisateurController::class, 'show']);
         Route::get('/utilisateurs/{user}/documents/{type}', [FicheUtilisateurController::class, 'document'])->middleware('throttle:20,1');
         Route::delete('/utilisateurs/{user}', [AdminController::class, 'supprimerUtilisateur']);
+        Route::post('/utilisateurs/{user}/fermer', [AdminController::class, 'fermerUtilisateur'])->middleware('throttle:20,1');
         Route::get('/avis', [AdminController::class, 'avis']);
         Route::delete('/avis/{avi}', [AdminController::class, 'supprimerAvis']);
 

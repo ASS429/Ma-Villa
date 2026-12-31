@@ -35,6 +35,7 @@ interface Attentes {
     exigible: number
     a_venir: number
     retenu?: number
+    en_decision?: number
     detenus: number
     non_versable: number
     automatique: boolean
@@ -195,6 +196,7 @@ export default function AdminDashboard() {
               <p className="verdict-detail">
                 {fcfa(fonds.exigible)} exigibles · {fcfa(fonds.a_venir)} sur des séjours en cours
                 {(fonds.retenu ?? 0) > 0 && <> · {fcfa(fonds.retenu ?? 0)} en attente d’un solde client</>}
+                {(fonds.en_decision ?? 0) > 0 && <> · {fcfa(fonds.en_decision ?? 0)} à trancher (annulation demandée)</>}
               </p>
             )}
           </div>

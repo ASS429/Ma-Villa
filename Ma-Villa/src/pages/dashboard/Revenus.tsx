@@ -16,7 +16,7 @@ interface Ligne {
   montant_client: number
   commission: number
   montant_proprietaire: number
-  etat: 'du' | 'a_venir' | 'verse' | 'annule' | 'solde' | 'part_a_venir'
+  etat: 'du' | 'a_venir' | 'verse' | 'annule' | 'solde' | 'part_a_venir' | 'decision'
 }
 
 type StatutVersement = 'manuel' | 'en_cours' | 'reussi' | 'echoue'
@@ -56,6 +56,7 @@ const ETAT: Record<Ligne['etat'], { label: string; ton: 'warning' | 'success' | 
   a_venir: { label: 'Séjour à venir', ton: 'neutre' },
   solde:   { label: 'Solde du client attendu', ton: 'neutre' },
   part_a_venir: { label: 'Annulée, votre part reste due', ton: 'neutre' },
+  decision: { label: 'Annulation demandée, décision en cours', ton: 'neutre' },
   verse:   { label: 'Versé',      ton: 'success' },
   annule:  { label: 'Annulée',    ton: 'danger' },
 }

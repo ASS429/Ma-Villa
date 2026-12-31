@@ -217,6 +217,17 @@ class CircuitDesAssociesTest extends TestCase
             ->assertStatus(409);
     }
 
+    public function test_une_annulation_en_attente_gele_la_transmission(): void
+    {
+        $paiement = $this->paye($this->reservation($this->annonce(50000)));
+        $paiement->reservation->update(['annulation_demandee_le' => now()]);
+
+        $this->assertSame(0, Paiement::query()->aTransmettre()->count());
+        $this->actingAs($this->admin, 'sanctum')
+            ->patchJson("/api/admin/paiements/{$paiement->id}/transmission", ['montant' => 55000])
+            ->assertStatus(409);
+    }
+
     public function test_un_paiement_direct_ne_se_transmet_pas(): void
     {
         $paiement = $this->paye($this->reservation($this->annonce(50000, associes: false)));

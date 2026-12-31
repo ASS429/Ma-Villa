@@ -14,6 +14,21 @@ class Avis extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * « Fatou D. » plutôt que « Fatou Diop » : un avis signé d'un nom entier
+     * dit au monde où cette personne a dormi, et quand.
+     */
+    public function masquerLeNomComplet(): void
+    {
+        if (! $this->client) {
+            return;
+        }
+
+        $mots = preg_split('/\s+/u', trim((string) $this->client->name)) ?: [];
+        $initiale = count($mots) > 1 ? ' '.mb_strtoupper(mb_substr(end($mots), 0, 1)).'.' : '';
+        $this->client->setAttribute('name', ($mots[0] ?? '').$initiale);
+    }
+
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);

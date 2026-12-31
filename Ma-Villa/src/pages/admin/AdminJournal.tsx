@@ -34,6 +34,8 @@ const ACTIONS: Record<string, { libelle: string; Icone: typeof CheckCircle2; ton
   'villa.mise_en_vedette': { libelle: 'Mise en vedette', Icone: Star, ton: 'var(--gold)' },
   'villa.retiree_vedette': { libelle: 'Retirée de la vedette', Icone: StarOff, ton: 'var(--text-3)' },
   'compte.supprime': { libelle: 'Compte supprimé', Icone: UserX, ton: 'var(--danger)' },
+  'compte.ferme': { libelle: 'Compte fermé', Icone: UserX, ton: 'var(--danger)' },
+  'admin.connexion': { libelle: 'Connexion', Icone: LogIn, ton: 'var(--text-3)' },
   'avis.supprime': { libelle: 'Avis supprimé', Icone: MessageSquareX, ton: 'var(--danger)' },
   'associes.transmission': { libelle: 'Transmis aux associés', Icone: HandCoins, ton: 'var(--success)' },
   'villas.transferees': { libelle: 'Annonces rattachées', Icone: ArrowRightLeft, ton: 'var(--text-2)' },

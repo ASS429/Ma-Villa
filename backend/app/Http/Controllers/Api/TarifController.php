@@ -45,6 +45,16 @@ class TarifController extends Controller
         if ($refus = $this->prixTenusParLesAssocies($logement)) {
             return $refus;
         }
+
+        // Une réservation garde la formule à laquelle elle a été faite : la
+        // supprimer effaçait la réservation, et son paiement avec elle.
+        if ($tarif->reservations()->exists()) {
+            return response()->json([
+                'message' => 'Des réservations ont été faites à ce prix : il ne se supprime pas. '
+                           .'Modifiez-le, ou créez-en un autre.',
+            ], 409);
+        }
+
         $tarif->delete();
 
         return response()->json(['message' => 'Tarif supprimé.']);

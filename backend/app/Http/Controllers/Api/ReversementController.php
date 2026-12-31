@@ -59,7 +59,7 @@ class ReversementController extends Controller
             ->pourProprietaire($moi->id)
             ->abouti()
             ->with([
-                'reservation:id,logement_id,date_debut,date_fin,statut',
+                'reservation:id,logement_id,date_debut,date_fin,statut,annulation_demandee_le',
                 'reservation.logement:id,villa_id,nom',
                 'reservation.logement.villa:id,nom',
             ])
@@ -417,15 +417,22 @@ class ReversementController extends Controller
             return 'verse';
         }
 
+        if ($paiement->reservation?->annulation_demandee_le !== null) {
+            return 'decision';
+        }
+
+        // La date de fin se compare en jours : le jour du départ, la part est due.
+        $fin = $paiement->reservation?->date_fin?->toDateString();
+
         if ($paiement->reservation?->statut === 'annulee') {
             if ($paiement->part_avant_remboursement === null || (float) $paiement->montant_proprietaire <= 0) {
                 return 'annule';
             }
 
-            return $paiement->reservation->date_fin > now()->toDateString() ? 'part_a_venir' : 'du';
+            return $fin > now()->toDateString() ? 'part_a_venir' : 'du';
         }
 
-        if ($paiement->reservation && $paiement->reservation->date_fin > now()->toDateString()) {
+        if ($fin !== null && $fin > now()->toDateString()) {
             return 'a_venir';
         }
 

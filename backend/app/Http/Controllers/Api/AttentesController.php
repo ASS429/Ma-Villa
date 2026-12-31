@@ -639,13 +639,17 @@ class AttentesController extends Controller
         $exigible = (float) Paiement::query()->exigible()->sum('montant_proprietaire');
         $aVenir   = (float) Paiement::query()->aVenir()->sum('montant_proprietaire');
         $retenu   = (float) Paiement::query()->retenuFauteDeSolde()->sum('montant_proprietaire');
+        // Une annulation demandée et pas encore tranchée : l'argent est chez nous,
+        // sans qu'on sache à qui il revient.
+        $enDecision = (float) Paiement::query()->enDecision()->sum('montant_proprietaire');
         $automatique = (bool) config('paiement.reversement.automatique');
 
         return [
             'exigible'     => $exigible,
             'a_venir'      => $aVenir,
             'retenu'       => $retenu,
-            'detenus'      => $exigible + $aVenir + $retenu,
+            'en_decision'  => $enDecision,
+            'detenus'      => $exigible + $aVenir + $retenu + $enDecision,
             'non_versable' => $automatique ? 0.0 : $exigible,
             'automatique'  => $automatique,
         ];
