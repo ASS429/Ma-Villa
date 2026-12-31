@@ -81,7 +81,8 @@ class AllegerPhotosTest extends TestCase
 
     public function test_une_photo_deja_legere_et_une_adresse_d_ailleurs_ne_bougent_pas(): void
     {
-        $this->photoEnLigne('petite.jpg', 800, 600);
+        // Assez petite pour rester légère quel que soit l'encodeur JPEG du poste.
+        $this->photoEnLigne('petite.jpg', 400, 300);
         $avant = Storage::disk('public')->get('uploads/petite.jpg');
         Photo::create(['photoable_type' => Villa::class, 'photoable_id' => Villa::factory()->create()->id, 'url' => 'https://photos.example/ailleurs.jpg', 'ordre' => 0]);
 

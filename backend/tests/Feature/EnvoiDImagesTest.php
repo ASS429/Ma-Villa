@@ -116,8 +116,11 @@ class EnvoiDImagesTest extends TestCase
     {
         $video = "\0\0\0\x18ftypmp42\0\0\0\0mp42isom".str_repeat("\0", 64);
 
+        // Pas `UploadedFile::fake()` : il lit le type dans le nom, tout le contraire du vrai.
+        file_put_contents($chemin = tempnam(sys_get_temp_dir(), 'video'), $video);
+
         $url = $this->actingAs(User::factory()->proprietaire()->create(), 'sanctum')
-            ->postJson('/api/upload', ['file' => UploadedFile::fake()->createWithContent('visite.html', $video)])
+            ->postJson('/api/upload', ['file' => new UploadedFile($chemin, 'visite.html', 'text/html', null, true)])
             ->assertOk()->json('url');
 
         $this->assertStringEndsWith('.mp4', $url);

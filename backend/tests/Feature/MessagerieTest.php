@@ -8,6 +8,7 @@ use App\Models\Reservation;
 use App\Models\Tarif;
 use App\Models\User;
 use App\Models\Villa;
+use App\Services\Suppression;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -246,19 +247,20 @@ class MessagerieTest extends TestCase
     }
 
     /**
-     * En revanche, supprimer le **propriétaire** emporte ses villas, donc ses
-     * réservations, donc les fils qui s'y rattachent. C'est la cascade voulue
-     * depuis l'origine : une réservation sans logement n'a plus d'objet. Le
-     * test le fixe pour qu'un changement de cascade ne passe pas inaperçu.
+     * En revanche, effacer le compte du **propriétaire** emporte ses villas,
+     * ses demandes jamais réglées et leurs fils : une réservation sans
+     * logement n'a plus d'objet. La base ne le fait plus en cascade depuis le
+     * 31 décembre 2026 (une réservation payée doit rester) ; c'est le service
+     * qui range, et `SuppressionsTest` qui garde les cas d'argent.
      */
-    public function test_supprimer_le_proprietaire_emporte_la_reservation_et_son_fil(): void
+    public function test_effacer_le_proprietaire_emporte_la_demande_et_son_fil(): void
     {
         ['reservation' => $r, 'client' => $client, 'proprietaire' => $proprio] = $this->decor();
 
         $this->actingAs($client, 'sanctum')
              ->postJson("/api/reservations/{$r->id}/messages", ['corps' => 'Bonjour']);
 
-        $proprio->delete();
+        Suppression::compte($proprio);
 
         $this->assertSame(0, Message::count());
         $this->assertDatabaseMissing('reservations', ['id' => $r->id]);
