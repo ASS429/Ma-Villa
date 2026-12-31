@@ -1,7 +1,7 @@
 {
-  "name": "PasseTemps — Réservez au Sénégal",
+  "name": "PasseTemps — Hébergements au Sénégal",
   "short_name": "PasseTemps",
-  "description": "Louez une villa, une résidence, un appartement ou une chambre au Sénégal. Tarifs affichés, disponibilités en temps réel, paiement Wave et Orange Money.",
+  "description": "Chambres, studios, appartements et villas meublés à louer au Sénégal. Tarifs affichés en FCFA, à la nuitée comme à la journée.",
   "lang": "fr-SN",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -20,23 +20,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Rechercher un logement",
+      "name": "Rechercher un hébergement",
       "short_name": "Rechercher",
-      "description": "Parcourir les villas et logements disponibles",
-      "url": "/villas?source=raccourci",
+      "description": "Parcourir les annonces",
+      "url": "/hebergements/?source=raccourci",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Mes réservations",
       "short_name": "Réservations",
-      "description": "Suivre et régler mes réservations",
+      "description": "Suivre mes réservations",
       "url": "/dashboard/reservations?source=raccourci",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Mes favoris",
       "short_name": "Favoris",
-      "description": "Retrouver les logements enregistrés",
+      "description": "Retrouver les annonces enregistrées",
       "url": "/dashboard/favoris?source=raccourci",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }

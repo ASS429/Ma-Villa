@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test:regles": "node eslint-regles/passetemps.test.js",
     "verifier:css": "node scripts/verifier-css.mjs",
+    "verifier:site": "node scripts/verifier-site.mjs",
     "preview": "vite preview",
     "prerendu": "node scripts/prerendu.mjs"
   },

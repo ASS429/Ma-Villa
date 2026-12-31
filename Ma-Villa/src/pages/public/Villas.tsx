@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../services/api'
+import { ecran } from '../../lib/ecran'
 import VillaCard from '../../components/VillaCard'
 import PageHeader from '../../components/PageHeader'
 import ScrollReveal from '../../components/ScrollReveal'
@@ -16,7 +17,7 @@ import { useProgression, arriveeVersLeMilieu } from '../../lib/useProgression'
 
 // Leaflet ne concerne que cette page : le sortir du paquet initial évite de
 // le faire télécharger à tous les visiteurs de l'accueil.
-const CarteVillas = lazy(() => import('../../components/CarteVillas'))
+const CarteVillas = ecran(() => import('../../components/CarteVillas'))
 import Footer from '../../components/Footer'
 import Seo from '../../components/Seo'
 import { useAuth } from '../../context/AuthContext'

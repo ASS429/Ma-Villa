@@ -64,10 +64,15 @@ export default class ErrorBoundary extends Component<Props, State> {
             </svg>
           </div>
 
-          <h1 className="text-xl font-medium mb-2">Quelque chose a cassé chez nous</h1>
+          {/* Un écran jamais ouvert ne peut pas l'être sans réseau : ce n'est
+              pas une panne, et le dire « chez nous » serait faux. */}
+          <h1 className="text-xl font-medium mb-2">
+            {navigator.onLine ? 'Quelque chose a cassé chez nous' : 'Vous êtes hors connexion'}
+          </h1>
           <p className="text-sm th-text-2 mb-6 leading-relaxed">
-            Ce n'est pas votre appareil ni votre connexion. Réessayez dans un instant —
-            si cela recommence, écrivez-nous.
+            {navigator.onLine
+              ? "Ce n'est pas votre appareil. Réessayez dans un instant — si cela recommence, écrivez-nous."
+              : 'Cet écran s’ouvrira dès que le réseau reviendra.'}
           </p>
 
           {/* La phrase qui compte, et elle ne s'affiche qu'au bon moment :
@@ -81,8 +86,8 @@ export default class ErrorBoundary extends Component<Props, State> {
               }}
               role="status"
             >
-              <strong>Aucun paiement n'a été prélevé.</strong> Vérifiez vos réservations
-              avant de recommencer.
+              <strong>Ne payez pas une seconde fois tout de suite.</strong> Regardez d’abord
+              vos réservations : un règlement déjà parti y apparaît en quelques minutes.
             </p>
           )}
 

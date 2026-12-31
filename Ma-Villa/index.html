@@ -8,10 +8,10 @@
          bandeaux blancs et ne ressemble plus à une application. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>PasseTemps — Villas, résidences et chambres au Sénégal</title>
+    <title>PasseTemps — Hébergements meublés au Sénégal</title>
     <meta
       name="description"
-      content="Louez une villa, une résidence, un appartement ou une chambre au Sénégal — Saly, Mbour, Dakar. Tarifs affichés, disponibilités en temps réel, réservation directe auprès des propriétaires."
+      content="Chambres, studios, appartements et villas meublés à louer au Sénégal — Dakar, Thiès, Saly, Ngaparou. Tarifs affichés en FCFA, à la nuitée comme à la journée."
     />
     <!-- La couleur de la barre système suit le thème : une barre claire
          au-dessus d'une application sombre trahit immédiatement le site web. -->
@@ -33,8 +33,8 @@
          sur WhatsApp, le principal canal de diffusion sur ce marché. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PasseTemps" />
-    <meta property="og:title" content="PasseTemps — Villas, résidences et chambres au Sénégal" />
-    <meta property="og:description" content="Villas, résidences, appartements et chambres à Saly, Mbour et Dakar. Tarifs affichés, réservation directe." />
+    <meta property="og:title" content="PasseTemps — Hébergements meublés au Sénégal" />
+    <meta property="og:description" content="Chambres, studios, appartements et villas meublés à Dakar, Thiès, Saly et Ngaparou. Tarifs affichés en FCFA." />
     <!-- URL absolue : les robots de partage (WhatsApp, Facebook) résolvent mal
          les chemins relatifs. Vite remplace %VITE_SITE_URL% à la compilation ;
          la valeur par défaut est dans .env.production. -->
@@ -51,12 +51,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Les deux polices du premier écran, servies par nous : aucune adresse
+         de visiteur ne part chez un tiers, et le texte n'attend pas deux
+         connexions de plus. Les autres sous-ensembles viennent à la demande. -->
+    <link rel="preload" href="/src/assets/polices/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/polices/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <script>

@@ -101,5 +101,6 @@ jobs:
       - run: node scripts/villes.mjs
       # Sans pré-rendu : il interroge l'API de production.
       - run: npx vite build
+      - run: npm run verifier:site
       - name: Alertes de sécurité des paquets servis
         run: npm audit --omit=dev --audit-level=high

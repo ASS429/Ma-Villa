@@ -15,20 +15,25 @@
       ou un statut périmé y serait pire qu'une erreur réseau.
    ════════════════════════════════════════════════════════════════ */
 
-const VERSION = 'v1'
+/* Remplacé à la construction (vite.config.ts) par le numéro de publication :
+   c'est ce changement d'octets qui fait réinstaller le service worker, et avec
+   lui la coquille. Les autres caches n'en dépendent pas — les vider à chaque
+   publication ferait retélécharger au visiteur des photos inchangées — mais
+   chacun a son plafond. */
+const VERSION = '__VERSION__'
 const CACHE_COQUILLE = `passetemps-coquille-${VERSION}`
-const CACHE_ASSETS = `passetemps-assets-${VERSION}`
-const CACHE_IMAGES = `passetemps-images-${VERSION}`
-const CACHE_API = `passetemps-api-${VERSION}`
+const CACHE_ASSETS = 'passetemps-assets-v2'
+const CACHE_IMAGES = 'passetemps-images-v1'
+const CACHE_API = 'passetemps-api-v2'
 
 const NOTRES = [CACHE_COQUILLE, CACHE_ASSETS, CACHE_IMAGES, CACHE_API]
 
 /* La coquille minimale : de quoi afficher quelque chose d'utile sans réseau.
    Les scripts et styles portent une empreinte dans leur nom et sont donc mis
    en cache à l'usage, pas listés ici — une liste écrite en dur serait fausse
-   dès la première publication. */
+   dès la première publication. Ceux dont la page d'entrée a besoin sont lus
+   dans `index.html` à l'installation. */
 const COQUILLE = [
-  '/',
   '/index.html',
   '/hors-ligne.html',
   '/manifest.webmanifest',
@@ -55,19 +60,35 @@ const API_INTERDITE = [
 ]
 
 const MAX_IMAGES = 60
+const MAX_ASSETS = 120
+const MAX_API = 40
+
+/* Au-delà, une connexion qui traîne vaut une absence de réseau : on ouvre la
+   coquille, et l'application prend le relais. */
+const DELAI_NAVIGATION = 4000
 
 /* ── Installation ─────────────────────────────────────────────── */
 
 self.addEventListener('install', (evt) => {
-  evt.waitUntil(
-    caches
-      .open(CACHE_COQUILLE)
-      // addAll échoue en bloc si une seule entrée manque : on tolère les
-      // absences pour qu'un fichier renommé n'empêche pas l'installation.
-      .then((cache) => Promise.allSettled(COQUILLE.map((u) => cache.add(u))))
-      .then(() => self.skipWaiting())
-  )
+  evt.waitUntil(installer().then(() => self.skipWaiting()))
 })
+
+async function installer() {
+  const coquille = await caches.open(CACHE_COQUILLE)
+  // addAll échoue en bloc si une seule entrée manque : on tolère les absences
+  // pour qu'un fichier renommé n'empêche pas l'installation. `reload` : la page
+  // d'entrée doit être celle de cette publication, pas une copie du navigateur.
+  await Promise.allSettled(COQUILLE.map((u) => coquille.add(new Request(u, { cache: 'reload' }))))
+
+  // Une page d'entrée sans ses scripts s'ouvrirait blanche hors ligne.
+  const page = await coquille.match('/index.html')
+  if (!page) return
+  const fichiers = (await page.text()).match(/\/assets\/[\w.-]+\.(?:js|css|woff2)/g) ?? []
+  const assets = await caches.open(CACHE_ASSETS)
+  await Promise.allSettled(
+    [...new Set(fichiers)].map(async (f) => (await assets.match(f)) ?? assets.add(f))
+  )
+}
 
 /* ── Activation : on jette les caches des versions précédentes ── */
 
@@ -91,11 +112,18 @@ self.addEventListener('activate', (evt) => {
 
 /* ── Stratégies ───────────────────────────────────────────────── */
 
-async function reseauDabord(requete, nomCache) {
+/** Copie une bonne réponse, et retire les plus anciennes au-delà du plafond. */
+function ranger(cache, nomCache, plafond, requete, reponse) {
+  if (reponse && reponse.ok) {
+    cache.put(requete, reponse.clone()).then(() => limiter(nomCache, plafond)).catch(() => {})
+  }
+}
+
+async function reseauDabord(requete, nomCache, plafond) {
   const cache = await caches.open(nomCache)
   try {
     const reponse = await fetch(requete)
-    if (reponse && reponse.ok) cache.put(requete, reponse.clone())
+    ranger(cache, nomCache, plafond, requete, reponse)
     return reponse
   } catch (err) {
     const enCache = await cache.match(requete)
@@ -104,13 +132,13 @@ async function reseauDabord(requete, nomCache) {
   }
 }
 
-async function cacheDabord(requete, nomCache) {
+async function cacheDabord(requete, nomCache, plafond) {
   const cache = await caches.open(nomCache)
   const enCache = (await cache.match(requete)) || (await caches.match(requete))
   if (enCache) return enCache
 
   const reponse = await fetch(requete)
-  if (reponse && reponse.ok) cache.put(requete, reponse.clone())
+  ranger(cache, nomCache, plafond, requete, reponse)
   return reponse
 }
 
@@ -126,9 +154,7 @@ async function cacheEtRafraichit(requete, nomCache, plafond) {
 
   const reseau = fetch(requete)
     .then((reponse) => {
-      if (reponse && reponse.ok) {
-        cache.put(requete, reponse.clone()).then(() => plafond && limiter(nomCache, plafond))
-      }
+      ranger(cache, nomCache, plafond, requete, reponse)
       return reponse
     })
     .catch(() => null)
@@ -136,7 +162,26 @@ async function cacheEtRafraichit(requete, nomCache, plafond) {
   return enCache || (await reseau) || Response.error()
 }
 
-/** Un cache d'images sans plafond finit par occuper tout le quota. */
+/**
+ * Le réseau d'abord, pour ne jamais servir un écran périmé ; la coquille s'il
+ * échoue ou s'il traîne ; et sans coquille, on attend le réseau.
+ */
+async function naviguer(requete) {
+  const reseau = fetch(requete)
+  try {
+    return await Promise.race([
+      reseau,
+      new Promise((_, refuser) => setTimeout(refuser, DELAI_NAVIGATION, new Error('délai'))),
+    ])
+  } catch {
+    const secours = (await caches.match('/index.html')) || (await caches.match('/hors-ligne.html'))
+    if (!secours) return reseau.catch(() => Response.error())
+    reseau.catch(() => {})
+    return secours
+  }
+}
+
+/** Un cache sans plafond finit par occuper tout le quota. */
 async function limiter(nomCache, plafond) {
   const cache = await caches.open(nomCache)
   const cles = await cache.keys()
@@ -166,37 +211,22 @@ self.addEventListener('fetch', (evt) => {
   if (chemin.includes('/api/')) {
     if (API_INTERDITE.some((r) => r.test(chemin))) return
     if (API_PUBLIQUE.some((r) => r.test(chemin))) {
-      evt.respondWith(reseauDabord(request, CACHE_API))
+      evt.respondWith(reseauDabord(request, CACHE_API, MAX_API))
     }
     return
   }
 
-  // Navigation : le réseau d'abord pour ne jamais servir un écran périmé, la
-  // coquille ensuite, et faute de tout une page qui explique.
   if (request.mode === 'navigate') {
-    evt.respondWith(
-      fetch(request).catch(
-        async () =>
-          (await caches.match('/index.html')) ||
-          (await caches.match('/hors-ligne.html')) ||
-          Response.error()
-      )
-    )
+    evt.respondWith(naviguer(request))
     return
   }
 
-  if (url.origin !== self.location.origin) {
-    // Les fontes Google sont immuables et servies sous un nom stable.
-    if (/fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) {
-      evt.respondWith(cacheEtRafraichit(request, CACHE_ASSETS))
-    }
-    return
-  }
+  if (url.origin !== self.location.origin) return
 
   // Les fichiers d'/assets/ portent une empreinte de leur contenu : un nom
   // donné désigne toujours les mêmes octets. Le cache d'abord est sûr.
   if (url.pathname.startsWith('/assets/')) {
-    evt.respondWith(cacheDabord(request, CACHE_ASSETS))
+    evt.respondWith(cacheDabord(request, CACHE_ASSETS, MAX_ASSETS))
     return
   }
 
@@ -206,7 +236,7 @@ self.addEventListener('fetch', (evt) => {
   }
 
   if (/\.(js|css|woff2?)$/i.test(url.pathname)) {
-    evt.respondWith(cacheEtRafraichit(request, CACHE_ASSETS))
+    evt.respondWith(cacheEtRafraichit(request, CACHE_ASSETS, MAX_ASSETS))
   }
 })
 
@@ -228,7 +258,7 @@ self.addEventListener('push', (evt) => {
     lang: 'fr',
     // Deux notifications de même sujet se remplacent au lieu de s'empiler :
     // trois relances pour la même réservation, c'est une désinstallation.
-    tag: charge.groupe || 'ma-villa',
+    tag: charge.groupe || 'passetemps',
     renotify: Boolean(charge.groupe),
     requireInteraction: false,
     data: { url: charge.url || '/', ...(charge.donnees || {}) },

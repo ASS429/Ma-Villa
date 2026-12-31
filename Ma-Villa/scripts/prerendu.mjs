@@ -824,14 +824,43 @@ function corps(page, repertoire) {
  */
 const canonique = (chemin) => (chemin ? `${SITE}/${chemin}/` : `${SITE}/`)
 
-function injecter(gabarit, page, repertoire = {}) {
+/**
+ * L'écran de chaque page est un fichier à part (src/App.tsx). L'annoncer dans
+ * l'en-tête le fait partir en même temps que le paquet d'entrée : sinon une
+ * arrivée depuis Google ou WhatsApp attend un aller-retour de plus.
+ */
+function sourceDeLecran(chemin) {
+  const [genre, suite] = chemin.replace(/^en(\/|$)/, '').split('/')
+  if (genre === 'hebergements') return suite ? 'src/pages/public/VillaDetail.tsx' : 'src/pages/public/Villas.tsx'
+  if (genre === 'destinations') return 'src/pages/public/Destination.tsx'
+  return null
+}
+
+function prechargements(manifeste, chemin) {
+  const source = sourceDeLecran(chemin)
+  if (!source) return ''
+
+  const reunir = (cle, vus = new Set()) => {
+    if (vus.has(cle) || !manifeste[cle]) return vus
+    vus.add(cle)
+    for (const i of manifeste[cle].imports ?? []) reunir(i, vus)
+    return vus
+  }
+  const deja = reunir('index.html')
+  return [...reunir(source)]
+    .filter((cle) => !deja.has(cle))
+    .map((cle) => `\n    <link rel="modulepreload" crossorigin href="/${manifeste[cle].file}">`)
+    .join('')
+}
+
+function injecter(gabarit, page, repertoire = {}, manifeste = {}) {
   const { chemin, titre, description, image, donnees } = page
   const url = canonique(chemin)
   const imageAbsolue = image
     ? (image.startsWith('http') ? image : SITE + image)
     : `${SITE}/og-image.jpg`
 
-  let html = gabarit
+  let html = gabarit.replace('</head>', `${prechargements(manifeste, chemin)}\n  </head>`)
 
   // Le titre du gabarit est remplacé, pas doublé : deux <title> et les robots
   // retiennent le premier, c'est-à-dire le générique.
@@ -1003,6 +1032,7 @@ Sitemap: ${SITE}/sitemap.xml
 
 async function principal() {
   const gabarit = await readFile(join(DIST, 'index.html'), 'utf8')
+  const manifeste = JSON.parse(await readFile(join(DIST, '.vite', 'manifest.json'), 'utf8'))
 
   let villas = []
   let oeuvres = []
@@ -1103,7 +1133,7 @@ async function principal() {
     for (const page of liste) {
       const dossier = page.chemin ? join(DIST, page.chemin) : DIST
       await mkdir(dossier, { recursive: true })
-      await writeFile(join(dossier, 'index.html'), injecter(gabarit, page, rep), 'utf8')
+      await writeFile(join(dossier, 'index.html'), injecter(gabarit, page, rep, manifeste), 'utf8')
     }
   }
 

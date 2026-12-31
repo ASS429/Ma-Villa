@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./assets/polices/polices.css";
 
 /* Couche de profondeur et de mouvement — refonte du 18 août 2026.
    Placée ici, après Tailwind, pour que ses règles l'emportent à

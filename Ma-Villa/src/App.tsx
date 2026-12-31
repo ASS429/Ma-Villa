@@ -1,10 +1,11 @@
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, Link, useParams, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { useToast } from './context/ToastContext'
 import { useConfig } from './context/ConfigContext'
 import api from './services/api'
 import { tenirAbonnementAJour } from './lib/pwa'
+import { ecran } from './lib/ecran'
 import { messageErreur } from './lib/erreurs'
 import { useProgression, parcourue, arriveeVersLeMilieu } from './lib/useProgression'
 import type { VillaResume } from './types'
@@ -33,76 +34,81 @@ import NouvelleVersion from './components/NouvelleVersion'
 import { ButtonLink } from './components/ui/Button'
 import Seo from './components/Seo'
 import { VillaCardSkeleton } from './components/Skeleton'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import MotDePasseOublie from './pages/MotDePasseOublie'
-import ReinitialiserMotDePasse from './pages/ReinitialiserMotDePasse'
-import EmailVerifie from './pages/EmailVerifie'
-import NotFound from './pages/NotFound'
-import Villas from './pages/public/Villas'
-import VillaDetail from './pages/public/VillaDetail'
-import Destination from './pages/public/Destination'
-import PageLegale from './pages/legal/PageLegale'
 import LangueDocument from './i18n/LangueDocument'
 import { prefixes, useLangue } from './i18n/langue'
 import { COMMUN } from './i18n/commun'
 import { TEXTES_ACCUEIL } from './i18n/accueil'
 
-/* ─── Espaces privés : chargés à la demande ──────────────────────
-   Le tableau de bord et l'administration représentent l'essentiel du code
-   applicatif, alors que la grande majorité des visiteurs ne les ouvre jamais.
-   Les sortir du paquet initial allège la première visite.                    */
+/* ─── Les écrans, chargés à la demande ───────────────────────────
+   Seul l'accueil part avec le paquet d'entrée : chaque visiteur ne télécharge
+   que l'écran qu'il ouvre. Les pages pré-rendues annoncent le leur dès leur
+   en-tête (`modulepreload`, scripts/prerendu.mjs), pour qu'une arrivée depuis
+   Google ou WhatsApp n'attende pas un aller-retour de plus.               */
 
-const DashboardLayout = lazy(() => import('./pages/dashboard/DashboardLayout'))
-const Dashboard       = lazy(() => import('./pages/dashboard/Dashboard'))
-const MesVillas       = lazy(() => import('./pages/dashboard/MesVillas'))
-const NouvelleVilla   = lazy(() => import('./pages/dashboard/NouvelleVilla'))
-const GererVilla      = lazy(() => import('./pages/dashboard/GererVilla'))
-const Reservations    = lazy(() => import('./pages/dashboard/Reservations'))
-const Favoris         = lazy(() => import('./pages/dashboard/Favoris'))
-const Profil          = lazy(() => import('./pages/dashboard/Profil'))
-const Conversation    = lazy(() => import('./pages/dashboard/Conversation'))
+const chargerVillas = () => import('./pages/public/Villas')
+const chargerFiche  = () => import('./pages/public/VillaDetail')
+
+const Villas          = ecran(chargerVillas)
+const VillaDetail     = ecran(chargerFiche)
+const Destination     = ecran(() => import('./pages/public/Destination'))
+const PageLegale      = ecran(() => import('./pages/legal/PageLegale'))
+const Login           = ecran(() => import('./pages/Login'))
+const Register        = ecran(() => import('./pages/Register'))
+const MotDePasseOublie = ecran(() => import('./pages/MotDePasseOublie'))
+const ReinitialiserMotDePasse = ecran(() => import('./pages/ReinitialiserMotDePasse'))
+const EmailVerifie    = ecran(() => import('./pages/EmailVerifie'))
+const NotFound        = ecran(() => import('./pages/NotFound'))
+
+const DashboardLayout = ecran(() => import('./pages/dashboard/DashboardLayout'))
+const Dashboard       = ecran(() => import('./pages/dashboard/Dashboard'))
+const MesVillas       = ecran(() => import('./pages/dashboard/MesVillas'))
+const NouvelleVilla   = ecran(() => import('./pages/dashboard/NouvelleVilla'))
+const GererVilla      = ecran(() => import('./pages/dashboard/GererVilla'))
+const Reservations    = ecran(() => import('./pages/dashboard/Reservations'))
+const Favoris         = ecran(() => import('./pages/dashboard/Favoris'))
+const Profil          = ecran(() => import('./pages/dashboard/Profil'))
+const Conversation    = ecran(() => import('./pages/dashboard/Conversation'))
 // Boutique : chargee a la demande. Tant que BOUTIQUE_ACTIVE est fermee,
 // personne n'atteint ces ecrans et leur code ne part jamais sur le reseau.
-const Boutique        = lazy(() => import('./pages/boutique/Boutique'))
-const OeuvreDetail    = lazy(() => import('./pages/boutique/OeuvreDetail'))
-const Commander       = lazy(() => import('./pages/boutique/Commander'))
-const MesCommandes    = lazy(() => import('./pages/boutique/MesCommandes'))
-const CommandeDetail  = lazy(() => import('./pages/boutique/CommandeDetail'))
-const Revenus         = lazy(() => import('./pages/dashboard/Revenus'))
+const Boutique        = ecran(() => import('./pages/boutique/Boutique'))
+const OeuvreDetail    = ecran(() => import('./pages/boutique/OeuvreDetail'))
+const Commander       = ecran(() => import('./pages/boutique/Commander'))
+const MesCommandes    = ecran(() => import('./pages/boutique/MesCommandes'))
+const CommandeDetail  = ecran(() => import('./pages/boutique/CommandeDetail'))
+const Revenus         = ecran(() => import('./pages/dashboard/Revenus'))
 // Les services aux voyageurs portent deux langues de
 // textes : hors du paquet initial, que la plupart des visiteurs chargent sans eux.
-const PageService     = lazy(() => import('./prestations/PageService'))
+const PageService     = ecran(() => import('./prestations/PageService'))
 
 // Le tunnel de paiement ne concerne qu'un client qui réserve : hors du
 // paquet initial, comme les espaces privés.
-const Paiement  = lazy(() => import('./pages/paiement/Paiement'))
-const Confirmee = lazy(() => import('./pages/paiement/Confirmee'))
+const Paiement  = ecran(() => import('./pages/paiement/Paiement'))
+const Confirmee = ecran(() => import('./pages/paiement/Confirmee'))
 
-const AdminLayout       = lazy(() => import('./pages/admin/AdminLayout'))
-const AdminAttentes     = lazy(() => import('./pages/admin/AdminAttentes'))
-const AdminDashboard    = lazy(() => import('./pages/admin/AdminDashboard'))
-const AdminVillas       = lazy(() => import('./pages/admin/AdminVillas'))
-const AdminUtilisateurs = lazy(() => import('./pages/admin/AdminUtilisateurs'))
-const FicheUtilisateur = lazy(() => import('./pages/admin/FicheUtilisateur'))
-const AdminAvis         = lazy(() => import('./pages/admin/AdminAvis'))
-const AdminPaiement     = lazy(() => import('./pages/admin/AdminPaiement'))
-const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications'))
-const AdminCourriel     = lazy(() => import('./pages/admin/AdminCourriel'))
-const AdminJournal      = lazy(() => import('./pages/admin/AdminJournal'))
-const AdminReversements = lazy(() => import('./pages/admin/AdminReversements'))
-const AdminRemboursements = lazy(() => import('./pages/admin/AdminRemboursements'))
-const AdminReservations = lazy(() => import('./pages/admin/AdminReservations'))
-const AdminDeboursement = lazy(() => import('./pages/admin/AdminDeboursement'))
-const AdminOeuvres      = lazy(() => import('./pages/admin/AdminOeuvres'))
-const AdminCommandes    = lazy(() => import('./pages/admin/AdminCommandes'))
-const AdminDemandes     = lazy(() => import('./pages/admin/AdminDemandes'))
-const AdminDevis        = lazy(() => import('./pages/admin/AdminDevis'))
-const AdminDemandesParticulieres = lazy(() => import('./pages/admin/AdminDemandesParticulieres'))
-const AdminClients = lazy(() => import('./pages/admin/AdminClients'))
-const AdminPilotage = lazy(() => import('./pages/admin/AdminPilotage'))
-const AdminReglements = lazy(() => import('./pages/admin/AdminReglements'))
-const EditeurDevis      = lazy(() => import('./pages/admin/EditeurDevis'))
+const AdminLayout       = ecran(() => import('./pages/admin/AdminLayout'))
+const AdminAttentes     = ecran(() => import('./pages/admin/AdminAttentes'))
+const AdminDashboard    = ecran(() => import('./pages/admin/AdminDashboard'))
+const AdminVillas       = ecran(() => import('./pages/admin/AdminVillas'))
+const AdminUtilisateurs = ecran(() => import('./pages/admin/AdminUtilisateurs'))
+const FicheUtilisateur = ecran(() => import('./pages/admin/FicheUtilisateur'))
+const AdminAvis         = ecran(() => import('./pages/admin/AdminAvis'))
+const AdminPaiement     = ecran(() => import('./pages/admin/AdminPaiement'))
+const AdminNotifications = ecran(() => import('./pages/admin/AdminNotifications'))
+const AdminCourriel     = ecran(() => import('./pages/admin/AdminCourriel'))
+const AdminJournal      = ecran(() => import('./pages/admin/AdminJournal'))
+const AdminReversements = ecran(() => import('./pages/admin/AdminReversements'))
+const AdminRemboursements = ecran(() => import('./pages/admin/AdminRemboursements'))
+const AdminReservations = ecran(() => import('./pages/admin/AdminReservations'))
+const AdminDeboursement = ecran(() => import('./pages/admin/AdminDeboursement'))
+const AdminOeuvres      = ecran(() => import('./pages/admin/AdminOeuvres'))
+const AdminCommandes    = ecran(() => import('./pages/admin/AdminCommandes'))
+const AdminDemandes     = ecran(() => import('./pages/admin/AdminDemandes'))
+const AdminDevis        = ecran(() => import('./pages/admin/AdminDevis'))
+const AdminDemandesParticulieres = ecran(() => import('./pages/admin/AdminDemandesParticulieres'))
+const AdminClients = ecran(() => import('./pages/admin/AdminClients'))
+const AdminPilotage = ecran(() => import('./pages/admin/AdminPilotage'))
+const AdminReglements = ecran(() => import('./pages/admin/AdminReglements'))
+const EditeurDevis      = ecran(() => import('./pages/admin/EditeurDevis'))
 
 /* ─── Route guards ───────────────────────────────────────────── */
 
@@ -476,8 +482,8 @@ function routesClient(p: string) {
       <Route path={`${p}/destinations/:ville`} element={<Destination />} />
 
       {/* Les services aux voyageurs, chacun sa page — permanents. */}
-      <Route path={`${p}/transport`} element={<Suspense fallback={<ChargementPage />}><PageService famille="transport" /></Suspense>} />
-      <Route path={`${p}/restauration`} element={<Suspense fallback={<ChargementPage />}><PageService famille="restauration" /></Suspense>} />
+      <Route path={`${p}/transport`} element={<PageService famille="transport" />} />
+      <Route path={`${p}/restauration`} element={<PageService famille="restauration" />} />
 
       <Route path={`${p}/login`} element={<Login />} />
       <Route path={`${p}/register`} element={<Register />} />
@@ -487,11 +493,11 @@ function routesClient(p: string) {
 
         <Route
           path={`${p}/reservation/:id/paiement`}
-          element={<PrivateRoute><Suspense fallback={<ChargementPage />}><Paiement /></Suspense></PrivateRoute>}
+          element={<PrivateRoute><Paiement /></PrivateRoute>}
         />
         <Route
           path={`${p}/reservation/:id/confirmee`}
-          element={<PrivateRoute><Suspense fallback={<ChargementPage />}><Confirmee /></Suspense></PrivateRoute>}
+          element={<PrivateRoute><Confirmee /></PrivateRoute>}
         />
 
       <Route path={`${p}/conditions-generales`} element={<PageLegale document="cgu" />} />
@@ -505,11 +511,11 @@ function routesClient(p: string) {
 
       {/* Boutique. Les ecrans se gardent eux-memes : ferme, on redirige
           vers l'accueil plutot que d'afficher une page vide. */}
-      <Route path={`${p}/boutique`} element={<Suspense fallback={<ChargementPage />}><Boutique /></Suspense>} />
-      <Route path={`${p}/boutique/commandes`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><MesCommandes /></Suspense></PrivateRoute>} />
-      <Route path={`${p}/boutique/commandes/:id`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><CommandeDetail /></Suspense></PrivateRoute>} />
-      <Route path={`${p}/boutique/:id`} element={<Suspense fallback={<ChargementPage />}><OeuvreDetail /></Suspense>} />
-      <Route path={`${p}/boutique/:id/commander`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><Commander /></Suspense></PrivateRoute>} />
+      <Route path={`${p}/boutique`} element={<Boutique />} />
+      <Route path={`${p}/boutique/commandes`} element={<PrivateRoute><MesCommandes /></PrivateRoute>} />
+      <Route path={`${p}/boutique/commandes/:id`} element={<PrivateRoute><CommandeDetail /></PrivateRoute>} />
+      <Route path={`${p}/boutique/:id`} element={<OeuvreDetail />} />
+      <Route path={`${p}/boutique/:id/commander`} element={<PrivateRoute><Commander /></PrivateRoute>} />
     </Fragment>
   )
 }
@@ -517,6 +523,10 @@ function routesClient(p: string) {
 /* ─── App ────────────────────────────────────────────────────── */
 
 export default function App() {
+  // Une page d'un autre genre a sa propre attente : sans cette clé, l'écran
+  // quitté reste affiché tant que le suivant se télécharge, et le clic semble mort.
+  const genre = useLocation().pathname.replace(/^\/en(?=\/|$)/, '').split('/')[1]
+
   return (
     <>
       <NouvelleVersion />
@@ -532,6 +542,7 @@ export default function App() {
       {/* Point de repère principal : sans lui, un lecteur d'écran n'offre
           aucun raccourci vers le contenu et il faut tout parcourir. */}
       <main id="contenu">
+      <Suspense key={genre} fallback={<ChargementPage />}>
       <Routes>
       {prefixes().map(routesClient)}
 
@@ -606,6 +617,7 @@ export default function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       </main>
 
       {/* Châssis d'application : la destination est atteinte au pouce,
@@ -619,6 +631,7 @@ export default function App() {
           un refus : le navigateur ne redonne pas de seconde chance. */}
       <InvitationInstallation />
       <RenouvellementNotifications />
+      <EcransSuivants />
     </>
   )
 }
@@ -632,6 +645,25 @@ function RenouvellementNotifications() {
   useEffect(() => {
     if (idUtilisateur && cle) void tenirAbonnementAJour(cle)
   }, [idUtilisateur, cle])
+
+  return null
+}
+
+/**
+ * La liste et une fiche, c'est là que mène l'accueil : on les prend d'avance,
+ * une fois la page affichée, sauf pour qui a demandé d'économiser ses données.
+ */
+function EcransSuivants() {
+  useEffect(() => {
+    const reseau = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (reseau?.saveData) return
+
+    const minuteur = setTimeout(() => {
+      // Un échec est sans effet : l'écran sera redemandé au clic.
+      void Promise.allSettled([chargerVillas(), chargerFiche()])
+    }, 3000)
+    return () => clearTimeout(minuteur)
+  }, [])
 
   return null
 }
