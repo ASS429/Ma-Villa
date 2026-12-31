@@ -2028,8 +2028,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+.attente-gestes { flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
 .attente-action {
-  flex: none;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2053,7 +2054,8 @@
   .attente { flex-wrap: wrap; }
   /* 44 px : la cible au doigt. Les 36 px du bureau se visent à la souris,
      pas au pouce sur un écran tenu d'une main. */
-  .attente-action { width: 100%; min-height: 44px; justify-content: center; margin-top: var(--space-1); }
+  .attente-gestes { width: 100%; margin-top: var(--space-1); }
+  .attente-gestes > * { min-height: 44px; }
 }
 
 /* ── L'argent détenu pour autrui ──────────────────────────────

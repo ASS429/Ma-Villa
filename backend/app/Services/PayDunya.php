@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -384,7 +385,9 @@ class PayDunya
 
         return Http::withHeaders($this->entetes())
             ->timeout(30)
-            ->retry(2, 500, throw: false);
+            // Sur une coupure seulement : une réponse reçue, même mauvaise, a pu être traitée,
+            // et la redemander enverrait deux invitations à payer.
+            ->retry(2, 500, fn ($e) => $e instanceof ConnectionException, throw: false);
     }
 
     /** @return array<string, string> */

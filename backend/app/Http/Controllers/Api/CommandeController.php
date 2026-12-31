@@ -8,6 +8,7 @@ use App\Models\JournalAdmin;
 use App\Models\Oeuvre;
 use App\Services\PayDunya;
 use App\Services\Push;
+use App\Services\ReglementEnLigne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,7 @@ class CommandeController extends Controller
     public function __construct(
         private readonly PayDunya $paydunya,
         private readonly Push $push,
+        private readonly ReglementEnLigne $reglement,
     ) {
     }
 
@@ -191,6 +193,10 @@ class CommandeController extends Controller
             ], 409);
         }
 
+        // Payée sans qu'on le sache encore : l'annuler remettrait en vente une pièce vendue.
+        $this->reglement->relire($commande);
+        $commande->refresh();
+
         if ($commande->statut_paiement === 'reussi') {
             return response()->json([
                 'message' => 'Cette commande est réglée. Contactez-nous : le remboursement se traite avec nous.',
@@ -242,6 +248,15 @@ class CommandeController extends Controller
         }
 
         if ($donnees['statut'] === 'annulee') {
+            // Un règlement que nous ignorions encore se découvre avant d'annuler, pas après.
+            $payeeAvant = $commande->statut_paiement === 'reussi';
+            $this->reglement->relire($commande);
+            if (! $payeeAvant && $commande->refresh()->statut_paiement === 'reussi') {
+                return response()->json([
+                    'message' => 'Cette commande vient d’être payée. Rechargez la page avant de décider.',
+                ], 409);
+            }
+
             $this->libererEtAnnuler($commande);
         } else {
             $commande->update(array_filter([
@@ -412,6 +427,16 @@ class CommandeController extends Controller
             ], 422);
         }
 
+        $this->reglement->relire($commande);
+
+        if (! $commande->refresh()->attendUnReglement()) {
+            return response()->json(['message' => 'Cette commande est déjà réglée.'], 409);
+        }
+
+        if ($liens = $this->reglement->aReproposer($commande, $donnees['methode'], $donnees['telephone'])) {
+            return response()->json($liens);
+        }
+
         try {
             $facture = $this->paydunya->creerFacture(
                 montant: $commande->montant_total,
@@ -441,7 +466,22 @@ class CommandeController extends Controller
                 canaux: $donnees['methode'] === 'carte' ? ['card'] : null,
             );
 
-            $commande->update(['token_paydunya' => $facture['token'], 'statut_paiement' => 'en_attente']);
+            $tentative = DB::transaction(function () use ($commande, $facture, $donnees) {
+                // Réglée ou annulée pendant que cette facture se créait : ne rien rouvrir.
+                if (! Commande::whereKey($commande->id)->lockForUpdate()->first()->attendUnReglement()) {
+                    return null;
+                }
+
+                $commande->update(['token_paydunya' => $facture['token'], 'statut_paiement' => 'en_attente']);
+
+                return $this->reglement->ouvrir(
+                    $commande, $facture['token'], $donnees['methode'], $donnees['telephone'], $commande->montant_total,
+                );
+            });
+
+            if ($tentative === null) {
+                return response()->json(['message' => 'Cette commande n\'attend plus de règlement.'], 409);
+            }
 
             $resultat = match ($donnees['methode']) {
                 // La carte se saisit sur la page de PayDunya, jamais chez nous.
@@ -461,14 +501,17 @@ class CommandeController extends Controller
                 'url_application' => $resultat['url_application'] ?? $lien,
             ]);
 
-            return response()->json([
+            $liens = [
                 'reference'       => $commande->reference,
                 'montant'         => $commande->montant_total,
                 'url'             => $resultat['url'] ?? null,
                 'url_application' => $resultat['url_application'] ?? null,
                 'url_page'        => $resultat['url_page'] ?? null,
                 'repli'           => $resultat['repli'] ?? false,
-            ]);
+            ];
+            $tentative->update(['liens' => $liens]);
+
+            return response()->json($liens);
         } catch (\Throwable $e) {
             Log::error('Paiement de commande échoué', [
                 'commande' => $commande->id,
@@ -492,60 +535,15 @@ class CommandeController extends Controller
         $this->exigerBoutiqueOuverte();
         $this->exigerAcces($request, $commande);
 
-        if ($commande->token_paydunya && $commande->statut_paiement === 'en_attente') {
-            $verifie = $this->paydunya->statutFacture($commande->token_paydunya);
-
-            if ($verifie !== null) {
-                $this->inscrireLeReglement($commande, $verifie);
-            }
+        if ($commande->statut_paiement === 'en_attente'
+            && $tentative = $commande->tentatives()->where('token_paydunya', $commande->token_paydunya)->first()) {
+            $this->reglement->regler($tentative);
         }
 
         return response()->json([
             'statut'          => $commande->fresh()->statut,
             'statut_paiement' => $commande->fresh()->statut_paiement,
             'montant'         => $commande->montant_total,
-        ]);
-    }
-
-    /** @param array{statut: string, montant: mixed, brut: array} $verifie */
-    private function inscrireLeReglement(Commande $commande, array $verifie): void
-    {
-        $statut = match ($verifie['statut']) {
-            'completed' => 'reussi',
-            'cancelled', 'failed' => 'echoue',
-            default => 'en_attente',
-        };
-
-        if ($statut === 'en_attente') {
-            return;
-        }
-
-        // Le montant reçu doit être celui attendu. Un écart signale une facture
-        // qui n'est pas la nôtre, ou trafiquée : on ne solde rien.
-        if ($statut === 'reussi' && (int) round((float) ($verifie['montant'] ?? 0)) !== $commande->montant_total) {
-            Log::warning('Montant de commande incohérent', [
-                'commande' => $commande->id,
-                'attendu'  => $commande->montant_total,
-                'recu'     => $verifie['montant'] ?? null,
-            ]);
-
-            return;
-        }
-
-        // Payée après l'annulation : la pièce, remise en vente, a pu partir
-        // chez quelqu'un d'autre. La commande reste annulée, l'argent est
-        // inscrit pour être rendu.
-        $tardive = $statut === 'reussi' && $commande->statut === 'annulee';
-
-        if ($tardive) {
-            Log::warning('Commande payée après son annulation : à rembourser', ['commande' => $commande->id]);
-        }
-
-        $commande->update([
-            'statut_paiement'     => $statut,
-            'paye_le'             => $statut === 'reussi' ? now() : null,
-            'reponse_prestataire' => $verifie['brut'],
-            'statut'              => $statut === 'reussi' && ! $tardive ? 'confirmee' : $commande->statut,
         ]);
     }
 }

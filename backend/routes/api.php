@@ -229,6 +229,8 @@ Route::middleware(['auth:sanctum', 'throttle:compte'])->group(function () {
         Route::get('/commandes', [CommandeController::class, 'indexAdmin']);
         Route::patch('/commandes/{commande}/statut', [CommandeController::class, 'avancer']);
         Route::patch('/commandes/{commande}/remboursee', [CommandeController::class, 'marquerRemboursee']);
+        // Double règlement rendu, ou écart de montant éclairci.
+        Route::post('/tentatives/{tentative}/traitee', [PaiementController::class, 'marquerTraitee']);
 
         // Demandes de service des voyageurs : la réponse se fait sur
         // WhatsApp, l'écran trace seulement qu'elle a été faite.

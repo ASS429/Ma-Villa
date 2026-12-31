@@ -37,6 +37,8 @@ const ACTIONS: Record<string, { libelle: string; Icone: typeof CheckCircle2; ton
   'compte.ferme': { libelle: 'Compte fermé', Icone: UserX, ton: 'var(--danger)' },
   'admin.connexion': { libelle: 'Connexion', Icone: LogIn, ton: 'var(--text-3)' },
   'avis.supprime': { libelle: 'Avis supprimé', Icone: MessageSquareX, ton: 'var(--danger)' },
+  'paiement.double_rendu': { libelle: 'Double paiement rendu', Icone: HandCoins, ton: 'var(--success)' },
+  'paiement.ecart_regle': { libelle: 'Écart de paiement vérifié', Icone: HandCoins, ton: 'var(--text-2)' },
   'associes.transmission': { libelle: 'Transmis aux associés', Icone: HandCoins, ton: 'var(--success)' },
   'villas.transferees': { libelle: 'Annonces rattachées', Icone: ArrowRightLeft, ton: 'var(--text-2)' },
 }

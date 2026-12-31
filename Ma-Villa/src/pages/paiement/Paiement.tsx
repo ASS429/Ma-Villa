@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { AxiosError } from 'axios'
 import { CreditCard } from 'lucide-react'
 import api from '../../services/api'
 import { useConfig } from '../../context/ConfigContext'
@@ -226,6 +227,11 @@ export default function Paiement() {
         page: data.url_page ?? undefined,
       })
     } catch (err) {
+      // Refusé parce que déjà réglé, souvent par une première tentative : le dire en
+      // montrant la confirmation, pas en laissant devant un formulaire condamné.
+      if (err instanceof AxiosError && err.response?.status === 409
+        && await verifierUneFois().catch(() => false)) return
+
       setErreurEnvoi(messageErreur(err, 'Le paiement n\'a pas pu être lancé.'))
       setRaison(raisonTechnique(err))
     } finally {

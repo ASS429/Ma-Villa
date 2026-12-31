@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Reservation;
 use App\Services\Push;
+use App\Services\ReglementEnLigne;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ class AnnulerLesDemandesSansReponse extends Command
 
     protected $description = 'Annule les demandes de réservation restées sans réponse au-delà du délai';
 
-    public function handle(Push $push): int
+    public function handle(Push $push, ReglementEnLigne $reglement): int
     {
         $heures = (int) config('reservations.delai_reponse_heures');
         $limite = now()->subHours($heures);
@@ -45,6 +46,14 @@ class AnnulerLesDemandesSansReponse extends Command
         $annulees = 0;
 
         foreach ($demandes as $demande) {
+            // Payée sans qu'on le sache encore, elle se confirme ici. PayDunya muet : ne rien
+            // savoir n'est pas « non payé », on repassera dans une heure.
+            if ($demande->paiement && ! $reglement->relire($demande->paiement)) {
+                $this->warn("  #{$demande->id} · PayDunya ne répond pas — laissée telle quelle.");
+
+                continue;
+            }
+
             if ($this->annuler($demande)) {
                 $annulees++;
                 $this->prevenir($push, $demande, $heures);
@@ -76,7 +85,8 @@ class AnnulerLesDemandesSansReponse extends Command
 
             // Ceinture et bretelles : si un paiement a malgré tout abouti sans
             // que le statut ait suivi, on ne touche à rien et on le signale.
-            if ($fraiche->paiement()->where('statut', 'reussi')->exists()) {
+            if ($fraiche->paiement()->where(fn ($p) => $p->where('statut', 'reussi')
+                ->orWhereHas('tentatives', fn ($t) => $t->aTraiter()))->exists()) {
                 $this->warn("  #{$fraiche->id} · payée mais restée en attente — laissée telle quelle.");
 
                 return false;

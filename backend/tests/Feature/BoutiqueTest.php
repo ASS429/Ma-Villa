@@ -700,6 +700,7 @@ class BoutiqueTest extends TestCase
             'mode_paiement' => 'en_ligne', 'statut' => 'annulee',
             'statut_paiement' => 'en_attente', 'token_paydunya' => 'JETON-C',
         ])->save();
+        $commande->tentatives()->create(['token_paydunya' => 'JETON-C', 'montant' => $commande->montant_total]);
 
         Http::fake(['*checkout-invoice/confirm/*' => Http::response([
             'response_code' => '00', 'status' => 'completed',

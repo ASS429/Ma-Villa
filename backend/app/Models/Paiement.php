@@ -6,6 +6,7 @@ use App\Services\Commission;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Paiement extends Model
 {
@@ -47,6 +48,12 @@ class Paiement extends Model
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
+    }
+
+    /** Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière. */
+    public function tentatives(): MorphMany
+    {
+        return $this->morphMany(TentativeDePaiement::class, 'payable');
     }
 
     /**

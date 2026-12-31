@@ -41,6 +41,12 @@ Schedule::command('passetemps:annuler-demandes-sans-reponse')
 // Les sessions éteintes depuis plus d'un jour ne servent plus à rien.
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
+// La notification de PayDunya se perd, l'écran d'attente se ferme : on relit nous-mêmes.
+Schedule::command('passetemps:rapprocher-les-paiements')
+    ->everyFiveMinutes()
+    ->withoutOverlapping()
+    ->runInBackground();
+
 Schedule::command('passetemps:suivre-reversements')
     ->everyFiveMinutes()
     ->withoutOverlapping()

@@ -11,6 +11,7 @@ use App\Models\Devis;
 use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\Reversement;
+use App\Models\TentativeDePaiement;
 use App\Models\Villa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -50,6 +51,7 @@ class AttentesController extends Controller
     public function __invoke(): JsonResponse
     {
         $lignes = array_values(array_filter([
+            ...$this->paiementsATraiter(),
             $this->demandesDeReservation(),
             $this->transmissionsDues(),
             $this->demandesDeService(),
@@ -476,6 +478,43 @@ class AttentesController extends Controller
             'lien'         => '/admin/reversements',
             'libelle_lien' => 'Reprendre',
         ];
+    }
+
+    /**
+     * De l'argent reçu que le site ne sait pas ranger : payé deux fois, ou d'un montant
+     * inattendu. Une ligne chacun, puisqu'il faut un nom et un numéro pour agir, et le geste
+     * qui la referme est là : aucun autre écran ne les montre.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function paiementsATraiter(): array
+    {
+        return TentativeDePaiement::aTraiter()->with('payable')->oldest('id')->get()
+            ->map(function (TentativeDePaiement $t) {
+                $commande = $t->payable instanceof Commande;
+                $quoi = $commande ? "Commande {$t->payable->reference}" : "Réservation n° {$t->payable?->reservation_id}";
+                $numero = $t->telephone_payeur ? " depuis le {$t->telephone_payeur}" : '';
+
+                return [
+                    'cle'          => "paiement_a_traiter_{$t->id}",
+                    'gravite'      => 'urgent',
+                    'compte'       => 1,
+                    'montant'      => $t->montant,
+                    'titre'        => $t->en_double ? 'Un client a payé deux fois' : 'Un paiement n’a pas le montant attendu',
+                    'detail'       => $t->en_double
+                        ? "{$quoi}, déjà réglée, a été payée une seconde fois{$numero}. Rendez ce montant au client."
+                        : "{$quoi} : PayDunya annonce un autre montant que celui demandé, ci-dessous. Rien n’a été confirmé. Vérifiez dans votre tableau de bord PayDunya.",
+                    'lien'         => $commande ? '/admin/commandes' : '/admin/reservations',
+                    'libelle_lien' => $commande ? 'Voir les commandes' : 'Voir les réservations',
+                    'geste'        => [
+                        'url'     => "/admin/tentatives/{$t->id}/traitee",
+                        'libelle' => $t->en_double ? 'C’est rendu' : 'C’est vérifié',
+                        'confirmation' => $t->en_double
+                            ? 'Confirmez-vous avoir rendu '.number_format($t->montant, 0, ',', "\u{00A0}")."\u{00A0}FCFA au client ?"
+                            : 'Confirmez-vous avoir vérifié ce paiement ? La ligne disparaîtra.',
+                    ],
+                ];
+            })->all();
     }
 
     /** Payées puis annulées : l'acheteur attend son argent, et rien d'autre ne le dit. */

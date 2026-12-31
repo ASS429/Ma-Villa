@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * Une commande d'article.
@@ -49,6 +50,12 @@ class Commande extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière. */
+    public function tentatives(): MorphMany
+    {
+        return $this->morphMany(TentativeDePaiement::class, 'payable');
     }
 
     public function oeuvre(): BelongsTo

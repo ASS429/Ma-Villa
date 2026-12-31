@@ -80,11 +80,14 @@ class PaiementTest extends TestCase
 
     private function paiementEnAttente(Reservation $reservation, int $montant = 200000): Paiement
     {
-        return Paiement::create([
+        $paiement = Paiement::create([
             'reservation_id' => $reservation->id, 'methode' => 'wave',
             'montant' => $montant, 'reference' => 'MV-TEST',
             'token_paydunya' => 'JETON123', 'statut' => 'en_attente',
         ]);
+        $paiement->tentatives()->create(['token_paydunya' => 'JETON123', 'methode' => 'wave', 'montant' => $montant]);
+
+        return $paiement;
     }
 
     private function ipn(string $token, string $statut, ?string $hash = null): array
@@ -644,6 +647,21 @@ class PaiementTest extends TestCase
             ->postJson("/api/reservations/{$reservation->id}/paiement", [
                 'methode' => 'wave', 'telephone' => '770000000',
             ])->assertStatus(503);
+    }
+
+    /** Redemander une invitation déjà traitée en enverrait deux au client. */
+    public function test_une_reponse_recue_n_est_jamais_redemandee(): void
+    {
+        config(['paiement.repli_checkout' => false]);
+        Http::fake(['*softpay/wave-senegal' => Http::response('', 500)] + $this->reponsesPayDunya());
+        $reservation = $this->reservation();
+
+        $this->actingAs($reservation->client, 'sanctum')
+            ->postJson("/api/reservations/{$reservation->id}/paiement", [
+                'methode' => 'wave', 'telephone' => '770000000',
+            ])->assertStatus(502);
+
+        $this->assertCount(1, Http::recorded(fn ($r) => str_contains($r->url(), 'softpay')));
     }
 
     public function test_une_panne_du_prestataire_ne_casse_pas_la_reservation(): void

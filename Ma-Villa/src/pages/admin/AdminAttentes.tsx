@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import {
   AlertTriangle, Building2, Banknote, ShoppingBag, MessageSquare,
   CreditCard, BellRing, CheckCircle2, ArrowRight, Wallet,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
+import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
+import { messageErreur } from '../../lib/erreurs'
 import { fcfa, fcfaCourt } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import SoldePaydunya from '../../components/console/SoldePaydunya'
@@ -22,6 +25,8 @@ interface Ligne {
   detail: string
   lien: string
   libelle_lien: string
+  /** La ligne se referme ici même : aucun autre écran ne montre ce dossier. */
+  geste?: { url: string; libelle: string; confirmation: string }
 }
 
 interface Fonds {
@@ -57,8 +62,25 @@ const ICONES: Record<string, typeof Building2> = {
 
 /* ── Une ligne de la file ────────────────────────────────────── */
 
-function Attente({ ligne }: { ligne: Ligne }) {
+function Attente({ ligne, relire }: { ligne: Ligne; relire: () => void }) {
   const Icone = ICONES[ligne.cle] ?? AlertTriangle
+  const toast = useToast()
+  const [envoi, setEnvoi] = useState(false)
+
+  const refermer = async (geste: NonNullable<Ligne['geste']>) => {
+    if (!window.confirm(geste.confirmation)) return
+
+    setEnvoi(true)
+    try {
+      await api.post(geste.url)
+      toast.succes('C’est noté.')
+      relire()
+    } catch (err) {
+      toast.erreur(messageErreur(err, 'Rien n’a été enregistré. Réessayez.'))
+    } finally {
+      setEnvoi(false)
+    }
+  }
 
   return (
     <article className={`attente est-${ligne.gravite}`}>
@@ -74,10 +96,22 @@ function Attente({ ligne }: { ligne: Ligne }) {
         )}
       </div>
 
-      <Link to={ligne.lien} className="attente-action">
-        {ligne.libelle_lien}
-        <ArrowRight size={15} aria-hidden="true" />
-      </Link>
+      <div className="attente-gestes">
+        {ligne.geste && (
+          <Button
+            variante="secondaire"
+            taille="sm"
+            chargement={envoi}
+            onClick={() => refermer(ligne.geste!)}
+          >
+            {ligne.geste.libelle}
+          </Button>
+        )}
+        <Link to={ligne.lien} className="attente-action">
+          {ligne.libelle_lien}
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
     </article>
   )
 }
@@ -201,7 +235,7 @@ export default function AdminAttentes() {
         </div>
       ) : (
         <div className="attentes">
-          {lignes.map((ligne) => <Attente key={ligne.cle} ligne={ligne} />)}
+          {lignes.map((ligne) => <Attente key={ligne.cle} ligne={ligne} relire={reessayer} />)}
         </div>
       )}
     </div>
