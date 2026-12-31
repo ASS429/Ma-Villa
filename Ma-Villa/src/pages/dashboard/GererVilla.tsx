@@ -19,7 +19,7 @@ interface Tarif {
   id: number; type_tarif: string; avec_clim: boolean; avec_buffet: boolean; prix: number
   prix_semaine?: number | null; prix_mois?: number | null
 }
-interface Logement { id: number; nom: string; type: string; capacite: number; nuits_minimum?: number; disponible: boolean; tarifs: Tarif[] }
+interface Logement { id: number; nom: string; type: string; capacite: number; nuits_minimum?: number; jour_de_battement?: boolean; disponible: boolean; tarifs: Tarif[] }
 
 interface FormulaireTarif {
   type_tarif: string; prix: string; avec_clim: boolean; avec_buffet: boolean
@@ -79,6 +79,20 @@ function Section({ title, action, children }: { title: string; action?: React.Re
       </div>
       {children}
     </section>
+  )
+}
+
+function ChampBattement({ coche, onChange }: { coche: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-start gap-2 text-sm cursor-pointer" style={{ color: 'var(--text-2)' }}>
+      <input type="checkbox" className="mt-1" checked={coche} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        Garder un jour entre deux séjours
+        <span className="block text-xs" style={{ color: 'var(--text-3)' }}>
+          Pour le ménage. Sinon, un client peut arriver le jour où le précédent s’en va.
+        </span>
+      </span>
+    </label>
   )
 }
 
@@ -151,10 +165,10 @@ export default function GererVilla() {
   const [confirmModal, setConfirmModal] = useState<{ message: string; detail?: string; onConfirm: () => void } | null>(null)
   const [showLogementForm, setShowLogementForm] = useState(false)
   const [showTarifForm, setShowTarifForm] = useState<number | null>(null)
-  const [logementForm, setLogementForm] = useState({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1', description: '' })
+  const [logementForm, setLogementForm] = useState({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1', jour_de_battement: false, description: '' })
   const [tarifForm, setTarifForm] = useState<FormulaireTarif>(TARIF_VIDE)
   const [editingLogement, setEditingLogement] = useState<number | null>(null)
-  const [editLogementForm, setEditLogementForm] = useState({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1' })
+  const [editLogementForm, setEditLogementForm] = useState({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1', jour_de_battement: false })
   const [editingTarif, setEditingTarif] = useState<{ logementId: number; tarifId: number } | null>(null)
   const [editTarifForm, setEditTarifForm] = useState<FormulaireTarif>(TARIF_VIDE)
   // Un refus du serveur (prix de semaine trop élevé, par exemple) s'affiche
@@ -251,7 +265,7 @@ export default function GererVilla() {
       return
     }
     setShowLogementForm(false)
-    setLogementForm({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1', description: '' })
+    setLogementForm({ nom: '', type: 'chambre', capacite: '1', nuits_minimum: '1', jour_de_battement: false, description: '' })
     fetchVilla()
   }
 
@@ -315,6 +329,7 @@ export default function GererVilla() {
     setEditLogementForm({
       nom: logement.nom, type: logement.type, capacite: String(logement.capacite),
       nuits_minimum: String(logement.nuits_minimum ?? 1),
+      jour_de_battement: logement.jour_de_battement ?? false,
     })
     setErreurLogement('')
     setShowLogementForm(false)
@@ -622,6 +637,7 @@ export default function GererVilla() {
               <input type="number" min="1" max="30" required value={logementForm.nuits_minimum} onChange={(e) => setLogementForm({ ...logementForm, nuits_minimum: e.target.value })} />
             </SmallField>
           </div>
+          <ChampBattement coche={logementForm.jour_de_battement} onChange={(v) => setLogementForm({ ...logementForm, jour_de_battement: v })} />
           {erreurLogement && <p className="text-xs" role="alert" style={{ color: 'var(--danger)' }}>{erreurLogement}</p>}
           <div className="flex gap-3">
             <button type="button" onClick={() => setShowLogementForm(false)}
@@ -674,6 +690,7 @@ export default function GererVilla() {
                         onChange={(e) => setEditLogementForm({ ...editLogementForm, nuits_minimum: e.target.value })} />
                     </SmallField>
                   </div>
+                  <ChampBattement coche={editLogementForm.jour_de_battement} onChange={(v) => setEditLogementForm({ ...editLogementForm, jour_de_battement: v })} />
                   {erreurLogement && <p className="text-xs" role="alert" style={{ color: 'var(--danger)' }}>{erreurLogement}</p>}
                   <div className="flex gap-2">
                     <button type="button" onClick={() => setEditingLogement(null)}
@@ -702,6 +719,7 @@ export default function GererVilla() {
                     <p className="text-sm" style={{ color: 'var(--text-3)' }}>
                       {LIBELLES_LOGEMENT[logement.type as TypeLogement]} · {logement.capacite} pers.
                       {(logement.nuits_minimum ?? 1) > 1 && ` · ${logement.nuits_minimum} nuits minimum`}
+                      {logement.jour_de_battement && ' · un jour entre deux séjours'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap sm:shrink-0 sm:justify-end">

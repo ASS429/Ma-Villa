@@ -249,7 +249,8 @@ class VillaController extends Controller
             ->where('disponible', true)
             ->whereDoesntHave(
                 'reservations',
-                fn ($r) => $r->bloquante()->chevauchant($debut, $fin)
+                // Une recherche sur deux dates cherche des nuits.
+                fn ($r) => $r->bloquante()->chevauchant($debut, $fin, $debut !== $fin)
             )
             ->whereDoesntHave('disponibilites', fn ($d) => $d
                 ->where('disponible', false)
@@ -477,7 +478,8 @@ class VillaController extends Controller
         $reservations = Reservation::whereIn('logement_id', $logementIds)
             ->bloquante()
             ->where('date_fin', '>=', now()->toDateString())
-            ->get(['logement_id', 'date_debut', 'date_fin']);
+            ->with('tarif:id,type_tarif', 'logement:id,jour_de_battement')
+            ->get(['logement_id', 'tarif_id', 'date_debut', 'date_fin']);
 
         $blocages = \App\Models\Disponibilite::whereIn('logement_id', $logementIds)
             ->where('disponible', false)
@@ -492,6 +494,9 @@ class VillaController extends Controller
                         ? $p->date_debut->format('Y-m-d') : $p->date_debut,
                     'date_fin'   => $p->date_fin instanceof \DateTimeInterface
                         ? $p->date_fin->format('Y-m-d') : $p->date_fin,
+                    // Des nuitées : on peut arriver le jour du départ, et partir le jour de l'arrivée.
+                    'bords_libres' => $p instanceof Reservation
+                        && $p->tarif?->type_tarif === 'nuitee' && ! $p->logement?->jour_de_battement,
                 ])->values())
         );
     }

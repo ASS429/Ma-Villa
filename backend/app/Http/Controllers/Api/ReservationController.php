@@ -125,7 +125,7 @@ class ReservationController extends Controller
             // présentée comme libre doit rester réservable.
             $conflit = Reservation::where('logement_id', $logement->id)
                 ->bloquante()
-                ->chevauchant($request->date_debut, $request->date_fin)
+                ->chevauchant($request->date_debut, $request->date_fin, $tarif->type_tarif === 'nuitee')
                 ->exists();
 
             if ($conflit) {

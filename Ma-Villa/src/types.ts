@@ -194,7 +194,10 @@ export interface Reservation {
 }
 
 /** Plages déjà occupées, par identifiant de logement. */
-export type Occupation = Record<string, { date_debut: string; date_fin: string }[]>
+/** `bords_libres` : des nuitées, on peut arriver le jour du départ et partir le jour de l'arrivée. */
+export interface PlagePrise { date_debut: string; date_fin: string; bords_libres?: boolean }
+
+export type Occupation = Record<string, PlagePrise[]>
 
 export interface PageResult<T> {
   data: T[]

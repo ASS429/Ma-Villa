@@ -176,4 +176,75 @@ class ReglesDeReservationTest extends TestCase
         $this->demande($logement, $tarif)->assertStatus(422);
         $this->assertSame(5, Reservation::count());
     }
+
+    /* ── Le jour du départ ───────────────────────────────────────── */
+
+    /** @return array{0: Villa, 1: Logement, 2: Tarif} Un séjour confirmé de J+10 à J+12. */
+    private function occupee(string $type = 'nuitee', array $logement = []): array
+    {
+        [$villa, $l, $nuitee] = $this->annonce();
+        $l->update($logement);
+        $tarif = $type === 'nuitee' ? $nuitee : Tarif::create(['logement_id' => $l->id, 'type_tarif' => $type, 'prix' => 30000]);
+        Reservation::create([
+            'user_id' => User::factory()->client()->create()->id, 'logement_id' => $l->id, 'tarif_id' => $tarif->id,
+            'date_debut' => now()->addDays(10)->toDateString(), 'date_fin' => now()->addDays(12)->toDateString(),
+            'nb_personnes' => 1, 'montant_total' => 100000, 'statut' => 'confirmee',
+        ]);
+
+        return [$villa, $l, $nuitee];
+    }
+
+    private function demander(Logement $l, Tarif $t, int $du, int $au)
+    {
+        return $this->actingAs($this->client, 'sanctum')->postJson('/api/reservations', [
+            'logement_id' => $l->id, 'tarif_id' => $t->id, 'nb_personnes' => 1,
+            'date_debut' => now()->addDays($du)->toDateString(), 'date_fin' => now()->addDays($au)->toDateString(),
+        ]);
+    }
+
+    public function test_on_arrive_le_jour_ou_le_precedent_s_en_va(): void
+    {
+        [$villa, $l, $t] = $this->occupee();
+
+        $this->demander($l, $t, 11, 13)->assertStatus(409);
+        $this->demander($l, $t, 9, 13)->assertStatus(409);
+        $this->demander($l, $t, 12, 14)->assertCreated();
+        $this->demander($l, $t, 8, 10)->assertCreated();
+
+        // La recherche et le calendrier disent la même chose que la réservation.
+        $chercher = fn (int $du, int $au) => $this->getJson('/api/villas?date_debut='.now()->addDays($du)->toDateString().'&date_fin='.now()->addDays($au)->toDateString())->json('total');
+        $this->assertSame(1, $chercher(14, 16));
+        $this->assertSame(0, $chercher(13, 16));
+        $this->assertTrue($this->getJson("/api/villas/{$villa->id}/occupation")->json("{$l->id}.0.bords_libres"));
+        $this->assertSame([], \App\Services\ControleDesComptes::ecarts());
+    }
+
+    public function test_un_jour_de_battement_se_garde_entre_deux_sejours(): void
+    {
+        [$villa, $l, $t] = $this->occupee(logement: ['jour_de_battement' => true]);
+
+        $this->demander($l, $t, 12, 14)->assertStatus(409);
+        $this->demander($l, $t, 13, 14)->assertCreated();
+        $this->assertFalse($this->getJson("/api/villas/{$villa->id}/occupation")->json("{$l->id}.0.bords_libres"));
+    }
+
+    /** Une journée occupe son dernier jour : personne n'y arrive. */
+    public function test_une_formule_a_la_journee_garde_ses_deux_bords(): void
+    {
+        [, $l, $nuitee] = $this->occupee('journee');
+        $journee = Tarif::where('type_tarif', 'journee')->first();
+
+        $this->demander($l, $nuitee, 12, 14)->assertStatus(409);
+        $this->demander($l, $journee, 12, 12)->assertStatus(409);
+        $this->demander($l, $nuitee, 13, 14)->assertCreated();
+    }
+
+    public function test_le_proprietaire_choisit_le_jour_de_battement(): void
+    {
+        [$villa, $l] = $this->annonce();
+        $this->actingAs($this->proprietaire, 'sanctum')->putJson("/api/villas/{$villa->id}/logements/{$l->id}", [
+            'nom' => 'Suite', 'type' => 'chambre', 'capacite' => 2, 'jour_de_battement' => true,
+        ])->assertOk();
+        $this->assertTrue($l->fresh()->jour_de_battement);
+    }
 }

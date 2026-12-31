@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Logement extends Model
 {
     protected $fillable = [
-        'categorie_id', 'meuble','villa_id', 'type', 'nom', 'description', 'capacite', 'nuits_minimum', 'disponible'];
+        'categorie_id', 'meuble','villa_id', 'type', 'nom', 'description', 'capacite', 'nuits_minimum', 'jour_de_battement', 'disponible'];
 
-    protected $casts = ['disponible' => 'boolean', 'nuits_minimum' => 'integer'];
+    protected $casts = ['disponible' => 'boolean', 'nuits_minimum' => 'integer', 'jour_de_battement' => 'boolean'];
 
     /**
      * Le type historique et la catégorie disent la même chose, et seule la

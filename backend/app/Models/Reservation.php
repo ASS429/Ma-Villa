@@ -36,11 +36,20 @@ class Reservation extends Model
      * Réservations qui occupent tout ou partie de la période demandée.
      * Règle unique, partagée par la création de réservation et la recherche
      * par dates : une villa proposée comme libre doit rester réservable.
+     *
+     * Deux nuitées peuvent se toucher : l'un part le 12, l'autre arrive le 12. Sauf si le
+     * logement garde un jour de battement, ou si l'autre séjour se compte en journées.
+     *
+     * @param  bool  $nuitee  La période demandée se compte en nuits.
      */
-    public function scopeChevauchant(Builder $query, string $debut, string $fin): Builder
+    public function scopeChevauchant(Builder $query, string $debut, string $fin, bool $nuitee = false): Builder
     {
         return $query->where('date_debut', '<=', $fin)
-                     ->where('date_fin', '>=', $debut);
+            ->where('date_fin', '>=', $debut)
+            ->when($nuitee, fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->where(fn (Builder $q) => $q->whereDate('date_debut', '<', $fin)->whereDate('date_fin', '>', $debut))
+                ->orWhereDoesntHave('tarif', fn (Builder $t) => $t->where('type_tarif', 'nuitee'))
+                ->orWhereHas('logement', fn (Builder $l) => $l->where('jour_de_battement', true))));
     }
 
     /** Réservations qui bloquent réellement le calendrier (une annulation libère la date). */

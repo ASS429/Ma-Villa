@@ -198,7 +198,7 @@ final class Encaissement
         $debut = $devis->date_arrivee->toDateString();
         $fin = $devis->date_depart->toDateString();
 
-        $pris = Reservation::where('logement_id', $logement->id)->bloquante()->chevauchant($debut, $fin)->exists()
+        $pris = Reservation::where('logement_id', $logement->id)->bloquante()->chevauchant($debut, $fin, $tarif->type_tarif === 'nuitee')->exists()
             || $logement->disponibilites()->where('disponible', false)
                 ->where('date_debut', '<=', $fin)->where('date_fin', '>=', $debut)->exists();
 

@@ -41,6 +41,8 @@ class LogementRequest extends FormRequest
             'capacite'    => 'required|integer|min:1|max:1000',
             // Le séjour le plus court accepté à la nuitée. Facultatif : une nuit.
             'nuits_minimum' => 'sometimes|integer|min:1|max:30',
+            // Le jour d'un départ reste libre pour le ménage : personne n'y arrive.
+            'jour_de_battement' => 'sometimes|boolean',
         ];
     }
 

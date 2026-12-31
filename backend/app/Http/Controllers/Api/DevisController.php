@@ -119,7 +119,7 @@ class DevisController extends Controller
         }
 
         $pris = Reservation::where('logement_id', $logement->id)->bloquante()
-            ->chevauchant($d['date_debut'], $d['date_fin'])->exists()
+            ->chevauchant($d['date_debut'], $d['date_fin'], $tarif->type_tarif === 'nuitee')->exists()
             || $logement->disponibilites()->where('disponible', false)
                 ->where('date_debut', '<=', $d['date_fin'])
                 ->where('date_fin', '>=', $d['date_debut'])->exists();

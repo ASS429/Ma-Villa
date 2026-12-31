@@ -61,7 +61,7 @@ class ReponsesPubliquesTest extends TestCase
     ];
 
     private const LOGEMENT = [
-        'id', 'villa_id', 'categorie_id', 'meuble', 'type', 'nom', 'description', 'capacite', 'nuits_minimum', 'disponible',
+        'id', 'villa_id', 'categorie_id', 'meuble', 'type', 'nom', 'description', 'capacite', 'nuits_minimum', 'jour_de_battement', 'disponible',
         'created_at', 'updated_at', 'tarifs', 'photos',
     ];
 

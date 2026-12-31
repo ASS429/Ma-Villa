@@ -22,7 +22,7 @@ import NotFound from '../NotFound'
 import { fcfa, dateCourte, noteLisible, aujourdhui, ajouterJours } from '../../lib/format'
 import { prixSejour } from '../../lib/prix'
 import { petitesTailles } from '../../lib/photo'
-import { type Occupation, type Photo, type TypeTarif, type VillaDetail as Villa } from '../../types'
+import { type Occupation, type PlagePrise, type Photo, type TypeTarif, type VillaDetail as Villa } from '../../types'
 import { lieu } from '../../lib/lieu'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_HEBERGEMENT } from '../../i18n/hebergement'
@@ -39,12 +39,11 @@ function estVideo(url: string) {
 }
 
 
-/** Une date tombe-t-elle dans une plage déjà prise ? */
-function chevauche(
-  debut: string, fin: string,
-  plages: { date_debut: string; date_fin: string }[]
-) {
-  return plages.some((p) => p.date_debut <= fin && p.date_fin >= debut)
+/** Le séjour touche-t-il une plage déjà prise ? Même règle que `Reservation::scopeChevauchant`. */
+function chevauche(debut: string, fin: string, plages: PlagePrise[], nuitee: boolean) {
+  return plages.some((p) => nuitee && p.bords_libres
+    ? p.date_debut < fin && p.date_fin > debut
+    : p.date_debut <= fin && p.date_fin >= debut)
 }
 
 /* ─── Barre de progression de lecture ────────────────────────── */
@@ -366,7 +365,7 @@ export default function VillaDetail() {
   const plagesPrises = logement ? (occupation[String(logement.id)] ?? []) : []
   const conflitDates =
     reservation.date_debut && reservation.date_fin
-      ? chevauche(reservation.date_debut, reservation.date_fin, plagesPrises)
+      ? chevauche(reservation.date_debut, reservation.date_fin, plagesPrises, tarif?.type_tarif === 'nuitee')
       : false
 
   const toggleFavori = async () => {

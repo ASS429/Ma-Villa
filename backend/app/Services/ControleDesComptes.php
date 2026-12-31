@@ -139,6 +139,13 @@ final class ControleDesComptes
             ->join('reservations as b', fn ($j) => $j
                 ->on('a.logement_id', '=', 'b.logement_id')->on('a.id', '<', 'b.id')
                 ->on('a.date_debut', '<=', 'b.date_fin')->on('a.date_fin', '>=', 'b.date_debut'))
+            ->leftJoin('tarifs as ta', 'ta.id', '=', 'a.tarif_id')
+            ->leftJoin('tarifs as tb', 'tb.id', '=', 'b.tarif_id')
+            // Deux nuitées qui se touchent au jour du départ ne se marchent pas dessus.
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->whereColumn('a.date_debut', '<', 'b.date_fin')->whereColumn('a.date_fin', '>', 'b.date_debut'))
+                ->orWhereRaw("coalesce(ta.type_tarif, '') <> 'nuitee'")
+                ->orWhereRaw("coalesce(tb.type_tarif, '') <> 'nuitee'"))
             ->where('a.statut', '!=', 'annulee')->where('b.statut', '!=', 'annulee')
             ->whereDate('a.date_fin', '>=', now()->toDateString())
             ->whereDate('b.date_fin', '>=', now()->toDateString())
