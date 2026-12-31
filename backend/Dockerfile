@@ -3,7 +3,7 @@
 # corrigé en 8.4.27, publié le 21 octobre 2026. L'image construite le 20 servait
 # 8.4.26. Une étiquette mouvante peut ressortir d'un cache de construction ; une
 # version écrite ne le peut pas. À monter à chaque correctif de sécurité.
-FROM php:8.4.27-cli
+FROM php:8.6.1-cli
 
 # Durcissement, en plus du correctif :
 #  — session.upload_progress.enabled : le chemin d'attaque confirmé de la
