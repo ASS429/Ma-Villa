@@ -28,6 +28,7 @@ class Categorie extends Model
         ];
     }
 
+    /** @return HasMany<Logement, $this> */
     public function logements(): HasMany
     {
         return $this->hasMany(Logement::class, 'categorie_id');

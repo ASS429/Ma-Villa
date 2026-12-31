@@ -45,12 +45,17 @@ class Paiement extends Model
      */
     protected $hidden = ['reponse_prestataire', 'token_paydunya'];
 
+    /** @return BelongsTo<Reservation, $this> */
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
     }
 
-    /** Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière. */
+    /**
+     * Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière.
+     *
+     * @return MorphMany<TentativeDePaiement, $this>
+     */
     public function tentatives(): MorphMany
     {
         return $this->morphMany(TentativeDePaiement::class, 'payable');
@@ -63,6 +68,8 @@ class Paiement extends Model
      * `reversement_id` est volontairement absent de `$fillable` : c'est un
      * champ comptable, il ne doit pouvoir être posé que par le code qui
      * enregistre un versement, jamais par une requête entrante.
+     *
+     * @return BelongsTo<Reversement, $this>
      */
     public function reversement(): BelongsTo
     {

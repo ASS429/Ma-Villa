@@ -7,6 +7,7 @@ use App\Services\Telephone;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Markdown;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Hors production, une relation chargée ligne par ligne, une colonne absente de
+        // `$fillable` ou un attribut non lu lèvent une erreur au lieu de passer en silence.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
         $this->poserLAdresseDeReponse();
         $this->poserLesLimitesDeDebit();
 
@@ -110,11 +115,11 @@ class AppServiceProvider extends ServiceProvider
             ], 429, $enTetes);
             $numero = is_string($r->input('telephone')) ? Telephone::local($r->input('telephone')) : '';
 
-            return array_values(array_filter([
+            return array_filter([
                 Limit::perMinute(5)->by('minute|'.$r->ip()),
                 Limit::perDay(100)->by('jour|'.$r->ip())->after($recue)->response($assez),
                 $numero === '' ? null : Limit::perDay(6)->by('numero|'.$numero)->after($recue)->response($assez),
-            ]));
+            ]);
         });
 
         // Le stockage se paie au volume : dix annonces complètes par jour.

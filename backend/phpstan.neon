@@ -1,0 +1,16 @@
+# composer analyse — les erreurs connues sont dans phpstan-baseline.neon : la liste ne fait que raccourcir.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app/
+        - routes/
+        - database/seeders/
+    level: 5
+    # La version de l'image de production (backend/Dockerfile).
+    phpVersion: 80400
+    # Nos modèles déclarent leurs conversions dans casts(), pas dans $casts.
+    parseModelCastsMethod: true

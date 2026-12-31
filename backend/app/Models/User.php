@@ -134,21 +134,25 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(new VerifierAdresseEmail());
     }
 
+    /** @return HasMany<Villa, $this> */
     public function villas(): HasMany
     {
         return $this->hasMany(Villa::class);
     }
 
+    /** @return HasMany<Reservation, $this> */
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);
     }
 
+    /** @return HasMany<Avis, $this> */
     public function avis(): HasMany
     {
         return $this->hasMany(Avis::class);
     }
 
+    /** @return HasMany<Favori, $this> */
     public function favoris(): HasMany
     {
         return $this->hasMany(Favori::class);

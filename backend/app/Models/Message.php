@@ -20,11 +20,13 @@ class Message extends Model
         return ['lu_le' => 'datetime'];
     }
 
+    /** @return BelongsTo<Reservation, $this> */
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

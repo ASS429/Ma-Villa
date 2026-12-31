@@ -17,11 +17,13 @@ class CommandeLigne extends Model
         return ['quantite' => 'integer', 'montant' => 'integer'];
     }
 
+    /** @return BelongsTo<Commande, $this> */
     public function commande(): BelongsTo
     {
         return $this->belongsTo(Commande::class);
     }
 
+    /** @return BelongsTo<Oeuvre, $this> */
     public function oeuvre(): BelongsTo
     {
         return $this->belongsTo(Oeuvre::class);

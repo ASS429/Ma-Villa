@@ -76,11 +76,13 @@ class Oeuvre extends Model
         $this->save();
     }
 
+    /** @return MorphMany<Photo, $this> */
     public function photos(): MorphMany
     {
         return $this->morphMany(Photo::class, 'photoable')->orderBy('ordre');
     }
 
+    /** @return HasMany<CommandeLigne, $this> */
     public function lignesDeCommande(): HasMany
     {
         return $this->hasMany(CommandeLigne::class);

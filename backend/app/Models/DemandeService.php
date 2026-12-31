@@ -69,23 +69,33 @@ class DemandeService extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function traiteePar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'traitee_par');
     }
 
-    /** Les reçus du trajet : un par paiement enregistré, annulé compris (son numéro reste pris). */
+    /**
+     * Les reçus du trajet : un par paiement enregistré, annulé compris (son numéro reste pris).
+     *
+     * @return HasMany<Reglement, $this>
+     */
     public function recus(): HasMany
     {
         return $this->hasMany(Reglement::class, 'demande_service_id');
     }
 
-    /** Le devis établi depuis cette demande, s'il y en a un. */
+    /**
+     * Le devis établi depuis cette demande, s'il y en a un.
+     *
+     * @return HasOne<Devis, $this>
+     */
     public function devis(): HasOne
     {
         return $this->hasOne(Devis::class, 'demande_service_id')->latestOfMany();

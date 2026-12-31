@@ -11,6 +11,7 @@ class Photo extends Model
 
     protected $casts = ['tailles' => 'boolean'];
 
+    /** @return MorphTo<\Illuminate\Database\Eloquent\Model, $this> */
     public function photoable(): MorphTo
     {
         return $this->morphTo();

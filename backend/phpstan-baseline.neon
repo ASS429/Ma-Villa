@@ -1,0 +1,391 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>nom" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/AnnulerLesDemandesSansReponse.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>statut" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/SuivreLesReversements.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>detail" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/VerifierLesComptes.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Villa\:\:\$coordonnees\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Villa\:\:\$manques\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Villa\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortByDesc\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method Illuminate\\Support\\Collection\<int,array\<string, Carbon\\Carbon\|int\|string\|null\>\>\:\:concat\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nom" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reservation_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AttentesController.php
+
+		-
+			message: '#^Parameter \$syntax of method Carbon\\Carbon\:\:diffForHumans\(\) expects array\|int\|null, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/AttentesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>detail" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AttentesController.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CommandeController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Devis\:\:\$encaisse\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DevisController.php
+
+		-
+			message: '#^Offset ''demi_journee''\|''journee''\|''nuitee''\|''pass'' on array\{nuitee\: ''Night'', journee\: ''Day'', demi_journee\: ''Half\-day'', pass\: ''Pass''\}\|array\{nuitee\: ''Nuitée'', journee\: ''Journée'', demi_journee\: ''Demi\-journée'', pass\: ''Pass''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Api/DevisController.php
+
+		-
+			message: '#^Offset ''demi_journee''\|''journee''\|''nuitee''\|''pass'' on array\{nuitee\: ''night'', journee\: ''day'', demi_journee\: ''half\-day'', pass\: ''pass''\}\|array\{nuitee\: ''nuitée'', journee\: ''journée'', demi_journee\: ''demi\-journée'', pass\: ''pass''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Api/DevisController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>date_emission" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/DevisController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Models\\Villa\:\:visiblePour\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/DisponibiliteController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Villa\:\:\$prix_min\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/FicheUtilisateurController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Models\\Villa\:\:visiblePour\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/LogementController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/OeuvreController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/PaiementController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>statut" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/PaiementController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reglement\:\:\$nombre\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ReglementController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reglement\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ReglementController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Api/ReglementController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/ReglementController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Reservation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/RemboursementController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Api/RemboursementController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>montant" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/RemboursementController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>montant_proprietaire" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/RemboursementController.php
+
+		-
+			message: '#^Offset ''especes''\|''free_money''\|''orange_money''\|''virement''\|''wave'' on array\{wave\: ''Wave'', orange_money\: ''Orange Money'', free_money\: ''Free Money'', virement\: ''Virement bancaire'', especes\: ''Espèces''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Api/ReversementController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/ReversementController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:filter\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/ReversementController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortByDesc\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/ReversementController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Models\\Villa\:\:visiblePour\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/TarifController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Villa\:\:\$nb\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:bloquante\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Instanceof between Carbon\\Carbon and DateTimeInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''en_attente''\|''rejetee''\|''validee'' and ''brouillon'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/VillaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/DemandeService.php
+
+		-
+			message: '#^Property App\\Models\\Devis\:\:\$date_emission \(Carbon\\Carbon\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/Devis.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/JournalAdmin.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/JournalAdmin.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''appartement''\|''chambre''\|''piscine''\|''villa_entiere'' and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/Logement.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:abouti\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: app/Models/Paiement.php
+
+		-
+			message: '#^Method App\\Models\\Reservation\:\:client\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(App\\Models\\Reservation\)\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(App\\Models\\Reservation\), App\\Models\\User\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Reservation.php
+
+		-
+			message: '#^Instanceof between Laravel\\Sanctum\\PersonalAccessToken and Laravel\\Sanctum\\PersonalAccessToken will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Reversement\:\:\$du\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ControleDesComptes.php
+
+		-
+			message: '#^Offset ''brut'' on array\{statut\: string\|null, brut\: array\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Deboursement.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>circuit" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Encaissement.php
+
+		-
+			message: '#^Offset ''annulee''\|''confirmee''\|''en_attente'' on array\{en_attente\: ''En attente'', confirmee\: ''Confirmée'', annulee\: ''Annulée''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/FichierClients.php
+
+		-
+			message: '#^Offset ''annulee''\|''confirmee''\|''en_attente''\|''expediee''\|''livree'' on array\{en_attente\: ''En attente'', confirmee\: ''Confirmée'', expediee\: ''Expédiée'', livree\: ''Livrée'', annulee\: ''Annulée''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/FichierClients.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nom" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/FichierClients.php
+
+		-
+			message: '#^Method App\\Services\\Pilotage\:\:encaissements\(\) should return Illuminate\\Support\\Collection\<int, object\{villa_id\: int\|null, montant\: int, commission\: int, date\: mixed, moyen\: string\}\> but returns Illuminate\\Support\\Collection\<int, object\{villa_id\: int\<0, max\>\|null, montant\: int, commission\: int, date\: Carbon\\Carbon\|null, moyen\: string\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Pilotage.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Prestations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$statut_paiement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReglementEnLigne.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$token_paydunya\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReglementEnLigne.php
+
+		-
+			message: '#^Parameter \#1 \$commande of method App\\Services\\ReglementEnLigne\:\:solderLaCommande\(\) expects App\\Models\\Commande, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ReglementEnLigne.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 4
+			path: database/seeders/ComptesSeeder.php

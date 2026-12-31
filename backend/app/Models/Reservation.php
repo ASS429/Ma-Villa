@@ -66,6 +66,8 @@ class Reservation extends Model
      * crée pas à son insu. Il garde alors un nom et un numéro, pour que le propriétaire
      * et l'équipe le lisent comme les autres. Ce modèle n'est pas enregistré
      * (`exists` est faux) : pas d'e-mail de compte, pas de notification, pas de messagerie.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function client(): BelongsTo
     {
@@ -78,40 +80,59 @@ class Reservation extends Model
         );
     }
 
-    /** Le devis qui a donné lieu à cette réservation, quand elle vient d'un règlement. */
+    /**
+     * Le devis qui a donné lieu à cette réservation, quand elle vient d'un règlement.
+     *
+     * @return HasOne<Devis, $this>
+     */
     public function devis(): HasOne
     {
         return $this->hasOne(Devis::class);
     }
 
-    /** L'argent reçu hors du site sur ce séjour. */
+    /**
+     * L'argent reçu hors du site sur ce séjour.
+     *
+     * @return HasMany<Reglement, $this>
+     */
     public function reglements(): HasMany
     {
         return $this->hasMany(Reglement::class);
     }
 
+    /** @return BelongsTo<Logement, $this> */
     public function logement(): BelongsTo
     {
         return $this->belongsTo(Logement::class);
     }
 
+    /** @return BelongsTo<Tarif, $this> */
     public function tarif(): BelongsTo
     {
         return $this->belongsTo(Tarif::class);
     }
 
-    /** La réservation tient lieu de conversation entre le client et le propriétaire. */
+    /**
+     * La réservation tient lieu de conversation entre le client et le propriétaire.
+     *
+     * @return HasMany<Message, $this>
+     */
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class)->orderBy('created_at');
     }
 
-    /** Ce qui a été rendu au client sur cette réservation, s'il y a lieu. */
+    /**
+     * Ce qui a été rendu au client sur cette réservation, s'il y a lieu.
+     *
+     * @return HasMany<Remboursement, $this>
+     */
     public function remboursements(): HasMany
     {
         return $this->hasMany(Remboursement::class);
     }
 
+    /** @return HasOne<Paiement, $this> */
     public function paiement(): HasOne
     {
         return $this->hasOne(Paiement::class);

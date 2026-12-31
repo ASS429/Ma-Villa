@@ -43,11 +43,13 @@ class Reversement extends Model
         return in_array($this->statut, ['manuel', 'reussi'], true);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function beneficiaire(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return HasMany<Paiement, $this> */
     public function paiements(): HasMany
     {
         return $this->hasMany(Paiement::class);

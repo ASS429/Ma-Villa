@@ -9,6 +9,7 @@ class Avis extends Model
 {
     protected $fillable = ['user_id', 'villa_id', 'note', 'commentaire'];
 
+    /** @return BelongsTo<User, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -29,6 +30,7 @@ class Avis extends Model
         $this->client->setAttribute('name', ($mots[0] ?? '').$initiale);
     }
 
+    /** @return BelongsTo<Villa, $this> */
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);

@@ -27,6 +27,7 @@ class JournalAdmin extends Model
         return ['details' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -53,22 +53,29 @@ class Reglement extends Model
         return $query->where('statut', 'valide');
     }
 
+    /** @return BelongsTo<Devis, $this> */
     public function devis(): BelongsTo
     {
         return $this->belongsTo(Devis::class);
     }
 
+    /** @return BelongsTo<Reservation, $this> */
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
     }
 
+    /** @return BelongsTo<Villa, $this> */
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);
     }
 
-    /** Le trajet payé, quand le reçu n'est pas celui d'un séjour (depuis le 7 novembre 2026). */
+    /**
+     * Le trajet payé, quand le reçu n'est pas celui d'un séjour (depuis le 7 novembre 2026).
+     *
+     * @return BelongsTo<DemandeService, $this>
+     */
     public function demandeService(): BelongsTo
     {
         return $this->belongsTo(DemandeService::class);

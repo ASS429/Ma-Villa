@@ -190,11 +190,13 @@ class Villa extends Model
         return $manques;
     }
 
+    /** @return BelongsTo<User, $this> */
     public function proprietaire(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return HasMany<Logement, $this> */
     public function logements(): HasMany
     {
         return $this->hasMany(Logement::class);
@@ -203,22 +205,27 @@ class Villa extends Model
     /**
      * Tous les tarifs de la villa, à travers ses logements.
      * Permet d'agréger le prix le plus bas sans charger toute l'arborescence.
+     *
+     * @return HasManyThrough<Tarif, Logement, $this>
      */
     public function tarifs(): HasManyThrough
     {
         return $this->hasManyThrough(Tarif::class, Logement::class);
     }
 
+    /** @return MorphMany<Photo, $this> */
     public function photos(): MorphMany
     {
         return $this->morphMany(Photo::class, 'photoable')->orderBy('ordre');
     }
 
+    /** @return HasMany<Avis, $this> */
     public function avis(): HasMany
     {
         return $this->hasMany(Avis::class);
     }
 
+    /** @return HasMany<Favori, $this> */
     public function favoris(): HasMany
     {
         return $this->hasMany(Favori::class);

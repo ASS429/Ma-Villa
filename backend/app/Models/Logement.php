@@ -75,31 +75,37 @@ class Logement extends Model
         });
     }
 
+    /** @return BelongsTo<Categorie, $this> */
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categorie::class);
     }
 
+    /** @return BelongsTo<Villa, $this> */
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);
     }
 
+    /** @return HasMany<Tarif, $this> */
     public function tarifs(): HasMany
     {
         return $this->hasMany(Tarif::class);
     }
 
+    /** @return HasMany<Disponibilite, $this> */
     public function disponibilites(): HasMany
     {
         return $this->hasMany(Disponibilite::class);
     }
 
+    /** @return HasMany<Reservation, $this> */
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);
     }
 
+    /** @return MorphMany<Photo, $this> */
     public function photos(): MorphMany
     {
         return $this->morphMany(Photo::class, 'photoable')->orderBy('ordre');

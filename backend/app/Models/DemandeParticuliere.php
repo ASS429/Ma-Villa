@@ -65,11 +65,13 @@ class DemandeParticuliere extends Model
         ];
     }
 
+    /** @return BelongsTo<Villa, $this> */
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function traiteePar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'traitee_par');

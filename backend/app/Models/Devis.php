@@ -58,23 +58,33 @@ class Devis extends Model
         ];
     }
 
-    /** L'argent reçu sur ce devis, annulé compris : c'est un registre. */
+    /**
+     * L'argent reçu sur ce devis, annulé compris : c'est un registre.
+     *
+     * @return HasMany<Reglement, $this>
+     */
     public function reglements(): HasMany
     {
         return $this->hasMany(Reglement::class);
     }
 
-    /** Posée par le premier règlement : un devis ne bloque aucune date avant cela. */
+    /**
+     * Posée par le premier règlement : un devis ne bloque aucune date avant cela.
+     *
+     * @return BelongsTo<Reservation, $this>
+     */
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
     }
 
+    /** @return BelongsTo<Villa, $this> */
     public function villa(): BelongsTo
     {
         return $this->belongsTo(Villa::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cree_par');

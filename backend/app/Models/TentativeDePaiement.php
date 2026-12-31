@@ -38,7 +38,11 @@ class TentativeDePaiement extends Model
         ];
     }
 
-    /** Le paiement d'une réservation, ou la commande. */
+    /**
+     * Le paiement d'une réservation, ou la commande.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function payable(): MorphTo
     {
         return $this->morphTo();

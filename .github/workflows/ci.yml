@@ -74,6 +74,9 @@ jobs:
           find tests/Feature tests/Unit -name '*Test.php' | sort | awk -v p="$PART" 'NR % 3 == p - 1' > /tmp/fichiers
           test -s /tmp/fichiers
           php vendor/bin/phpunit --no-coverage --display-errors $(cat /tmp/fichiers)
+      - name: Analyse statique
+        if: matrix.base == 'sqlite' && matrix.part == 1
+        run: composer analyse -- --no-progress
       - name: Alertes de sécurité des paquets
         if: matrix.base == 'sqlite' && matrix.part == 1
         run: composer audit --no-dev

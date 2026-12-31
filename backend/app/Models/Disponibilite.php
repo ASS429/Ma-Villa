@@ -24,6 +24,7 @@ class Disponibilite extends Model
         ];
     }
 
+    /** @return BelongsTo<Logement, $this> */
     public function logement(): BelongsTo
     {
         return $this->belongsTo(Logement::class);

@@ -22,11 +22,13 @@ class Tarif extends Model
         ];
     }
 
+    /** @return BelongsTo<Logement, $this> */
     public function logement(): BelongsTo
     {
         return $this->belongsTo(Logement::class);
     }
 
+    /** @return HasMany<Reservation, $this> */
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);

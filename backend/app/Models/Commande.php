@@ -51,22 +51,29 @@ class Commande extends Model
      */
     protected $hidden = ['token_paydunya', 'reponse_prestataire'];
 
+    /** @return BelongsTo<User, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière. */
+    /**
+     * Toutes les factures ouvertes chez PayDunya, `token_paydunya` n'étant que la dernière.
+     *
+     * @return MorphMany<TentativeDePaiement, $this>
+     */
     public function tentatives(): MorphMany
     {
         return $this->morphMany(TentativeDePaiement::class, 'payable');
     }
 
+    /** @return HasMany<CommandeLigne, $this> */
     public function lignes(): HasMany
     {
         return $this->hasMany(CommandeLigne::class)->orderBy('id');
     }
 
+    /** @return BelongsTo<Oeuvre, $this> */
     public function oeuvre(): BelongsTo
     {
         return $this->belongsTo(Oeuvre::class);

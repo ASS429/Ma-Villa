@@ -42,16 +42,19 @@ class Remboursement extends Model
         'client'       => 'Le client',
     ];
 
+    /** @return BelongsTo<Paiement, $this> */
     public function paiement(): BelongsTo
     {
         return $this->belongsTo(Paiement::class);
     }
 
+    /** @return BelongsTo<Reservation, $this> */
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cree_par');
