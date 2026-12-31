@@ -1610,6 +1610,40 @@
 .achat-champs > .parcours-etape + .parcours-etape { margin-top: var(--space-3); }
 
 .commande-resume { display: flex; align-items: center; gap: var(--space-3); }
+.commande-resume + .commande-resume { margin-top: var(--space-3); }
+.commande-resume .commande-montant { margin-left: auto; }
+
+.panier-lignes { list-style: none; margin: 0; padding: 0; }
+.panier-ligne { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-3); }
+.panier-ligne + .panier-ligne { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.panier-ligne-bas { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.panier-ligne-bas .compteur { padding-left: 6px; }
+.panier-retirer {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.panier-retirer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Le panier dans la barre du haut : le nombre accroché à l'icône. */
+.panier-lien { gap: 2px; }
+.panier-nombre {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--t-caption);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
 .commande-vignette {
   width: 56px;
   height: 56px;

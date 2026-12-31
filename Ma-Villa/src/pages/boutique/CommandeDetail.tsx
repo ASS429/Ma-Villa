@@ -7,7 +7,7 @@ import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { fcfa, dateCourte } from '../../lib/format'
-import { articleCommande } from '../../lib/commande'
+import { libelleLigne, lignesDe } from '../../lib/commande'
 import type { Commande } from '../../types'
 import { METIER } from '../../i18n/metier'
 import ChargementPage from '../../components/ChargementPage'
@@ -168,8 +168,9 @@ export default function CommandeDetail() {
             <section className="panneau">
               <div className="achat-entete">
                 <div style={{ minWidth: 0 }}>
-                  <h1 className="panneau-titre" style={{ margin: 0 }}>{articleCommande(commande)}</h1>
-                  <p className="tableau-second">{commande.oeuvre_artiste}</p>
+                  {/* À plusieurs articles, leur liste est dans le détail. */}
+                  <h1 className="panneau-titre" style={{ margin: 0 }}>{lignesDe(commande).length > 1 ? t.seoTitre : libelleLigne(lignesDe(commande)[0])}</h1>
+                  {lignesDe(commande).length === 1 && <p className="tableau-second">{commande.oeuvre_artiste}</p>}
                 </div>
                 <Badge ton={TON[commande.statut]}>{METIER[langue].statutCommande[commande.statut]}</Badge>
               </div>
@@ -199,7 +200,7 @@ export default function CommandeDetail() {
             <section className="panneau">
               <h2 className="panneau-titre">{t.detail}</h2>
               <dl className="commande-detail">
-                <div><dt>{t.article}</dt><dd>{fcfa(commande.montant_oeuvre)}</dd></div>
+                {lignesDe(commande).map((l, i) => <div key={i}><dt>{libelleLigne(l)}</dt><dd>{fcfa(l.montant)}</dd></div>)}
                 <div>
                   <dt>{t.livraison}</dt>
                   <dd>{commande.frais_livraison === 0 ? t.gratuite : fcfa(commande.frais_livraison)}</dd>

@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { fcfa, dateCourte } from '../../lib/format'
-import { articleCommande } from '../../lib/commande'
+import { libelleLigne, lignesDe } from '../../lib/commande'
 import { versPage, type Page } from '../../lib/page'
 import { LIBELLES_STATUT_COMMANDE, type Commande, type StatutCommande } from '../../types'
 import Button from '../../components/ui/Button'
@@ -143,8 +143,9 @@ export default function AdminCommandes() {
                     )}
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p className="tableau-fort">{articleCommande(c)}</p>
-                      <p className="tableau-second">{c.oeuvre_artiste} · {c.reference}</p>
+                      {/* Un article par ligne : c'est la liste de ce qu'on met dans le colis. */}
+                      {lignesDe(c).map((l, i) => <p key={i} className="tableau-fort">{libelleLigne(l)}</p>)}
+                      <p className="tableau-second">{lignesDe(c).length === 1 && `${c.oeuvre_artiste} · `}{c.reference}</p>
                     </div>
 
                     <div className="commande-ligne-droite">
