@@ -4,6 +4,7 @@ import api from '../../services/api'
 import { useConfig } from '../../context/ConfigContext'
 import { useRequete } from '../../lib/useRequete'
 import { fcfa, dateCourte } from '../../lib/format'
+import { articleCommande } from '../../lib/commande'
 import type { Commande } from '../../types'
 import { METIER } from '../../i18n/metier'
 import ChargementPage from '../../components/ChargementPage'
@@ -86,7 +87,7 @@ export default function MesCommandes() {
                 )}
 
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p className="tableau-fort">{c.oeuvre_titre}</p>
+                  <p className="tableau-fort">{articleCommande(c)}</p>
                   <p className="tableau-second">{c.oeuvre_artiste}</p>
                   <p className="tableau-second">
                     {dateCourte(c.created_at, langue)}

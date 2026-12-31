@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { fcfa, dateCourte } from '../../lib/format'
+import { articleCommande } from '../../lib/commande'
 import type { Commande } from '../../types'
 import { METIER } from '../../i18n/metier'
 import ChargementPage from '../../components/ChargementPage'
@@ -167,7 +168,7 @@ export default function CommandeDetail() {
             <section className="panneau">
               <div className="achat-entete">
                 <div style={{ minWidth: 0 }}>
-                  <h1 className="panneau-titre" style={{ margin: 0 }}>{commande.oeuvre_titre}</h1>
+                  <h1 className="panneau-titre" style={{ margin: 0 }}>{articleCommande(commande)}</h1>
                   <p className="tableau-second">{commande.oeuvre_artiste}</p>
                 </div>
                 <Badge ton={TON[commande.statut]}>{METIER[langue].statutCommande[commande.statut]}</Badge>

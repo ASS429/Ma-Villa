@@ -6,7 +6,7 @@ import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { fcfa } from '../../lib/format'
 import { versPage, type Page } from '../../lib/page'
-import { LIBELLES_STATUT_OEUVRE, type Oeuvre, type StatutOeuvre } from '../../types'
+import { LIBELLES_STATUT_OEUVRE, type Oeuvre, type StatutOeuvre, type TailleOeuvre } from '../../types'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import { Champ, ChampSelection, ChampZoneTexte } from '../../components/ui/Champ'
@@ -33,8 +33,11 @@ const FILTRES = [
 const VIERGE = {
   titre: '', artiste: '', categorie: '', prix: '', stock: '1', description: '',
   technique: '', dimensions: '', annee: '', statut: 'brouillon' as StatutOeuvre,
-  vedette: false,
+  vedette: false, tailles: [] as TailleOeuvre[],
 }
+
+/** Proposées dans l'ordre par « Ajouter une taille » ; le nom reste libre (« 42 », « Noir · M »). */
+const TAILLES_USUELLES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL']
 
 /* Les catégories viennent du serveur, mais l'écran d'administration doit aussi
    proposer celles qui sont encore vides — c'est par lui qu'on les remplit.
@@ -89,10 +92,16 @@ export default function AdminOeuvres() {
       annee: oeuvre.annee ? String(oeuvre.annee) : '',
       statut: oeuvre.statut,
       vedette: oeuvre.vedette,
+      tailles: oeuvre.tailles ?? [],
     })
     setCreation(false)
     setEdition(oeuvre)
   }
+
+  const { tailles } = formulaire
+  const stockTotal = tailles.length ? tailles.reduce((s, x) => s + x.stock, 0) : Number(formulaire.stock || 1)
+  const majTaille = (i: number, champ: Partial<TailleOeuvre>) =>
+    setFormulaire({ ...formulaire, tailles: tailles.map((x, j) => (j === i ? { ...x, ...champ } : x)) })
 
   const fermer = () => { setCreation(false); setEdition(null) }
 
@@ -105,6 +114,7 @@ export default function AdminOeuvres() {
       || formulaire.prix !== String(edition.prix)
       || formulaire.stock !== String(edition.stock)
       || formulaire.description !== (edition.description ?? '')
+      || JSON.stringify(tailles) !== JSON.stringify(edition.tailles ?? [])
     : Boolean(formulaire.titre.trim() || formulaire.artiste.trim() || formulaire.prix)
 
   const enregistrer = async (e: React.FormEvent) => {
@@ -118,7 +128,8 @@ export default function AdminOeuvres() {
         artiste: formulaire.artiste.trim(),
         categorie: formulaire.categorie,
         prix: Number(formulaire.prix),
-        stock: Number(formulaire.stock || 1),
+        stock: stockTotal,
+        tailles: tailles.map((x) => ({ ...x, nom: x.nom.trim() })),
         description: formulaire.description.trim() || null,
         technique: formulaire.technique.trim() || null,
         dimensions: formulaire.dimensions.trim() || null,
@@ -276,11 +287,43 @@ export default function AdminOeuvres() {
                 label="Stock"
                 type="number"
                 min={0}
-                aide="1 pour une pièce unique. Commander en retire un exemplaire."
-                value={formulaire.stock}
+                aide={tailles.length ? 'La somme des tailles ci-dessous.' : '1 pour une pièce unique. Commander en retire un exemplaire.'}
+                value={tailles.length ? String(stockTotal) : formulaire.stock}
+                readOnly={tailles.length > 0}
                 onChange={(e) => setFormulaire({ ...formulaire, stock: e.target.value })}
                 required
               />
+              <fieldset className="tailles">
+                <legend className="champ-label">Tailles (facultatif)</legend>
+                {tailles.map((x, i) => (
+                  // La position fait la clé : le nom change pendant la saisie.
+                  <div key={i} className="taille-ligne">
+                    <Champ label="Taille" value={x.nom} onChange={(e) => majTaille(i, { nom: e.target.value })} maxLength={40} required />
+                    <Champ label="En stock" type="number" min={0} value={x.stock} onChange={(e) => majTaille(i, { stock: Number(e.target.value) })} required />
+                    <Button
+                      type="button"
+                      variante="discret"
+                      taille="sm"
+                      onClick={() => setFormulaire({ ...formulaire, tailles: tailles.filter((_, j) => j !== i) })}
+                      iconeAvant={<Trash2 size={16} />}
+                      aria-label={`Retirer la taille ${x.nom}`}
+                    />
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variante="secondaire"
+                  taille="sm"
+                  iconeAvant={<Plus size={15} />}
+                  onClick={() => setFormulaire({
+                    ...formulaire,
+                    tailles: [...tailles, { nom: TAILLES_USUELLES.find((n) => !tailles.some((x) => x.nom === n)) ?? '', stock: 1 }],
+                  })}
+                >
+                  Ajouter une taille
+                </Button>
+              </fieldset>
+
               <Champ
                 label="Technique"
                 aide="Acrylique sur toile, bogolan, photographie…"

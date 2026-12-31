@@ -509,7 +509,7 @@ function routesClient(p: string) {
       <Route path={`${p}/boutique/commandes`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><MesCommandes /></Suspense></PrivateRoute>} />
       <Route path={`${p}/boutique/commandes/:id`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><CommandeDetail /></Suspense></PrivateRoute>} />
       <Route path={`${p}/boutique/:id`} element={<Suspense fallback={<ChargementPage />}><OeuvreDetail /></Suspense>} />
-      <Route path={`${p}/boutique/:id/commander`} element={<PrivateRoute><Suspense fallback={<ChargementPage />}><Commander /></Suspense></PrivateRoute>} />
+      <Route path={`${p}/boutique/:id/commander`} element={<Suspense fallback={<ChargementPage />}><Commander /></Suspense>} />
     </Fragment>
   )
 }

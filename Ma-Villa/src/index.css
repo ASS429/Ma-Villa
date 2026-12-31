@@ -452,6 +452,7 @@ body {
 }
 .particuliere-puce input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .particuliere-puce:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.particuliere-puce.est-epuisee { color: var(--text-3); text-decoration: line-through; cursor: not-allowed; }
 .particuliere-puce.est-choisie { border-color: var(--accent); background: var(--accent-bg); color: var(--text-1); font-weight: 500; }
 .particuliere-deux { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
 @media (min-width: 560px) { .particuliere-deux { grid-template-columns: 1fr 1fr; } }
