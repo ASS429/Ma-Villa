@@ -367,7 +367,7 @@ export const DOCUMENTS: Record<DocumentLegal['cle'], DocumentLegal> = {
         paragraphes: [
           `Nous ne conservons aucune donnée de carte bancaire ni aucun code de paiement : le règlement est traité par PayDunya, qui ne nous transmet pas ces informations.`,
           `Votre numéro de téléphone n'apparaît jamais publiquement. Il n'est communiqué à l'autre partie qu'une fois une réservation confirmée ou réglée entre vous. Une demande de service fait exception : votre numéro est transmis tout de suite au prestataire, pour qu'il puisse vous joindre.`,
-          `Nous n'utilisons aucun traceur publicitaire et ne mesurons pas votre navigation à des fins commerciales. Votre navigateur conserve seulement ce qui est nécessaire à votre connexion et à vos préférences d'affichage.`,
+          `Nous n'utilisons aucun traceur publicitaire et ne mesurons pas votre navigation à des fins commerciales. Votre navigateur conserve seulement ce qui est nécessaire à votre connexion, à vos préférences d'affichage et à votre panier.`,
         ],
       },
       {
@@ -491,7 +491,8 @@ export const DOCUMENTS: Record<DocumentLegal['cle'], DocumentLegal> = {
       {
         titre: '3. Commander',
         paragraphes: [
-          `On commande un article à la fois, en un ou plusieurs exemplaires : il n'y a pas de panier. Pour acheter des articles différents, passez plusieurs commandes.`,
+          `Vous pouvez commander un article directement depuis sa fiche, en un ou plusieurs exemplaires, ou réunir plusieurs articles dans votre panier et les commander ensemble : les frais de livraison ne sont alors comptés qu'une fois.`,
+          `Mettre un article dans le panier ne le réserve pas : seule la validation de la commande le retire de la vente.`,
           `Un compte n'est pas nécessaire pour une commande réglée à la livraison. Il l'est pour payer en ligne et pour suivre votre commande sur le site.`,
           `L'exemplaire commandé quitte la vitrine dès la validation de votre commande, avant même le règlement, afin qu'un autre acheteur ne puisse pas le prendre pendant que vous payez.`,
           `Le prix, les frais de livraison et le total sont figés au moment de la commande. Une modification ultérieure de nos tarifs ne réécrit jamais une commande passée.`,

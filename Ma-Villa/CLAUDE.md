@@ -447,7 +447,7 @@ l'utilisateur décident de toute l'architecture :
 | Décision | Conséquence |
 |---|---|
 | **PasseTemps est le seul vendeur** | pas de rôle « artiste », pas de modération, pas de commission ni de reversement. L'artiste est une **colonne de l'œuvre**, pas un compte |
-| **Une œuvre par commande** | pas de panier : on commande un article à la fois |
+| **Un panier, ou un achat direct** (31 décembre 2026 ; un seul article par commande auparavant) | `commande_lignes` dit ce que contient une commande ; `commandes.oeuvre_*`, `taille` et `quantite` n'en sont que le résumé, gardé pour l'application mobile distribuée. Une seule livraison par commande. Une publicité mène à la fiche, et « Commander cet article » ne passe pas par le panier |
 | **Frais de livraison par zone** | le client connaît son total **avant** de payer |
 
 ⚠️ **`BOUTIQUE_ACTIVE` est à `false`.** Les routes publiques répondent **404**,
@@ -488,8 +488,10 @@ toiles uniques mais surtout des bracelets, sandales, chemises — **reproductibl
   (stock 1) garde exactement le comportement d'origine.
 - **`tailles`** (31 décembre 2026), facultatives : `[{nom, stock}]` sur l’article,
   saisies dans `/admin/oeuvres`. Le `stock` devient leur somme, posée par le modèle
-  (`Oeuvre::booted`) — ne jamais l’écrire à part. Une commande porte `taille` et
-  `quantite` (dix au plus) ; `montant_oeuvre` vaut pour tous ses exemplaires.
+  (`Oeuvre::booted`) — ne jamais l’écrire à part. Chaque ligne de commande
+  porte `taille` et `quantite` (dix au plus) ; `montant_oeuvre` est le total des lignes.
+- **Le panier vit dans le navigateur** (`src/lib/panier.ts`) : article, taille, nombre,
+  jamais un prix. Il ne réserve rien ; le stock ne bouge qu’à la commande, tout ou rien.
 - **Commander sans compte** : `POST /commandes` est public, réglé à la livraison
   seulement. Payer en ligne et suivre sa commande demandent un compte.
 - **Sept catégories**, dans `config/boutique.php` et **non en base** — à la

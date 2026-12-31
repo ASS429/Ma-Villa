@@ -306,15 +306,25 @@ export interface Oeuvre {
 export type StatutCommande = 'en_attente' | 'confirmee' | 'expediee' | 'livree' | 'annulee'
 export type ModePaiementCommande = 'en_ligne' | 'livraison'
 
+/** Un article d'une commande, titre et prix figés. */
+export interface LigneCommande {
+  titre: string
+  artiste: string
+  taille: string | null
+  quantite: number
+  /** Le prix de tous les exemplaires de la ligne. */
+  montant: number
+}
+
 export interface Commande {
   id: number
   oeuvre_id: number
-  /** Recopiés à la commande : un changement de prix ne réécrit pas une vente passée. */
+  /** Le résumé des `lignes`, qui font foi. */
   oeuvre_titre: string
   oeuvre_artiste: string
   taille: string | null
   quantite: number
-  /** Le prix de tous les exemplaires de la commande. */
+  /** Le total des articles, sans la livraison. */
   montant_oeuvre: number
   zone_livraison: string
   frais_livraison: number
@@ -336,7 +346,9 @@ export interface Commande {
   /** Annulée alors qu'elle était payée : la date où l'acheteur a été remboursé. */
   remboursee_le?: string | null
   created_at: string
+  /** Le premier article. */
   oeuvre?: Oeuvre
+  lignes?: LigneCommande[]
   client?: { id: number; name: string; email: string }
 }
 

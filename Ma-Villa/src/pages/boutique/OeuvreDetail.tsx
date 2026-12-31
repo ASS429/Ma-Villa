@@ -4,17 +4,19 @@ import { ArrowLeft, ImageOff, ShieldCheck, Truck, Wallet } from 'lucide-react'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
+import { useToast } from '../../context/ToastContext'
 import { useRequete } from '../../lib/useRequete'
 import { fcfa } from '../../lib/format'
 import { petitesTailles } from '../../lib/photo'
 import { QUANTITE_MAX } from '../../lib/commande'
+import { ajouterAuPanier, nombreAuPanier, usePanier } from '../../lib/panier'
 import type { Oeuvre } from '../../types'
 import ChargementPage from '../../components/ChargementPage'
 import Seo from '../../components/Seo'
 import Navbar from '../../components/Navbar'
 import { TitreBascule } from '../../components/Effets'
 import Footer from '../../components/Footer'
-import Button from '../../components/ui/Button'
+import Button, { ButtonLink } from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_BOUTIQUE } from '../../i18n/boutique'
@@ -30,6 +32,8 @@ export default function OeuvreDetail() {
     ? t.moyensEnLigne(boutique.livraison, paiement.moyens.some((m) => m.cle === 'carte'))
     : boutique.livraison ? t.moyensLivraison : t.moyensBientot
   const navigate = useNavigate()
+  const toast = useToast()
+  const panier = usePanier()
   const [imageActive, setImageActive] = useState(0)
   const [taille, setTaille] = useState('')
   const [voulus, setVoulus] = useState(1)
@@ -56,6 +60,7 @@ export default function OeuvreDetail() {
   const maximum = Math.min(QUANTITE_MAX, Math.max(1, reste))
   // Changer de taille peut en laisser moins que le nombre déjà choisi.
   const quantite = Math.min(voulus, maximum)
+  const toutAuPanier = nombreAuPanier(panier, Number(id), taille || null) >= maximum
   // Sans compte, on ne règle qu'à la livraison : si elle est fermée, il en faut un.
   const compteRequis = !user && !boutique.livraison
 
@@ -220,6 +225,17 @@ export default function OeuvreDetail() {
                     <Button variante="primaire" bloc disabled={tailles.length > 0 && !taille} onClick={commander}>
                       {compteRequis ? t.seConnecter : t.commander}
                     </Button>
+                    <Button
+                      variante="secondaire"
+                      bloc
+                      disabled={(tailles.length > 0 && !taille) || toutAuPanier}
+                      onClick={() => { ajouterAuPanier(oeuvre.id, taille || null, quantite, maximum); toast.succes(t.ajoute) }}
+                    >
+                      {toutAuPanier ? t.dejaAuPanier : t.ajouter}
+                    </Button>
+                    {panier.length > 0 && (
+                      <ButtonLink to={lien('/boutique/panier')} variante="discret" bloc>{t.voirPanier}</ButtonLink>
+                    )}
                     {!user && <p className="oeuvre-prix-note">{compteRequis ? t.compte : t.sansCompte}</p>}
                   </div>
                 )}

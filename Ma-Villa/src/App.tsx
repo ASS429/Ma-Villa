@@ -72,6 +72,7 @@ const Conversation    = ecran(() => import('./pages/dashboard/Conversation'))
 // personne n'atteint ces ecrans et leur code ne part jamais sur le reseau.
 const Boutique        = ecran(() => import('./pages/boutique/Boutique'))
 const OeuvreDetail    = ecran(() => import('./pages/boutique/OeuvreDetail'))
+const Panier          = ecran(() => import('./pages/boutique/Panier'))
 const Commander       = ecran(() => import('./pages/boutique/Commander'))
 const MesCommandes    = ecran(() => import('./pages/boutique/MesCommandes'))
 const CommandeDetail  = ecran(() => import('./pages/boutique/CommandeDetail'))
@@ -514,6 +515,8 @@ function routesClient(p: string) {
       <Route path={`${p}/boutique`} element={<Boutique />} />
       <Route path={`${p}/boutique/commandes`} element={<PrivateRoute><MesCommandes /></PrivateRoute>} />
       <Route path={`${p}/boutique/commandes/:id`} element={<PrivateRoute><CommandeDetail /></PrivateRoute>} />
+      <Route path={`${p}/boutique/panier`} element={<Panier />} />
+      <Route path={`${p}/boutique/commander`} element={<Commander />} />
       <Route path={`${p}/boutique/:id`} element={<OeuvreDetail />} />
       <Route path={`${p}/boutique/:id/commander`} element={<Commander />} />
     </Fragment>

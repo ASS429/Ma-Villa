@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { BedDouble, Car, ChevronRight, LayoutDashboard, Package, Palette, UtensilsCrossed } from 'lucide-react'
+import { BedDouble, Car, ChevronRight, LayoutDashboard, Package, Palette, ShoppingBag, UtensilsCrossed } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useConfig } from '../context/ConfigContext'
 import { useLiensServices } from '../prestations/useLiensServices'
+import { usePanier } from '../lib/panier'
 import { cheminSansLangue, useLangue } from '../i18n/langue'
 import { COMMUN } from '../i18n/commun'
 import ChoixLangue from '../i18n/ChoixLangue'
@@ -127,6 +128,7 @@ export default function Navbar() {
           {/* Desktop right */}
           <div className="hidden lg:flex items-center gap-3">
             <ChoixLangue compact style={{ color: transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)' }} />
+            <LienPanier couleur={transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)'} />
             {/* Theme toggle */}
             <button
               onClick={toggleTheme}
@@ -184,6 +186,7 @@ export default function Navbar() {
               bouton du menu sortait de la barre. */}
           <div className="lg:hidden flex items-center gap-1">
             <ChoixLangue compact style={{ color: transparent ? 'rgba(255,255,255,0.85)' : 'var(--text-2)' }} />
+            <LienPanier couleur={transparent ? '#fff' : 'var(--text-1)'} />
             <button
               ref={boutonMenu}
               className="commande-entete transition-colors"
@@ -201,6 +204,21 @@ export default function Navbar() {
 
       {open && <TiroirMobile fermer={fermerTiroir} />}
     </>
+  )
+}
+
+/** N'apparaît que s'il contient quelque chose : la plupart des visiteurs viennent pour un logement. */
+function LienPanier({ couleur }: { couleur: string }) {
+  const { boutique } = useConfig()
+  const { langue, lien } = useLangue()
+  const nombre = usePanier().reduce((n, a) => n + a.quantite, 0)
+  if (!boutique.actif || nombre === 0) return null
+
+  return (
+    <Link to={lien('/boutique/panier')} className="commande-entete panier-lien" style={{ color: couleur }} aria-label={COMMUN[langue].nav.panier(nombre)}>
+      <ShoppingBag size={20} aria-hidden="true" />
+      <span className="panier-nombre" aria-hidden="true">{nombre}</span>
+    </Link>
   )
 }
 

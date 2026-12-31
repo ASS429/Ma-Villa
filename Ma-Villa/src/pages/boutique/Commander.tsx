@@ -5,13 +5,14 @@ import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
 import { useToast } from '../../context/ToastContext'
-import { useRequete } from '../../lib/useRequete'
 import { erreursParChamp, messageErreur } from '../../lib/erreurs'
 import { fcfa } from '../../lib/format'
-import { articleCommande, QUANTITE_MAX } from '../../lib/commande'
+import { petitesTailles } from '../../lib/photo'
+import { articleCommande, libelleLigne } from '../../lib/commande'
+import { useLignes, usePanier, viderLePanier, type ArticlePanier } from '../../lib/panier'
 import { lienWhatsApp } from '../../lib/contact'
 import COORDONNEES from '../../coordonnees.json'
-import type { Commande, Oeuvre } from '../../types'
+import type { Commande } from '../../types'
 import BoutonWhatsApp from '../../components/BoutonWhatsApp'
 import ChargementPage from '../../components/ChargementPage'
 import Seo from '../../components/Seo'
@@ -31,8 +32,10 @@ import { TEXTES_BOUTIQUE } from '../../i18n/boutique'
  * Le total est recalculé à l'écran à chaque changement de zone, mais **ce n'est
  * qu'un affichage** : le serveur refait le calcul, et c'est le sien qui compte.
  *
- * La taille et le nombre viennent de la fiche, dans l'adresse. Sans compte, la
- * confirmation s'affiche ici : le suivi, lui, demande d'être connecté.
+ * Deux entrées : `/boutique/12/commander?taille=M&quantite=2`, depuis une fiche
+ * — le chemin d'une publicité, qui ne passe pas par le panier —, et
+ * `/boutique/commander`, qui commande le panier. Sans compte, la confirmation
+ * s'affiche ici : le suivi, lui, demande d'être connecté.
  */
 export default function Commander() {
   const { id } = useParams<{ id: string }>()
@@ -42,7 +45,12 @@ export default function Commander() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const taille = params.get('taille')
-  const quantite = Math.min(QUANTITE_MAX, Math.max(1, Math.trunc(Number(params.get('quantite'))) || 1))
+  const panier = usePanier()
+  const articles: ArticlePanier[] = id
+    ? [{ id: Number(id), taille, quantite: Math.max(1, Math.trunc(Number(params.get('quantite'))) || 1) }]
+    : panier
+  const { lignes, chargement, erreur, reessayer, sousTotal } = useLignes(articles)
+  const oeuvre = id ? lignes[0].oeuvre : null
   const { langue, lien } = useLangue()
   const t = TEXTES_BOUTIQUE[langue].commande
   const zonesEn = TEXTES_BOUTIQUE[langue].zones
@@ -59,32 +67,24 @@ export default function Commander() {
   const [erreurs, setErreurs] = useState<Record<string, string>>({})
   const [recue, setRecue] = useState<Commande | null>(null)
 
-  const { donnees: oeuvre, chargement, erreur } = useRequete<Oeuvre>(
-    async (signal) => (await api.get(`/oeuvres/${id}`, { signal })).data,
-    `oeuvre-${id}`,
-    { messageErreurParDefaut: t.introuvable }
-  )
-
   // On attend de **savoir** avant de trancher : au premier rendu la
   // configuration n'est pas encore arrivée, et rediriger à ce moment-là
   // renvoyait à l'accueil alors que la boutique était ouverte.
   if (!chargee) return <ChargementPage />
   // Fermée, elle n'existe pas : ni page, ni URL à garder en mémoire.
   if (!boutique.actif) return <Navigate to={lien('/')} replace />
+  const connexion = `${lien('/login')}?retour=${encodeURIComponent(lien(id ? `/boutique/${id}/commander?${params}` : '/boutique/commander'))}`
   // Sans compte, on ne règle qu'à la livraison.
-  if (!user && !boutique.livraison) {
-    return <Navigate to={`${lien('/login')}?retour=${encodeURIComponent(lien(`/boutique/${id}/commander?${params}`))}`} replace />
-  }
-  // Une taille se choisit sur la fiche : un vieux lien, sans elle, y ramène.
-  if (oeuvre?.tailles?.length && !oeuvre.tailles.some((x) => x.nom === taille)) {
+  if (!user && !boutique.livraison) return <Navigate to={connexion} replace />
+  // Une taille se choisit sur la fiche : un lien sans elle, ou vers une taille épuisée, y ramène.
+  if (!recue && oeuvre?.tailles?.length && oeuvre.statut === 'publiee' && !lignes[0].disponible) {
     return <Navigate to={lien(`/boutique/${id}/`)} replace />
   }
 
   const zones = Object.entries(boutique.zones)
   const zoneChoisie = zone ? boutique.zones[zone] : null
   const frais = zoneChoisie?.frais ?? 0
-  const articles = (oeuvre?.prix ?? 0) * quantite
-  const total = articles + frais
+  const total = sousTotal + frais
 
   /*
    * Chaque moyen suit sa propre bascule.
@@ -111,9 +111,7 @@ export default function Commander() {
     setErreurs({})
     try {
       const { data } = await api.post('/commandes', {
-        oeuvre_id: Number(id),
-        taille,
-        quantite,
+        articles: lignes.map((l) => ({ oeuvre_id: l.id, taille: l.taille, quantite: l.quantite })),
         zone_livraison: zone,
         mode_paiement: choix,
         destinataire: destinataire.trim(),
@@ -133,6 +131,7 @@ export default function Commander() {
         setRecue(data)
         window.scrollTo(0, 0)
       }
+      if (!id) viderLePanier()
     } catch (err) {
       const parChamp = erreursParChamp(err)
       setErreurs(parChamp)
@@ -143,7 +142,7 @@ export default function Commander() {
 
   // Vendue entre-temps : le dire ici plutôt que de laisser remplir un
   // formulaire qui sera refusé à l'envoi.
-  const indisponible = oeuvre && oeuvre.statut !== 'publiee'
+  const indisponible = !chargement && !erreur && !lignes.every((l) => l.disponible)
 
   return (
     <>
@@ -151,16 +150,21 @@ export default function Commander() {
       <Navbar />
 
       <div className="achat">
-        <Link to={lien(`/boutique/${id}/`)} className="oeuvre-retour">
+        <Link to={lien(id ? `/boutique/${id}/` : '/boutique/panier')} className="oeuvre-retour">
           <ArrowLeft size={16} aria-hidden="true" />
-          {t.retour}
+          {id ? t.retour : t.retourPanier}
         </Link>
 
-        {erreur && <div className="console-erreur" role="alert">{erreur}</div>}
-
-        {indisponible && (
+        {erreur && (
           <div className="console-erreur" role="alert">
-            {t.vendu}
+            {erreur}
+            <Button variante="secondaire" taille="sm" onClick={reessayer}>{t.reessayer}</Button>
+          </div>
+        )}
+
+        {indisponible && !recue && (
+          <div className="console-erreur" role="alert">
+            {!id ? t.panierIncomplet : oeuvre ? t.vendu : t.introuvable}
           </div>
         )}
 
@@ -175,23 +179,27 @@ export default function Commander() {
               {t.recueWhatsapp}
             </BoutonWhatsApp>
           </section>
+        ) : articles.length === 0 ? (
+          <p className="console-vide">{t.panierVide}</p>
         ) : chargement ? (
           <div className="skeleton" style={{ height: 320, borderRadius: 'var(--r-lg)' }} />
-        ) : oeuvre && !indisponible ? (
+        ) : !erreur && !indisponible ? (
           <form className="achat-corps" onSubmit={commander}>
             <section className="panneau">
               <h1 className="panneau-titre">{t.votreCommande}</h1>
 
-              <div className="commande-resume">
-                {oeuvre.photos?.[0] && (
-                  <img src={oeuvre.photos[0].url} alt="" className="commande-vignette" />
-                )}
-                <div style={{ minWidth: 0 }}>
-                  <p className="tableau-fort">{articleCommande({ oeuvre_titre: oeuvre.titre, taille, quantite })}</p>
-                  <p className="tableau-second">{oeuvre.artiste}</p>
+              {lignes.map((l) => l.oeuvre && (
+                <div key={`${l.id}-${l.taille}`} className="commande-resume">
+                  {l.oeuvre.photos?.[0] && (
+                    <img src={l.oeuvre.photos[0].url} {...petitesTailles(l.oeuvre.photos[0], '56px')} alt="" className="commande-vignette" />
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <p className="tableau-fort">{libelleLigne({ titre: l.oeuvre.titre, taille: l.taille, quantite: l.quantite })}</p>
+                    <p className="tableau-second">{l.oeuvre.artiste}</p>
+                  </div>
+                  <p className="commande-montant">{fcfa(l.oeuvre.prix * l.quantite)}</p>
                 </div>
-                <p className="commande-montant">{fcfa(articles)}</p>
-              </div>
+              ))}
             </section>
 
             <section className="panneau">
@@ -304,7 +312,7 @@ export default function Commander() {
               )}
               {paiement.actif && !user && (
                 <p className="achat-note">
-                  <Link to={`${lien('/login')}?retour=${encodeURIComponent(lien(`/boutique/${id}/commander?${params}`))}`}>{t.enLigneCompte}</Link>
+                  <Link to={connexion}>{t.enLigneCompte}</Link>
                 </p>
               )}
               {choix === null && (
@@ -316,7 +324,7 @@ export default function Commander() {
                 frais découverts ensuite sont la première cause d'abandon. */}
             <div className="achat-total">
               <dl>
-                <div><dt>{t.article}</dt><dd>{fcfa(articles)}</dd></div>
+                <div><dt>{lignes.length > 1 ? t.articles : t.article}</dt><dd>{fcfa(sousTotal)}</dd></div>
                 <div>
                   <dt>{t.livraison}</dt>
                   <dd>{zone ? (frais === 0 ? t.gratuite : fcfa(frais)) : '—'}</dd>
