@@ -101,7 +101,8 @@ return [
             'handler_with' => [
                 'stream' => 'php://stderr',
             ],
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            // Une ligne = un objet : Railway sait alors filtrer par niveau (`@level:error`).
+            'formatter' => env('LOG_STDERR_FORMATTER', App\Services\JournalRailway::class),
             'processors' => [PsrLogMessageProcessor::class],
         ],
 

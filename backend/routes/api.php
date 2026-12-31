@@ -32,6 +32,8 @@ use App\Http\Controllers\Api\ReversementController;
 use App\Http\Controllers\Api\DevisController;
 use App\Http\Controllers\Api\DemandeParticuliereController;
 use App\Http\Controllers\Api\FicheUtilisateurController;
+use App\Http\Controllers\Api\MessagesNonPartisController;
+use App\Http\Controllers\Api\SanteController;
 use App\Http\Controllers\Api\TarifController;
 use App\Http\Controllers\Api\VillaController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +49,8 @@ Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmai
 
 // Public
 Route::get('/configuration', ConfigurationController::class)->middleware('throttle:lecture');
+// Lue par la surveillance extérieure (.github/workflows/surveillance.yml).
+Route::get('/sante', SanteController::class)->middleware('throttle:lecture');
 
 // Notification de paiement PayDunya. Publique par nature — le prestataire
 // n'a pas de session — mais authentifiée par le hash de la clé maîtresse.
@@ -233,6 +237,8 @@ Route::middleware(['auth:sanctum', 'throttle:compte'])->group(function () {
         Route::patch('/commandes/{commande}/remboursee', [CommandeController::class, 'marquerRemboursee']);
         // Double règlement rendu, ou écart de montant éclairci.
         Route::post('/tentatives/{tentative}/traitee', [PaiementController::class, 'marquerTraitee']);
+        Route::post('/messages/renvoyer', [MessagesNonPartisController::class, 'renvoyer'])->middleware('throttle:6,1');
+        Route::post('/comptes/verifier', [AttentesController::class, 'reverifierLesComptes'])->middleware('throttle:6,1');
 
         // Demandes de service des voyageurs : la réponse se fait sur
         // WhatsApp, l'écran trace seulement qu'elle a été faite.

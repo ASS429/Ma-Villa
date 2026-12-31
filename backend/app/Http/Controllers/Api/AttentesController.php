@@ -11,10 +11,13 @@ use App\Models\Devis;
 use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\Reversement;
+use App\Models\Temoin;
 use App\Models\TentativeDePaiement;
 use App\Models\Villa;
+use App\Services\Sauvegarde;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 
 /**
  * Ce qui attend une décision.
@@ -52,6 +55,10 @@ class AttentesController extends Controller
     {
         $lignes = array_values(array_filter([
             ...$this->paiementsATraiter(),
+            ...$this->comptesQuiNeTombentPasJuste(),
+            $this->tachesArretees(),
+            $this->messagesNonPartis(),
+            $this->sauvegarde(),
             $this->demandesDeReservation(),
             $this->transmissionsDues(),
             $this->demandesDeService(),
@@ -515,6 +522,120 @@ class AttentesController extends Controller
                     ],
                 ];
             })->all();
+    }
+
+    /**
+     * Ce que le contrôle de la nuit a trouvé. Une ligne par écart, cinq au plus : au-delà,
+     * c'est une même cause, et la file ne doit pas y disparaître.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function comptesQuiNeTombentPasJuste(): array
+    {
+        $ecarts = array_slice(Temoin::find('comptes')?->detail ?? [], 0, 5);
+
+        return array_map(fn (array $ecart, int $i) => [
+            'cle'          => "comptes_{$i}",
+            'gravite'      => 'urgent',
+            'compte'       => 1,
+            'titre'        => 'Les comptes ne tombent pas juste',
+            'detail'       => $ecart['texte'].' Rien n’a été modifié : regardez ce dossier avant tout versement.',
+            'lien'         => $ecart['lien'],
+            'libelle_lien' => 'Ouvrir',
+            'geste'        => [
+                'url'          => '/admin/comptes/verifier',
+                'libelle'      => 'Revérifier',
+                'confirmation' => 'Relire tous les comptes maintenant ? Rien ne sera modifié.',
+            ],
+        ], $ecarts, array_keys($ecarts));
+    }
+
+    public function reverifierLesComptes(): JsonResponse
+    {
+        Artisan::call('passetemps:verifier-les-comptes');
+
+        return response()->json(['ecarts' => count(Temoin::find('comptes')->detail)]);
+    }
+
+    /**
+     * Ce qui tourne en arrière-plan s'est arrêté. Rien ne tombe en panne à l'écran : les
+     * messages ne partent plus et les paiements ne se relisent plus, en silence.
+     */
+    private function tachesArretees(): ?array
+    {
+        $vus = Temoin::whereIn('cle', ['ordonnanceur', 'file'])->pluck('le', 'cle');
+        // L'ordonnanceur sonde la file : arrêté, il les rend muets tous les deux.
+        $cle = collect(['ordonnanceur', 'file'])->first(fn (string $c) => isset($vus[$c]) && ! Temoin::vivant($c));
+
+        if (! $cle) {
+            return null;
+        }
+
+        $depuis = $vus[$cle]->locale('fr')->diffForHumans(syntax: true);
+
+        return [
+            'cle'          => $cle,
+            'gravite'      => 'urgent',
+            'compte'       => null,
+            'titre'        => $cle === 'file' ? 'Les e-mails ne partent plus' : 'Les tâches automatiques sont arrêtées',
+            'detail'       => ($cle === 'file'
+                ? "L’envoi ne répond plus depuis {$depuis}. Les messages attendent et partiront à la reprise."
+                : "Plus rien depuis {$depuis} : ni relecture des paiements, ni sauvegarde, ni annulation des demandes sans réponse.")
+                .' Chez Railway, redémarrez le service Ma-Villa.',
+            'lien'         => null,
+            'libelle_lien' => '',
+        ];
+    }
+
+    /** La file a renoncé après plusieurs essais. Les messages sont gardés, et se renvoient. */
+    private function messagesNonPartis(): ?array
+    {
+        $compte = MessagesNonPartisController::recents()->count();
+
+        if ($compte === 0) {
+            return null;
+        }
+
+        return [
+            'cle'          => 'messages_non_partis',
+            'gravite'      => 'urgent',
+            'compte'       => $compte,
+            'titre'        => $compte === 1 ? 'Un message n’est pas parti' : "{$compte} messages ne sont pas partis",
+            'detail'       => 'Un client ou un propriétaire n’a pas reçu un e-mail. Essayez d’abord l’envoi, puis renvoyez.',
+            'lien'         => '/admin/courriel',
+            'libelle_lien' => 'Essayer l’envoi',
+            'geste'        => [
+                'url'          => '/admin/messages/renvoyer',
+                'libelle'      => 'Renvoyer',
+                'confirmation' => 'Renvoyer ces messages maintenant ? Les liens de mot de passe et de vérification, périmés, ne repartiront pas.',
+            ],
+        ];
+    }
+
+    /** En production seulement : un poste de développement n'a rien à sauvegarder. */
+    private function sauvegarde(): ?array
+    {
+        $reglee = Sauvegarde::reglee();
+
+        if (! app()->isProduction() || ($reglee && Temoin::vivant('sauvegarde'))) {
+            return null;
+        }
+
+        $derniere = Temoin::find('sauvegarde')?->le;
+
+        return [
+            'cle'          => 'sauvegarde',
+            'gravite'      => $reglee ? 'urgent' : 'action',
+            'compte'       => null,
+            'titre'        => $reglee ? 'La base n’est plus sauvegardée' : 'La base n’est pas encore sauvegardée',
+            'detail'       => ! $reglee
+                ? 'Une fausse manœuvre effacerait les réservations, les reçus et les comptes. Il reste à créer l’espace de sauvegarde chez Cloudflare.'
+                : ($derniere
+                    ? 'La dernière copie date de '.$derniere->locale('fr')->diffForHumans(syntax: true).', alors qu’il en faut une par jour.'
+                    : 'Le réglage est fait, mais aucune copie n’est encore arrivée.'),
+            'lien'         => null,
+            'libelle_lien' => '',
+        ];
     }
 
     /** Payées puis annulées : l'acheteur attend son argent, et rien d'autre ne le dit. */

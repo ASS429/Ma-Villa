@@ -24,10 +24,11 @@ php artisan db:seed --force
 # table `jobs` et ne partent jamais — sans la moindre erreur visible.
 #
 # La boucle relance le worker s'il s'arrête ; --max-time le recycle chaque heure
-# pour éviter toute dérive mémoire sur un processus de longue durée.
+# pour éviter toute dérive mémoire sur un processus de longue durée. Quatre essais
+# sur douze minutes : une panne courte du service d'envoi ne perd aucun message.
 echo "==> Démarrage du worker de file d'attente..."
 while true; do
-    php artisan queue:work --tries=3 --sleep=3 --max-time=3600 --quiet || true
+    php artisan queue:work --tries=4 --backoff=30,120,600 --memory=256 --sleep=3 --max-time=3600 --quiet || true
     echo "[queue] worker arrêté, redémarrage dans 5s"
     sleep 5
 done &

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Context;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -14,6 +15,11 @@ class EntetesDeSecurite
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Repris dans chaque ligne de journal, travaux mis en file compris.
+        if ($id = $request->header('X-Railway-Request-Id')) {
+            Context::add('requete', $id);
+        }
+
         $reponse = $next($request);
 
         $reponse->headers->add([

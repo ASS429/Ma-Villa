@@ -1,0 +1,33 @@
+# Le site et l'API répondent-ils ? Regardé de l'extérieur : ce qui tourne chez
+# Railway ne peut pas prévenir que Railway est arrêté.
+#
+# En échec, GitHub envoie un e-mail au propriétaire du dépôt (Settings →
+# Notifications → Actions). Trois essais espacés : un redéploiement n'alerte pas.
+name: Surveillance
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  repond:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Site et API
+        run: |
+          sonder() {
+            for essai in 1 2 3; do
+              curl -fsS --max-time 30 -o /dev/null "$1" && { echo "ok : $1"; return 0; }
+              [ "$essai" = 3 ] || sleep 120
+            done
+            echo "::error::Sans réponse saine après trois essais : $1"
+            return 1
+          }
+          pannes=0
+          sonder https://passetemps.sn/ || pannes=1
+          sonder https://ma-villa-production.up.railway.app/api/sante || pannes=1
+          exit $pannes

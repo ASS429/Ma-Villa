@@ -1,0 +1,27 @@
+# L'image de production, construite avant d'être déployée. Railway la construit
+# depuis `main` : une erreur ici ne coupait pas le site, mais bloquait toute
+# publication jusqu'à ce que quelqu'un lise ses journaux.
+name: Image
+
+on:
+  push:
+    paths: ['backend/Dockerfile', 'backend/start.sh', '.github/workflows/image.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t passetemps backend
+      - name: Ce que le serveur attend est dedans
+        run: |
+          docker run --rm --entrypoint sh passetemps -ec '
+            pg_dump --version | grep " 18\."
+            for m in pdo_pgsql gd gmp sodium exif pcntl; do php -m | grep -qix "$m" || { echo "manque : $m"; exit 1; }; done
+            php artisan --version
+            sh -n /start.sh'

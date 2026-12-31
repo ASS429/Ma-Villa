@@ -23,7 +23,8 @@ interface Ligne {
   montant?: number
   titre: string
   detail: string
-  lien: string
+  /** Nul quand le remède n'est pas dans la console (le serveur, l'hébergeur). */
+  lien: string | null
   libelle_lien: string
   /** La ligne se referme ici même : aucun autre écran ne montre ce dossier. */
   geste?: { url: string; libelle: string; confirmation: string }
@@ -107,10 +108,12 @@ function Attente({ ligne, relire }: { ligne: Ligne; relire: () => void }) {
             {ligne.geste.libelle}
           </Button>
         )}
-        <Link to={ligne.lien} className="attente-action">
-          {ligne.libelle_lien}
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        {ligne.lien && (
+          <Link to={ligne.lien} className="attente-action">
+            {ligne.libelle_lien}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </article>
   )

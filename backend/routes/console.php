@@ -1,5 +1,7 @@
 <?php
 
+use App\Jobs\BattementDeLaFile;
+use App\Models\Temoin;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -90,3 +92,18 @@ Schedule::command('passetemps:alleger-photos --appliquer --duree-max=900')
     ->dailyAt('04:00')
     ->withoutOverlapping()
     ->runInBackground();
+
+/*
+ | Les signes de vie, lus par `/api/sante` et par « Ce qui attend ». Le second passe
+ | par la file : une file arrêtée ne renvoie aucun message, et aucune erreur.
+ */
+Schedule::call(fn () => Temoin::noter('ordonnanceur'))->everyMinute()->name('battement');
+Schedule::job(new BattementDeLaFile)->everyFiveMinutes();
+
+// Avant les autres travaux de la nuit : la copie doit précéder ce qui efface.
+Schedule::command('passetemps:sauvegarder-la-base')->dailyAt('02:30')->withoutOverlapping()->runInBackground();
+
+Schedule::command('passetemps:verifier-les-comptes')->dailyAt('05:30')->withoutOverlapping()->runInBackground();
+
+// Au-delà d'une semaine, la console ne propose plus de renvoyer ces messages.
+Schedule::command('queue:prune-failed --hours=168')->dailyAt('03:30');

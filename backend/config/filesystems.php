@@ -77,6 +77,20 @@ return [
             'report' => false,
         ],
 
+        // Les copies de la base (config/sauvegarde.php) : un compartiment privé et des clés
+        // à elles, jamais celles des photos. `throw` : une copie qui n'arrive pas est une panne.
+        'sauvegardes' => [
+            'driver' => 's3',
+            'key' => env('SAUVEGARDE_CLE_ACCES'),
+            'secret' => env('SAUVEGARDE_CLE_SECRETE'),
+            'region' => 'auto',
+            'bucket' => env('SAUVEGARDE_COMPARTIMENT'),
+            'endpoint' => env('SAUVEGARDE_ADRESSE'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*
