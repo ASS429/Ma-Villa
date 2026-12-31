@@ -13,11 +13,15 @@ php artisan schedule:clear-cache || true
 echo "==> Migrations..."
 php artisan migrate --force
 
-echo "==> Lien de stockage..."
-php artisan storage:link 2>/dev/null || true
-
 echo "==> Peuplement initial (ignoré si des villas existent déjà)..."
 php artisan db:seed --force
+
+# Après le peuplement, qui lit ses variables lui-même. Une fois ces fichiers écrits,
+# une variable changée n'est lue qu'au prochain démarrage : Railway redémarre alors.
+echo "==> Mise en cache de la configuration et des routes..."
+php artisan config:cache
+php artisan route:cache
+php artisan event:cache
 
 # Les notifications (nouvelle réservation, confirmation, réinitialisation de mot
 # de passe) implémentent ShouldQueue. Sans ce worker, elles s'empilent dans la
@@ -50,10 +54,5 @@ done &
 echo "==> Diagnostic d'infrastructure..."
 php artisan passetemps:diagnostic || true
 
-# Plusieurs processus : avec un seul, une requête lente (vérification
-# PayDunya, notification poussée) faisait attendre tous les visiteurs.
-# Laravel ignore PHP_CLI_SERVER_WORKERS sans `--no-reload` — l'option ne
-# sert qu'à relancer le serveur quand .env change, et il n'y en a pas ici.
-export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
-echo "==> Démarrage du serveur sur le port ${PORT:-10000} (${PHP_CLI_SERVER_WORKERS} processus)..."
-exec php artisan serve --no-reload --host=0.0.0.0 --port=${PORT:-10000}
+echo "==> Démarrage du serveur sur le port ${PORT:-10000}..."
+exec frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile

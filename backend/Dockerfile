@@ -1,57 +1,47 @@
-# Version épinglée, pas « 8.4-cli » : PHP2Shell (CVE-2026-109618 et
-# CVE-2026-109619, exécution de code à distance sans authentification) est
-# corrigé en 8.4.27, publié le 21 octobre 2026. L'image construite le 20 servait
-# 8.4.26. Une étiquette mouvante peut ressortir d'un cache de construction ; une
-# version écrite ne le peut pas. À monter à chaque correctif de sécurité.
-FROM php:8.4.27-cli
-
-# Durcissement, en plus du correctif :
-#  — session.upload_progress.enabled : le chemin d'attaque confirmé de la
-#    CVE-2026-109619. Laravel ne se sert pas des sessions natives de PHP ; le
-#    couper ne retire rien au site ;
-#  — expose_php : l'API annonçait « x-powered-by: PHP/8.4.26 » à chaque réponse,
-#    de quoi désigner les serveurs pas encore à jour.
-RUN printf 'session.upload_progress.enabled = 0\nexpose_php = Off\n' \
-        > /usr/local/etc/php/conf.d/zz-durcissement.ini
-
-# gmp : nécessaire à `php artisan push:cles`, qui génère la paire VAPID.
-# Sans elle, la génération échoue sur « Unable to create the key », un message
-# qui ne nomme pas l'extension manquante.
+# Le serveur web et PHP dans un seul programme (FrankenPHP, bâti sur Caddy), à la
+# place du serveur de développement de PHP, qui servait la production jusqu'au
+# 31 décembre 2026 : quatre requêtes lentes et tout le monde attendait.
 #
-# ⚠️ Elle n'est PAS requise pour *envoyer* une notification — vérifié le
-# 19 août 2026, la signature aboutit sans elle. Elle est gardée pour que la
-# paire puisse être régénérée depuis le serveur le jour où il le faudra.
-#
-# gd avec JPEG et WebP : construite sans, elle ne lisait que le PNG, et les
-# photos de téléphone (JPEG) partaient en ligne sans être réduites — chaque
-# visiteur retéléchargeait plusieurs mégaoctets payés au volume.
-RUN apt-get update && apt-get install -y \
-        git curl libpng-dev libjpeg62-turbo-dev libwebp-dev libonig-dev libxml2-dev zip unzip libpq-dev libgmp-dev \
-    && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo pdo_pgsql pdo_mysql mbstring exif pcntl bcmath gd gmp \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# Version épinglée, pas « php8.4 » : PHP2Shell (CVE-2026-109618 et CVE-2026-109619,
+# exécution de code à distance) est corrigé en 8.4.27. Une étiquette mouvante peut
+# ressortir d'un cache de construction. À monter à chaque correctif de sécurité.
+FROM dunglas/frankenphp:1.14.3-php8.4.29-trixie
+
+# gd lit JPEG et WebP : sans eux, les photos de téléphone partaient en ligne sans
+# être réduites. gmp sert à `php artisan push:cles`, pas à l'envoi.
+RUN install-php-extensions pdo_pgsql exif pcntl bcmath gd gmp opcache
 
 # pg_dump, pour la copie quotidienne de la base. Il refuse un serveur plus récent que
 # lui : la base est en 18 et Debian 13 n'offre que le 17, d'où le dépôt de PostgreSQL.
 # À monter avec la base.
-RUN curl -fsSL -o /usr/share/keyrings/pgdg.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates unzip \
+    && curl -fsSL -o /usr/share/keyrings/pgdg.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
     && . /etc/os-release \
     && echo "deb [signed-by=/usr/share/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update && apt-get install -y --no-install-recommends postgresql-client-18 \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY php.ini "$PHP_INI_DIR/conf.d/zz-passetemps.ini"
+COPY Caddyfile /etc/caddy/Caddyfile
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
-
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader \
-    && chmod -R 775 storage bootstrap/cache
+# Le serveur n'écrit que dans ces dossiers, et ne tourne pas en root. Le programme
+# perd son droit d'ouvrir les ports 80 et 443 : inutile ici, et un hébergeur qui
+# refuse ce droit refuserait de le lancer.
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction \
+    && ln -s /var/www/storage/app/public public/storage \
+    && setcap -r /usr/local/bin/frankenphp \
+    && useradd --system --no-create-home app \
+    && chown -R app storage bootstrap/cache /config/caddy /data/caddy \
+    && install -m 755 start.sh /start.sh
 
-COPY start.sh /start.sh
-RUN chmod +x /start.sh
+USER app
 
 EXPOSE 10000
 

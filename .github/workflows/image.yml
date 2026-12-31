@@ -1,11 +1,18 @@
-# L'image de production, construite avant d'être déployée. Railway la construit
-# depuis `main` : une erreur ici ne coupait pas le site, mais bloquait toute
-# publication jusqu'à ce que quelqu'un lise ses journaux.
+# L'image de production, construite et démarrée avant d'être déployée. Railway la
+# construit depuis `main` : une erreur ici ne coupait pas le site, mais bloquait
+# toute publication jusqu'à ce que quelqu'un lise ses journaux.
 name: Image
 
 on:
   push:
-    paths: ['backend/Dockerfile', 'backend/start.sh', '.github/workflows/image.yml']
+    paths:
+      - backend/Dockerfile
+      - backend/.dockerignore
+      - backend/Caddyfile
+      - backend/php.ini
+      - backend/start.sh
+      - backend/composer.lock
+      - .github/workflows/image.yml
   workflow_dispatch:
 
 permissions:
@@ -15,13 +22,101 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: essai
+          POSTGRES_DB: essai
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      API: http://localhost:8080
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t passetemps backend
+
       - name: Ce que le serveur attend est dedans
         run: |
           docker run --rm --entrypoint sh passetemps -ec '
             pg_dump --version | grep " 18\."
-            for m in pdo_pgsql gd gmp sodium exif pcntl; do php -m | grep -qix "$m" || { echo "manque : $m"; exit 1; }; done
+            for m in pdo_pgsql gd gmp sodium exif pcntl bcmath "Zend OPcache"; do php -m | grep -qix "$m" || { echo "manque : $m"; exit 1; }; done
+            test "$(id -un)" = app
             php artisan --version
-            sh -n /start.sh'
+            sh -n /start.sh
+            frankenphp validate --config /etc/caddy/Caddyfile --adapter caddyfile'
+
+      - name: Elle démarre comme en production
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=8080 -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=https://api.exemple.test \
+            -e APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 -e DB_DATABASE=essai \
+            -e DB_USERNAME=postgres -e DB_PASSWORD=essai \
+            -e CACHE_STORE=database -e QUEUE_CONNECTION=database -e LOG_CHANNEL=stderr -e MAIL_MAILER=log \
+            passetemps
+          for _ in $(seq 45); do
+            curl -fsS -o /dev/null "$API/up" 2>/dev/null && exit 0
+            docker ps -q --filter name=api | grep -q . || break
+            sleep 2
+          done
+          exit 1
+
+      - name: Elle répond, comprime et ne montre que ce qu'elle doit
+        run: |
+          code() { curl -sS -o /dev/null -w '%{http_code}' "$@"; }
+          attendre() { r=$(code "$API$2"); echo "$2 → $r"; test "$r" = "$1"; }
+          attendre 200 /api/configuration
+          attendre 200 /api/sante
+          attendre 401 /api/user
+          curl -sS -H 'Accept-Encoding: gzip' -D - -o /dev/null "$API/api/villas" | tee entetes
+          grep -qi '^content-encoding: gzip' entetes
+          if grep -i '^x-powered-by' entetes; then exit 1; fi
+          # Un fichier PHP déposé avec les photos ne s'exécute pas et ne se lit pas.
+          docker exec api sh -c 'mkdir -p storage/app/public/uploads && echo "<?php echo 1;" > storage/app/public/uploads/x.php'
+          attendre 404 /storage/uploads/x.php
+          attendre 404 /storage/uploads/x.php/y.jpg
+          attendre 404 /.env
+          attendre 404 /.htaccess
+          # Quarante demandes à la fois : l'ancien serveur en servait quatre.
+          seq 40 | xargs -P 40 -I{} curl -sS -o /dev/null -w '%{http_code}\n' "$API/api/villas?n={}" | sort | uniq -c | tee codes
+          test "$(awk '{print $2}' codes)" = 200
+
+      - name: Une photo de 8 Mo part et revient réduite
+        run: |
+          docker exec api php -d memory_limit=512M -r '
+            $i = imagecreatetruecolor(3000, 2250);
+            for ($y = 0; $y < 2250; $y++) for ($x = 0; $x < 3000; $x++) imagesetpixel($i, $x, $y, random_int(0, 0xFFFFFF));
+            imagejpeg($i, null, 88);' > photo.jpg
+          test "$(stat -c %s photo.jpg)" -gt 7000000 && test "$(stat -c %s photo.jpg)" -lt 20000000
+          jeton=$(curl -fsS -H 'Accept: application/json' "$API/api/register" \
+            -d name=Essai -d email=essai@exemple.test -d password=essai-de-l-image \
+            -d password_confirmation=essai-de-l-image -d role=proprietaire | jq -r .token)
+          url=$(curl -fsS -H 'Accept: application/json' -H "Authorization: Bearer $jeton" \
+            -H 'X-Forwarded-Proto: https' -F file=@photo.jpg "$API/api/upload" | jq -r .url)
+          echo "$url"
+          case "$url" in https://*) ;; *) exit 1 ;; esac
+          curl -fsS -o revenue.jpg -w '%{content_type}\n' "$API/storage/${url#*/storage/}" | grep image/jpeg
+          test "$(stat -c %s revenue.jpg)" -lt "$(stat -c %s photo.jpg)"
+
+      - name: Un devis se demande et sort en PDF
+        run: |
+          villa=$(curl -fsS "$API/api/villas" | jq -r '(.data // .)[0].id')
+          curl -fsS "$API/api/villas/$villa" > villa.json
+          jq -c 'first((.data // .).logements[] | .id as $l | .tarifs[] | select(.type_tarif == "nuitee")
+            | {logement_id: $l, tarif_id: .id, nb_personnes: 1, client_nom: "Essai", telephone: "77 000 00 00"})
+            + {date_debut: (now + 40*86400 | strftime("%Y-%m-%d")), date_fin: (now + 50*86400 | strftime("%Y-%m-%d"))}' villa.json > demande.json
+          curl -sS --fail-with-body -H 'Accept: application/json' -H 'Content-Type: application/json' \
+            -d @demande.json "$API/api/devis" > devis.json || { cat devis.json; exit 1; }
+          pdf=$(jq -r .pdf devis.json)
+          curl -fsS -o devis.pdf -w '%{content_type}\n' "$API/api/${pdf#*/api/}" | grep application/pdf
+          head -c 5 devis.pdf | grep -q '%PDF-'
+
+      - name: Ses journaux
+        if: always()
+        run: |
+          docker logs api > journal 2>&1 || true
+          tail -n 80 journal
+          ! grep -iE 'permission denied|operation not permitted|fatal error' journal
