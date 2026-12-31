@@ -17,7 +17,7 @@ class AbonnementPush extends Model
     protected $table = 'abonnements_push';
 
     protected $fillable = [
-        'user_id', 'endpoint', 'cle_p256dh', 'cle_auth', 'expire_le', 'appareil',
+        'user_id', 'endpoint', 'cle_p256dh', 'cle_auth', 'expire_le', 'appareil', 'echecs',
     ];
 
     protected $hidden = ['endpoint', 'cle_p256dh', 'cle_auth'];

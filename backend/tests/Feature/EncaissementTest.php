@@ -671,7 +671,7 @@ class EncaissementTest extends TestCase
 
     public function test_le_pilotage_ne_compte_rien_deux_fois(): void
     {
-        $devis = $this->devis(200000, ['origine' => 'site']);
+        $devis = $this->devis(200000);
         Devis::whereKey($devis->id)->update(['origine' => 'site']);
         $devis->refresh();
 

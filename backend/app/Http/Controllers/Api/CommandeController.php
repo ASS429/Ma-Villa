@@ -462,7 +462,7 @@ class CommandeController extends Controller
 
         $message = match ($commande->statut) {
             'expediee' => 'Votre article est en route.',
-            'livree'   => 'Votre article a été livrée. Merci !',
+            'livree'   => 'Votre commande est livrée. Merci !',
             'annulee'  => 'Votre commande a été annulée.',
             default    => null,
         };

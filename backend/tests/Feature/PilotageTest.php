@@ -155,7 +155,7 @@ class PilotageTest extends TestCase
         config(['reservations.ouvertes' => true]);
         $villa = $this->annonce('Unique à Ngor', 'Ngor');
         for ($i = 0; $i < 3; $i++) {
-            $this->devis(['villa_id' => $villa->id, 'suivi_le' => now()]);
+            $this->devis(['villa_id' => $villa->id])->forceFill(['suivi_le' => now()])->save();
         }
 
         $p = Pilotage::pour(now()->subDay(), now());

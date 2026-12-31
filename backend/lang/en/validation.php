@@ -1,0 +1,36 @@
+<?php
+
+/** Les phrases viennent de Laravel ; seuls nos noms de champs français se traduisent ici. */
+return [
+    'attributes' => [
+        'nom'              => 'name',
+        'client_nom'       => 'name',
+        'email'            => 'email address',
+        'identifiant'      => 'email or phone number',
+        'telephone'        => 'phone number',
+        'phone'            => 'phone number',
+        'adresse'          => 'address',
+        'ville'            => 'city',
+        'lieu'             => 'place',
+        'heure'            => 'time',
+        'vol'              => 'flight number',
+        'personnes'        => 'number of people',
+        'nb_personnes'     => 'number of guests',
+        'personnes_sejour' => 'number of guests',
+        'invites'          => 'number of guests',
+        'date_debut'       => 'arrival date',
+        'date_fin'         => 'departure date',
+        'date_service'     => 'date',
+        'logement_id'      => 'place to stay',
+        'tarif_id'         => 'rate',
+        'prestation'       => 'service',
+        'note'             => 'rating',
+        'commentaire'      => 'comment',
+        'corps'            => 'message',
+        'destinataire'     => 'recipient',
+        'zone_livraison'   => 'delivery area',
+        'mode_paiement'    => 'payment method',
+        'articles'         => 'items',
+        'consentement'     => 'consent',
+    ],
+];

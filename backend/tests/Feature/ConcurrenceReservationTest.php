@@ -111,8 +111,8 @@ class ConcurrenceReservationTest extends TestCase
             $b->table('logements')->where('id', $logement->id)->lockForUpdate()->first();
             $b->rollBack();
         } catch (\Throwable $e) {
-            $bloquee = str_contains($e->getMessage(), 'lock timeout')
-                || str_contains($e->getMessage(), 'timeout');
+            // Le code, pas le texte : un PostgreSQL installé en français traduit le message.
+            $bloquee = $e->getCode() === '55P03';
             $b->rollBack();
         }
 

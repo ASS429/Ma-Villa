@@ -30,6 +30,9 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Écrits, sinon l'instance neuve ne les porte pas avant relecture.
+            'role' => 'client',
+            'phone' => null,
         ];
     }
 

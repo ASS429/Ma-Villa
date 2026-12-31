@@ -95,12 +95,16 @@ class NotificationPushTest extends TestCase
              ->postJson('/api/notifications/abonnement', $this->abonnement())
              ->assertStatus(201);
 
+        AbonnementPush::query()->update(['echecs' => 2]);
+
         $this->actingAs($user, 'sanctum')
              ->postJson('/api/notifications/abonnement', $this->abonnement(['cle_auth' => 'nouvelleCleAuth==']))
              ->assertStatus(201);
 
         $this->assertSame(1, AbonnementPush::count());
         $this->assertSame('nouvelleCleAuth==', AbonnementPush::first()->cle_auth);
+        // Les échecs de l'inscription précédente ne comptent plus contre lui.
+        $this->assertSame(0, (int) AbonnementPush::first()->echecs);
     }
 
     public function test_un_endpoint_qui_n_est_pas_une_url_est_refuse(): void

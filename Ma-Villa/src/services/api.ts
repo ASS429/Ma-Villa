@@ -23,6 +23,8 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // Les refus du serveur suivent la langue de la page (LangueDesErreurs).
+  config.headers['Accept-Language'] = document.documentElement.lang === 'en' ? 'en' : 'fr'
   return config
 })
 
