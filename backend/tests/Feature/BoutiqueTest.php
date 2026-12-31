@@ -420,6 +420,23 @@ class BoutiqueTest extends TestCase
         return $commande;
     }
 
+    public function test_un_numero_ne_garde_pas_plus_de_trois_commandes_ouvertes(): void
+    {
+        $oeuvre = $this->oeuvre(['stock' => 20]);
+        $commander = fn (string $numero) => $this->postJson('/api/commandes', $this->commandeValide($oeuvre, ['telephone' => $numero]));
+
+        $commander('77 123 45 67')->assertCreated();
+        $commander('+221 77 123 45 67')->assertCreated();
+        $derniere = $commander('00221 77 123 45 67')->assertCreated()->json('id');
+        $commander('771234567')->assertUnprocessable()->assertJsonValidationErrors('telephone');
+        $commander('78 123 45 67')->assertCreated();
+
+        // Livrée, elle ne compte plus.
+        Commande::whereKey($derniere)->update(['statut' => 'livree']);
+        $commander('771234567')->assertCreated();
+        $this->assertSame(15, $oeuvre->fresh()->stock);
+    }
+
     public function test_un_panier_fait_une_commande_et_une_seule_livraison(): void
     {
         $tshirt = $this->tshirt();

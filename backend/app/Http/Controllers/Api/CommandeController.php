@@ -77,6 +77,9 @@ class CommandeController extends Controller
     /** Par article. Au-delà, la commande se prend avec l'équipe. */
     private const QUANTITE_MAX = 10;
 
+    /** Par numéro : au-delà, l'équipe prend la suite avec le client. */
+    private const COMMANDES_OUVERTES_MAX = 3;
+
     /**
      * Passer commande, avec ou sans compte : quelqu'un qui arrive d'une publicité
      * n'en crée pas un pour un T-shirt. Sans compte, on règle à la livraison — le
@@ -145,6 +148,17 @@ class CommandeController extends Controller
             'telephone.regex' => 'Écrivez le numéro en chiffres, sans lettres.',
             'articles.*.quantite.max' => 'Au-delà de '.self::QUANTITE_MAX.' exemplaires, écrivez-nous : nous préparons la commande avec vous.',
         ]);
+
+        // Une commande à la livraison retire l'article de la vitrine sans rien payer.
+        $numero = Telephone::local($donnees['telephone']);
+        $ouvertes = Commande::whereNotIn('statut', ['livree', 'annulee'])->pluck('telephone')
+            ->filter(fn ($t) => Telephone::local($t) === $numero)->count();
+
+        if ($ouvertes >= self::COMMANDES_OUVERTES_MAX) {
+            throw ValidationException::withMessages([
+                'telephone' => 'Trois commandes sont déjà en cours à ce numéro. Écrivez-nous pour en ajouter une.',
+            ]);
+        }
 
         // Tout ou rien : un refus sur un article annule ce qui a été retiré des autres.
         $commande = DB::transaction(function () use ($donnees, $zones, $client) {
