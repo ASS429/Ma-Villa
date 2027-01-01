@@ -32,7 +32,8 @@ Marketplace d'hébergements au Sénégal (passetemps.sn). Tout s'écrit en fran�
 
 ## Ce qui coûte cher quand on l'oublie
 
-- Aucun montant ne vient du navigateur. Les règles d'argent sont dans `backend/app/Services/`.
+- Aucun montant ne vient du navigateur. Les règles d'argent sont dans `backend/app/Services/`. Avant d'y toucher,
+  charger le skill `argent-passetemps`.
 - SQLite pardonne ce que PostgreSQL refuse : une requête entourée d'un `try/catch` dans une
   migration bloque tout le déploiement.
 - Un prix, un numéro de téléphone ou des dates prises se calculent des deux côtés : les cas
