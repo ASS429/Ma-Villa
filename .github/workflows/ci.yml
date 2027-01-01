@@ -3,12 +3,15 @@
 # La production est sur PostgreSQL et la suite tourne sur SQLite : deux bogues
 # étaient passés à travers cent tests pour cette raison. D'où deux passes. Les
 # branches sont testées avant `main`, que Render et Railway déploient aussitôt.
+#
+# Une série coûte une douzaine de minutes, et un dépôt privé en a environ 2 000 par
+# mois : `main` ne rejoue pas un commit déjà passé sur sa branche. S'il n'y est pas
+# passé, « Après publication » lance cette série.
 name: CI
 
 on:
   push:
-    branches: ['**']
-  pull_request:
+    branches-ignore: [main]
   workflow_dispatch:
 
 concurrency:

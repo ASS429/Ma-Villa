@@ -1,4 +1,7 @@
-# Le site vu par Safari, sur un Mac de GitHub — gratuit, le dépôt étant public.
+# Le site vu par Safari, sur un Mac de GitHub.
+#
+# ⚠️ Dépôt privé : une minute de Mac en vaut dix de Linux. Un passage (15 min) prend
+# environ 150 des 2 000 minutes du mois.
 #
 # Pourquoi : aucun Mac sous la main, et le WebKit de Windows n'est pas Safari
 # (il plante là où Safari ne plante pas). Deux regards :

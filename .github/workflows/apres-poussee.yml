@@ -3,6 +3,7 @@
 # quand la nouvelle ne démarre pas.
 #
 # En échec, GitHub envoie un e-mail. Lecture seule : rien n'est écrit en production.
+# Lance aussi les tests d'un commit arrivé sur `main` sans passer par une branche.
 name: Après publication
 
 on:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: apres-publication
@@ -66,3 +68,12 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Ce commit a-t-il été testé sur une branche ?
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          series=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA" --jq .total_count)
+          echo "séries de tests pour ce commit : $series"
+          [ "$series" -gt 0 ] || gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
