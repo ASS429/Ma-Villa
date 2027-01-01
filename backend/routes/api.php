@@ -38,6 +38,13 @@ use App\Http\Controllers\Api\TarifController;
 use App\Http\Controllers\Api\VillaController;
 use Illuminate\Support\Facades\Route;
 
+// Un identifiant est un nombre : « /villas/undefined » est une page introuvable, pas une
+// panne. PostgreSQL refuse de comparer un texte à un numéro ; SQLite, lui, ne dit rien.
+Route::patterns(array_fill_keys([
+    'villa', 'logement', 'tarif', 'disponibilite', 'photo', 'avi', 'user', 'reservation', 'paiement', 'tentative',
+    'reglement', 'devis', 'demande', 'oeuvre', 'commande',
+], '[0-9]{1,18}'));
+
 // Auth
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1');

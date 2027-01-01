@@ -26,10 +26,10 @@ async function existante(page, chemin) {
   if (!process.env.E2E_SITE) return chemin
   const liste = chemin.includes('hebergements') ? '/hebergements/' : '/boutique/'
   await page.goto(liste)
-  const lien = page.locator(`a[href^="${liste}"]`).filter({ hasNot: page.locator('nav') })
-  await lien.first().waitFor()
-  const hrefs = await lien.evaluateAll((a) => a.map((x) => x.getAttribute('href')))
-  const id = hrefs.map((h) => h.match(/\/(\d+)\/?$/)?.[1]).find(Boolean)
+  // La navigation mène aussi à la liste : on attend un lien qui porte un numéro.
+  const numero = await page.waitForFunction((debut) => [...document.querySelectorAll(`a[href^="${debut}"]`)]
+    .map((a) => a.getAttribute('href').match(/\/(\d+)\/?$/)?.[1]).find(Boolean), liste)
+  const id = await numero.jsonValue()
   return chemin.replace('/1', `/${id}`)
 }
 
@@ -48,7 +48,7 @@ for (const [role, pages] of Object.entries(PAGES)) {
 test('visiteur, thème sombre', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   for (const chemin of ['/', '/hebergements', '/hebergements/1/']) {
-    await page.goto(chemin)
+    await page.goto(chemin.includes('/1') ? await existante(page, chemin) : chemin)
     await controler(page, `sombre${chemin.replaceAll('/', '_')}`)
   }
 })

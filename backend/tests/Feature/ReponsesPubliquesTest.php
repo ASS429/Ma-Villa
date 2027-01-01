@@ -11,6 +11,7 @@ use App\Models\Tarif;
 use App\Models\User;
 use App\Models\Villa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
@@ -90,6 +91,24 @@ class ReponsesPubliquesTest extends TestCase
         $this->seulement([...self::LOGEMENT, 'disponibilites'], $detail->json(), 'Un logement');
         $this->seulement(['id', 'logement_id', 'date_debut', 'date_fin', 'disponible', 'created_at', 'updated_at'],
             $detail->json('disponibilites.0'), 'Une date fermée');
+    }
+
+    /** PostgreSQL rendait une erreur 500 ; SQLite ne le voit pas, d'où la lecture des routes. */
+    public function test_un_identifiant_qui_n_est_pas_un_nombre_est_introuvable(): void
+    {
+        foreach (['/api/villas/undefined', '/api/villas/99999999999999999999', '/api/villas/undefined/occupation'] as $adresse) {
+            $this->getJson($adresse)->assertNotFound();
+        }
+
+        $textes = ['id', 'hash', 'numero', 'type'];
+        foreach (Route::getRoutes() as $route) {
+            if (! str_starts_with($route->uri(), 'api/')) {
+                continue;
+            }
+            foreach (array_diff($route->parameterNames(), $textes) as $parametre) {
+                $this->assertSame('[0-9]{1,18}', $route->wheres[$parametre] ?? null, "{$route->uri()} : {$parametre}");
+            }
+        }
     }
 
     /** La note d'une fermeture est privée : seul qui gère l'annonce la lit. */
