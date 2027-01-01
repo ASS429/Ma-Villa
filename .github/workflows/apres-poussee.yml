@@ -46,8 +46,8 @@ jobs:
           fi
           exit $retard
 
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Un visiteur ouvre les pages
@@ -58,7 +58,7 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts @playwright/test@1.66.0 @axe-core/playwright@4
           npx playwright install --with-deps chromium
           npx playwright test pages.spec.mjs --grep visiteur
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visite

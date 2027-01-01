@@ -44,7 +44,7 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           # La version de l'image de production (backend/Dockerfile).
@@ -52,7 +52,7 @@ jobs:
           extensions: gd, gmp, pdo_pgsql, pdo_sqlite, bcmath, exif, mbstring, sodium
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('backend/composer.lock') }}
@@ -89,8 +89,8 @@ jobs:
       run:
         working-directory: Ma-Villa
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -116,8 +116,8 @@ jobs:
       run:
         working-directory: Ma-Villa
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -128,7 +128,7 @@ jobs:
           extensions: gd, gmp, pdo_sqlite, bcmath, exif, mbstring, sodium
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('backend/composer.lock') }}
@@ -143,7 +143,7 @@ jobs:
       # Son propre délai : au-delà, les captures sont quand même gardées.
       - run: npm run e2e
         timeout-minutes: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: parcours
