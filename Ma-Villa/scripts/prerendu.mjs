@@ -42,7 +42,8 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Les comptes de PasseTemps (Instagram, TikTok…) : même fichier que le pied de page.
 const RESEAUX = JSON.parse(readFileSync(join(RACINE, 'src', 'reseaux.json'), 'utf8'))
 const COORDONNEES = JSON.parse(readFileSync(join(RACINE, 'src', 'coordonnees.json'), 'utf8'))
-const DIST = join(RACINE, 'dist')
+// `PRERENDU_DIST` : un dossier jetable, pour `tests/prerendu.test.ts`.
+const DIST = process.env.PRERENDU_DIST || join(RACINE, 'dist')
 
 /**
  * Ce script tourne dans node, pas dans Vite : `.env.production` ne lui
