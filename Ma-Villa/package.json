@@ -49,6 +49,6 @@
     "vitest": "^5.1.2"
   },
   "optionalDependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.60.2"
+    "@rollup/rollup-win32-x64-msvc": "^5.2.1"
   }
 }
