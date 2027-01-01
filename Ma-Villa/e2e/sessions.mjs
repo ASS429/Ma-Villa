@@ -7,7 +7,7 @@ const COMPTES = { client: 'sophie.martin@gmail.com', proprietaire: 'amadou.diall
 export default async () => {
   mkdirSync('e2e/.sessions', { recursive: true })
   for (const [role, identifiant] of Object.entries(COMPTES)) {
-    const r = await fetch('http://localhost:8000/api/login', {
+    const r = await fetch('http://localhost:8000/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ identifiant, password: 'password' }),

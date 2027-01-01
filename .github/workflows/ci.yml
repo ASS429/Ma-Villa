@@ -140,7 +140,9 @@ jobs:
       - run: npm install --no-save --no-package-lock @playwright/test@1.66.0 @axe-core/playwright@4
       - run: npx playwright install --with-deps chromium
       - run: npx vite build
+      # Son propre délai : au-delà, les captures sont quand même gardées.
       - run: npm run e2e
+        timeout-minutes: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
