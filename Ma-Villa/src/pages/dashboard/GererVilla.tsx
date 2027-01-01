@@ -139,7 +139,7 @@ function InfoRow({ label, value, multiline }: { label: string; value: string; mu
   return (
     <div className={`flex ${multiline ? 'flex-col gap-1' : 'items-start gap-3'}`}>
       <span className="text-sm shrink-0 w-24" style={{ color: 'var(--text-3)' }}>{label}</span>
-      <span className="text-sm leading-relaxed" style={{ color: 'var(--text-2)' }}>{value}</span>
+      <span className={`text-sm leading-relaxed${multiline ? ' whitespace-pre-line' : ''}`} style={{ color: 'var(--text-2)' }}>{value}</span>
     </div>
   )
 }
@@ -246,9 +246,20 @@ export default function GererVilla() {
     }
   }
 
-  const deletePhoto = async (photoId: number) => {
-    await api.delete(`/villas/${id}/photos/${photoId}`)
-    fetchVilla()
+  const deletePhoto = (photoId: number) => {
+    setConfirmModal({
+      message: 'Supprimer cette photo ?',
+      detail: 'Elle disparaîtra de votre annonce.',
+      onConfirm: async () => {
+        setConfirmModal(null)
+        try {
+          await api.delete(`/villas/${id}/photos/${photoId}`)
+          fetchVilla()
+        } catch (err) {
+          toast.erreur(messageErreur(err, 'La photo n’a pas pu être supprimée.'))
+        }
+      },
+    })
   }
 
   const submitLogement = async (e: React.FormEvent) => {
@@ -573,7 +584,7 @@ export default function GererVilla() {
             {villa.photos.map((p) => (
               <div
                 key={p.id}
-                className="relative aspect-square rounded-xl overflow-hidden group"
+                className="media-vignette relative aspect-square rounded-xl overflow-hidden"
                 style={{ background: 'var(--border)' }}
               >
                 {isVideoUrl(p.url) ? (

@@ -148,9 +148,7 @@ export default function GrilleNotifications() {
                           onChange={() => basculer(s, cle)}
                           aria-label={`${s.nom} — ${donnees?.canaux[cle].nom}${etat.verrouille ? ' (toujours actif)' : ''}`}
                         />
-                        <span className="sr-only">
-                          {coche ? 'reçu' : 'non reçu'}
-                        </span>
+                        <span className="grille-notif-nom" aria-hidden="true">{donnees?.canaux[cle].nom}</span>
                       </label>
                     </td>
                   )

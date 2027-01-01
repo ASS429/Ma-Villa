@@ -26,6 +26,8 @@ const env = {
   CACHE_STORE: 'file',
   QUEUE_CONNECTION: 'sync',
   MAIL_MAILER: 'array',
+  TRANSPORT_ACTIF: 'true',
+  RESTAURATION_ACTIVE: 'true',
   BOUTIQUE_ACTIVE: 'true',
   BOUTIQUE_DEMO: 'true',
   SEED_PASSWORD: '',

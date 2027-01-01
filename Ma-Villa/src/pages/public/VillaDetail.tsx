@@ -715,11 +715,13 @@ export default function VillaDetail() {
               le bouton qui cède, en passant à la ligne s'il le faut. */}
           <div className="flex-1">
             {villa.prix_min != null ? (
-              <p className="text-sm th-text-1 whitespace-nowrap"><span className="font-semibold">{fcfa(villa.prix_min)}</span></p>
+              <>
+                <p className="text-xs th-text-3">{t.aPartirDe}</p>
+                <p className="text-sm th-text-1 whitespace-nowrap"><span className="font-semibold">{fcfa(villa.prix_min)}</span></p>
+              </>
             ) : (
               <p className="text-sm th-text-2">{TEXTES_HEBERGEMENT[langue].carte.surDemande}</p>
             )}
-            <p className="text-xs th-text-3">{t.aPartirDe}</p>
           </div>
           {enLigne || attendDevis ? (
             <button
@@ -955,11 +957,8 @@ export default function VillaDetail() {
             <div className="rounded-2xl p-6 sticky top-20" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}>
               {villa.prix_min != null && (
                 <p className="mb-5 th-text-1">
-                  {/* L'ordre suit la langue : « 45 000 FCFA à partir de » se lit
-                      en français, « from 45 000 FCFA » en anglais. */}
-                  {langue === 'en' && <span className="text-sm th-text-3">{t.aPartirDe} </span>}
+                  <span className="text-sm th-text-3">{t.aPartirDe} </span>
                   <span className="text-2xl font-semibold">{fcfa(villa.prix_min)}</span>
-                  {langue === 'fr' && <span className="text-sm th-text-3"> {t.aPartirDe}</span>}
                 </p>
               )}
 

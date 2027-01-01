@@ -15,6 +15,12 @@
   --font-display: 'Cormorant Garamond', Georgia, serif;
 }
 
+/* Tailwind rend tout svg en bloc : une icône glissée dans une phrase (« ← Devis »,
+   « Continuer → ») partait seule sur sa ligne. Sans effet dans un flex ou une grille. */
+@layer base {
+  .lucide { display: inline-block; vertical-align: -0.15em; }
+}
+
 /* ════════════════════════════════════════════════════════════════
    TOKENS — design system PasseTemps (Claude Design, planche 01)
 
@@ -375,8 +381,6 @@ body {
    dans le Safari de macOS (16 déc. 2026), que Chromium masquait en élargissant
    la page. Une rangée qui a la place ne change pas. */
 .btn { max-width: 100%; }
-/* Une icône glissée dans le texte reste sur sa ligne : Tailwind rend tout svg en bloc. */
-.btn > span > svg { display: inline; }
 @media (max-width: 479px) {
   .btn { white-space: normal; line-height: 1.2; text-wrap: balance; }
 }
@@ -1928,7 +1932,8 @@ html.video-mode[data-theme="dark"] {
   text-transform: uppercase;
   color: var(--text-2);
 }
-.feuille-budget { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.feuille-budget { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.feuille-budget input[type='date'] { padding-inline: 10px; }
 .feuille-budget label { display: flex; flex-direction: column; gap: var(--space-2); }
 .feuille-pastilles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
