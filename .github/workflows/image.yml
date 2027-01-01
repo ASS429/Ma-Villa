@@ -93,7 +93,7 @@ jobs:
             for ($y = 0; $y < 2250; $y++) for ($x = 0; $x < 3000; $x++) imagesetpixel($i, $x, $y, random_int(0, 0xFFFFFF));
             imagejpeg($i, null, 88);' > photo.jpg
           test "$(stat -c %s photo.jpg)" -gt 7000000 && test "$(stat -c %s photo.jpg)" -lt 20000000
-          jeton=$(curl -fsS -H 'Accept: application/json' "$API/api/register" \
+          jeton=$(curl -fsS -H 'Accept: application/json' "$API/api/auth/register" \
             -d name=Essai -d email=essai@exemple.test -d password=essai-de-l-image \
             -d password_confirmation=essai-de-l-image -d role=proprietaire | jq -r .token)
           url=$(curl -fsS -H 'Accept: application/json' -H "Authorization: Bearer $jeton" \
