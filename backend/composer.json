@@ -57,6 +57,17 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "test:pg": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv DB_CONNECTION=pgsql",
+            "@putenv DB_HOST=127.0.0.1",
+            "@putenv DB_PORT=55432",
+            "@putenv DB_DATABASE=essai",
+            "@putenv DB_USERNAME=postgres",
+            "@putenv DB_PASSWORD=essai",
+            "@php artisan config:clear --ansi",
+            "@php vendor/bin/phpunit --no-coverage"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
