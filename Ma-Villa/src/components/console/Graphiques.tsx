@@ -289,7 +289,7 @@ export function CarteChaleur({ jours, creneaux, grille }: { jours: string[]; cre
   if (max === 0) return <p className="graphe-vide">Rien sur cette période.</p>
 
   return (
-    <div className="tableau-cadre">
+    <div className="tableau-cadre" role="region" aria-label="Demandes par jour et par heure" tabIndex={0}>
       <table className="chaleur">
         <thead>
           <tr>

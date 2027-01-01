@@ -7,6 +7,7 @@ import { useRequete } from '../../lib/useRequete'
 import { messageErreur } from '../../lib/erreurs'
 import { depuis } from '../../lib/format'
 import ConfirmModal from '../../components/ConfirmModal'
+import { Etoiles } from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Pagination from '../../components/console/Pagination'
 import ListeConsole from '../../components/console/ListeConsole'
@@ -19,16 +20,6 @@ interface Avis {
   client: { name: string } | null
   villa: { id: number; nom: string } | null
   created_at: string
-}
-
-function Etoiles({ note }: { note: number }) {
-  return (
-    <span aria-label={`${note} sur 5`} style={{ whiteSpace: 'nowrap' }}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} className={n <= note ? 'etoile' : 'etoile-vide'} aria-hidden="true">★</span>
-      ))}
-    </span>
-  )
 }
 
 export default function AdminAvis() {

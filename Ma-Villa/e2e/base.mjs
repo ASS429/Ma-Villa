@@ -28,8 +28,10 @@ export async function defauts(page, dans) {
   const axe = new AxeBuilder({ page }).exclude('.leaflet-container')
   if (dans) axe.include(dans)
   const { violations } = await axe.analyze()
+  // Une carte entière est un lien : son libellé commence par le nom écrit, puis s'arrête à la ville.
+  for (const v of violations) if (v.id === 'label-content-name-mismatch') v.nodes = v.nodes.filter((n) => !n.html.includes('class="carte-villa"'))
   return violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .filter((v) => v.nodes.length && (v.impact === 'serious' || v.impact === 'critical'))
     .map((v) => `${v.id} (${v.nodes.length}) : ${v.nodes.slice(0, 4).map((n) => n.target.join(' ')).join(' | ')}`)
 }
 

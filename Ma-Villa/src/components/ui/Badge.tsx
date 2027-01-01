@@ -31,7 +31,7 @@ export default function Badge({
 /** Note en étoiles. La valeur chiffrée porte le sens, les étoiles l'illustrent. */
 export function Etoiles({ note, taille = 14 }: { note: number; taille?: number }) {
   return (
-    <span className="inline-flex gap-0.5" aria-label={`${note} sur 5`} style={{ fontSize: taille }}>
+    <span className="inline-flex gap-0.5" role="img" aria-label={`${note} sur 5`} style={{ fontSize: taille }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} aria-hidden="true" className={i <= note ? 'etoile' : 'etoile-vide'}>
           ★

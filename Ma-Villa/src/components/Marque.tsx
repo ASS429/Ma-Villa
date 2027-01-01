@@ -43,7 +43,7 @@ export default function Marque({
   ].filter(Boolean).join(' ')
 
   return (
-    <Link to={lien('/')} className={classes} aria-label={COMMUN[langue].nav.accueil} onClick={onClick}>
+    <Link to={lien('/')} className={classes} aria-label={role ? COMMUN[langue].nav.accueil.replace('PasseTemps', `PasseTemps ${role}`) : COMMUN[langue].nav.accueil} onClick={onClick}>
       <img
         src="/logo.webp"
         alt=""
@@ -53,7 +53,7 @@ export default function Marque({
         className="marque-icone"
       />
       <span className="marque-nom">PasseTemps</span>
-      {role && <span className="marque-role">{role}</span>}
+      {role && <>{' '}<span className="marque-role">{role}</span></>}
     </Link>
   )
 }

@@ -22,7 +22,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  reporter: 'list',
   use: {
     baseURL: enLigne ?? 'http://localhost:4173',
     locale: 'fr-FR',

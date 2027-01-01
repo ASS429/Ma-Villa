@@ -32,7 +32,7 @@ export default function ChoixLangue({
       replace
       hrefLang={autre}
       lang={autre}
-      aria-label={compact ? t.versionDans[autre] : undefined}
+      aria-label={compact ? `${t.court[autre]} — ${t.versionDans[autre]}` : undefined}
       className={className ?? (compact ? 'commande-entete text-xs font-semibold' : 'btn btn-secondaire btn-sm')}
       style={style}
       onClick={() => memoriserLangue(autre)}

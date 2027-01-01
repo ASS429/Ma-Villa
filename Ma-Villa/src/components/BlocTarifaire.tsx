@@ -81,7 +81,7 @@ export function GrilleTarifaire({
                   // information, la masquer laisserait le client la chercher.
                   return (
                     <td key={type} className="grille-tarifs-vide">
-                      <span aria-label={t.nonPropose}>—</span>
+                      <span role="img" aria-label={t.nonPropose}>—</span>
                     </td>
                   )
                 }

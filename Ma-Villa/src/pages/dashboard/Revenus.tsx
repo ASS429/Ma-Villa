@@ -138,7 +138,7 @@ export default function Revenus() {
               <p>Aucun séjour payé pour l'instant. Vos revenus apparaîtront ici dès le premier règlement.</p>
             </div>
           ) : (
-            <div className="tableau-cadre">
+            <div className="tableau-cadre" role="region" aria-label="Séjours payés" tabIndex={0}>
               <table className="tableau">
                 <thead>
                   <tr>

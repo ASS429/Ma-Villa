@@ -385,12 +385,13 @@ export default function NouvelleVilla() {
           {ETAPES.map((e, i) => (
             <li
               key={e.cle}
+              aria-current={i === index ? 'step' : undefined}
               className={`publication-etape${i === index ? ' est-courante' : ''}${i < index ? ' est-faite' : ''}`}
             >
               <span className="publication-puce" aria-hidden="true">
                 {i < index ? <Check size={13} /> : i + 1}
               </span>
-              <span>{e.titre}</span>
+              <span className="publication-etape-nom">{e.titre}</span>
             </li>
           ))}
         </ol>

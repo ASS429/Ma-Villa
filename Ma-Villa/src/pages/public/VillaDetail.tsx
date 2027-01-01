@@ -109,7 +109,7 @@ function Lightbox({ photos, idx, onClose, onPrev, onNext }: {
         ) : (
           <img src={courante.url} alt={courante.alt} className="max-h-[85vh] max-w-full object-contain rounded-xl" />
         )}
-        <p className="text-white/40 text-xs mt-3">{idx + 1} / {photos.length}</p>
+        <p className="text-white/70 text-xs mt-3">{idx + 1} / {photos.length}</p>
       </div>
     </div>
   )
@@ -257,7 +257,7 @@ function Reperes({ logements }: { logements: Villa['logements'] }) {
 function Etoiles({ note }: { note: number }) {
   const t = TEXTES_HEBERGEMENT[useLangue().langue].fiche
   return (
-    <span className="flex gap-0.5" aria-label={t.surCinq(note)}>
+    <span className="flex gap-0.5" role="img" aria-label={t.surCinq(note)}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} aria-hidden="true" style={{ color: i <= note ? 'var(--accent-gold)' : 'var(--border-2)' }}>★</span>
       ))}

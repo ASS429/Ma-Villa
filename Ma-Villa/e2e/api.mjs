@@ -38,7 +38,13 @@ spawnSync('php', ['artisan', 'storage:link'], { cwd, env })
 const pret = spawnSync('php', ['artisan', 'migrate', '--seed', '--force'], { cwd, env, stdio: 'inherit' })
 if (pret.status !== 0) process.exit(1)
 
+// Un avis : la console en montre la suppression, la fiche l'affichage.
+const avis = "App\\Models\\Avis::create(['user_id' => 1, 'villa_id' => 1, 'note' => 5, 'commentaire' => 'Avis d\u2019essai.']);"
+if (spawnSync('php', ['artisan', 'tinker', `--execute=${avis}`], { cwd, env, stdio: 'inherit' }).status !== 0) process.exit(1)
+
 // `--no-reload` : sans lui, Laravel ne transmet pas ces réglages au serveur.
-const serveur = spawn('php', ['artisan', 'serve', '--port=8000', '--no-reload'], { cwd, env, stdio: 'inherit' })
+// Sortie ignorée : ses processus survivent un instant à l'arrêt et, reliés à la sortie
+// des parcours, les empêchaient de se terminer.
+const serveur = spawn('php', ['artisan', 'serve', '--port=8000', '--no-reload'], { cwd, env, stdio: 'ignore' })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => serveur.kill(signal))
 serveur.on('exit', (code) => process.exit(code ?? 0))

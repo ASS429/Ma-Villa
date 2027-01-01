@@ -93,6 +93,7 @@ export default function TeleverseurPhotos({ photos, cheminAjout, cheminSuppressi
         accept="image/jpeg,image/png,image/webp"
         multiple
         className="sr-only"
+        aria-label="Ajouter des photos"
         onChange={(e) => ajouter(e.target.files)}
       />
 

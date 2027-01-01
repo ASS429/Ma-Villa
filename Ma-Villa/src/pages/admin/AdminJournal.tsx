@@ -118,7 +118,7 @@ export default function AdminJournal() {
         </div>
       </div>}
       >
-        <div className="tableau-cadre">
+        <div className="tableau-cadre" role="region" aria-label="Actions de la console" tabIndex={0}>
           <table className="tableau">
             <thead>
               <tr>

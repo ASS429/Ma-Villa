@@ -58,7 +58,7 @@ function Navigation({ entrees, onNaviguer }: { entrees: Entree[]; onNaviguer?: (
             <Icone size={17} aria-hidden="true" />
             <span className="console-lien-libelle">{label}</span>
             {nonLus > 0 && (
-              <span className="console-pastille" aria-label={`${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}`}>
+              <span className="console-pastille" role="img" aria-label={`${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}`}>
                 {nonLus > 9 ? '9+' : nonLus}
               </span>
             )}

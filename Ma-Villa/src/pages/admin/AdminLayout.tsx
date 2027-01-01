@@ -125,7 +125,7 @@ function Navigation({ attentes, onNaviguer }: { attentes: Compteurs; onNaviguer?
             <Icone size={17} aria-hidden="true" />
             <span className="console-lien-libelle">{label}</span>
             {compte > 0 && (
-              <span className="console-compteur" aria-label={`${compte} en attente`}>
+              <span className="console-compteur" role="img" aria-label={`${compte} en attente`}>
                 {compte > 99 ? '99+' : compte}
               </span>
             )}

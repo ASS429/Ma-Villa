@@ -37,7 +37,6 @@ export default function Pagination({ page, onChange, unite }: Props) {
           onClick={() => onChange(page.current_page - 1)}
           disabled={page.current_page <= 1}
           iconeAvant={<ChevronLeft size={15} />}
-          aria-label="Page précédente"
         >
           Précédent
         </Button>
@@ -47,7 +46,6 @@ export default function Pagination({ page, onChange, unite }: Props) {
           onClick={() => onChange(page.current_page + 1)}
           disabled={page.current_page >= page.last_page}
           iconeApres={<ChevronRight size={15} />}
-          aria-label="Page suivante"
         >
           Suivant
         </Button>

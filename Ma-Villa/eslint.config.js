@@ -44,6 +44,8 @@ export default defineConfig([
       'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
       // Nos choix à cocher portent un titre et une aide, un cran plus bas.
       'jsx-a11y/label-has-associated-control': ['error', { depth: 3 }],
+      // Un tableau qui défile doit s'atteindre au clavier : `role="region"`, un nom et `tabIndex`.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'region'], tags: [], allowExpressionValues: true }],
     },
   },
   {

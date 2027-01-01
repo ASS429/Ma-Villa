@@ -375,6 +375,8 @@ body {
    dans le Safari de macOS (16 déc. 2026), que Chromium masquait en élargissant
    la page. Une rangée qui a la place ne change pas. */
 .btn { max-width: 100%; }
+/* Une icône glissée dans le texte reste sur sa ligne : Tailwind rend tout svg en bloc. */
+.btn > span > svg { display: inline; }
 @media (max-width: 479px) {
   .btn { white-space: normal; line-height: 1.2; text-wrap: balance; }
 }
@@ -847,9 +849,11 @@ select:is(.champ-controle, .th-input-field) { text-overflow: ellipsis; }
   font: var(--t-h3);
   color: var(--text-1);
   margin: 0;
+  /* Deux lignes : sur une, « Villa 5 chambres avec piscine e… » perdait ce qui la distingue. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .carte-villa-note {
@@ -1059,6 +1063,9 @@ select:is(.champ-controle, .th-input-field) { text-overflow: ellipsis; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Sur le fond teinté du choix retenu, le gris clair ne se lisait plus. */
+.parcours-option.est-choisi .parcours-option-detail { color: var(--text-2); }
 
 .parcours-formules { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
@@ -4245,13 +4252,21 @@ body:has(.invite-install) .flottant { opacity: 0; visibility: hidden; }
      la question sous la ligne de flottaison. */
   .publication-etapes {
     flex-direction: row;
-    overflow-x: auto;
-    gap: var(--space-2);
-    padding-bottom: var(--space-2);
-    scrollbar-width: none;
+    align-items: center;
+    gap: 2px;
   }
-  .publication-etapes::-webkit-scrollbar { display: none; }
-  .publication-etape { flex: none; white-space: nowrap; }
+  /* Seule l'étape en cours est nommée : les six ne tiennent pas, et une liste à
+     faire défiler cachait justement celle où l'on est. */
+  .publication-etape:not(.est-courante) { padding-inline: 2px; }
+  .publication-etape.est-courante { min-width: 0; }
+  .publication-etape:not(.est-courante) .publication-etape-nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
   /* L'aperçu passe en dessous : il informe, il ne guide pas. */
   .publication-apercu { position: static; }
