@@ -13,6 +13,13 @@ updates:
     open-pull-requests-limit: 3
     groups:
       mineures: { update-types: [minor, patch] }
+    # React 19.3 ajoute 9 Ko à la première visite sans rien que le site utilise : on suit
+    # les correctifs de 19.2. À lever quand un écran a besoin d'une nouveauté de 19.3.
+    ignore:
+      - dependency-name: react
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: docker
     directory: /backend
     schedule: { interval: weekly, day: monday }
