@@ -12,12 +12,12 @@ servir** et pourquoi.
   « Réserver »). « Publier mon hébergement » reste secondaire partout, sauf dans
   la section qui lui est consacrée : sur une page client, la couleur d'action
   ne pointe pas vers une action qui ne le concerne pas.
-- **Chaque fond de couleur a son encre** : `--on-accent`, `--on-danger`.
+- **Chaque fond de couleur a son encre** : `--on-accent`, `--on-danger`, `--on-gold`.
   Du blanc en dur sur l'accent est vrai en clair et faux en sombre (l'accent y
   devient un saumon clair : 2,4 pour 1). *Vérifié par ESLint
   (`passetemps/blanc-sur-couleur`).*
-- `--gold` est un bronze olive, en fond plein du badge « Vedette » (blanc
-  dessus). Les étoiles gardent `--gold-soft`, décoratives.
+- `--gold` est un bronze olive, en fond plein du badge « Vedette »,
+  et un jaune pâle en sombre : l'écrire en `--on-gold`. Les étoiles gardent `--gold-soft`, décoratives.
 - Un contraste se **mesure au navigateur**, dans les deux thèmes.
 
 ## Typographie

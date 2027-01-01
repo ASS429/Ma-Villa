@@ -200,7 +200,7 @@
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, var(--accent), var(--gold));
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1015,7 +1015,7 @@
 /* Planche 38, règle 4 : la pastille est en accent, sauf si elle porte un
    retard. C'est le seul cas où sa couleur change — et le châssis doit alors
    le répéter en toutes lettres, une couleur seule ne portant pas d'information. */
-.console-pastille.est-en-retard { background: var(--danger); color: #fff; }
+.console-pastille.est-en-retard { background: var(--danger); color: var(--on-danger); }
 
 /* La conversation occupe toute la hauteur utile : le champ de saisie reste
    visible sans faire défiler, comme dans n'importe quelle messagerie. La
