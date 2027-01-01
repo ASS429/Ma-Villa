@@ -5,13 +5,15 @@ cd /var/www
 
 echo "==> Nettoyage du cache de configuration..."
 php artisan config:clear
-# Vide aussi les compteurs de débit, sans gravité. Les verrous des tâches
-# planifiées, eux, survivent à un arrêt brutal et bloqueraient la tâche un jour.
-php artisan cache:clear
-php artisan schedule:clear-cache || true
 
 echo "==> Migrations..."
 php artisan migrate --force
+
+# Après les migrations : le cache est une table, absente d'une base neuve ou qu'on
+# vient de restaurer. Vide aussi les compteurs de débit, sans gravité. Les verrous
+# des tâches planifiées, eux, survivent à un arrêt brutal et bloqueraient la tâche.
+php artisan cache:clear
+php artisan schedule:clear-cache || true
 
 echo "==> Peuplement initial (ignoré si des villas existent déjà)..."
 php artisan db:seed --force
