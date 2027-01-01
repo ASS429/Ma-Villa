@@ -69,8 +69,10 @@ jobs:
           code() { curl -sS -o /dev/null -w '%{http_code}' "$@"; }
           attendre() { r=$(code "$API$2"); echo "$2 → $r"; test "$r" = "$1"; }
           attendre 200 /api/configuration
+          attendre 401 /api/messages/non-lus
+          # Saine une fois l'ordonnanceur et la file d'attente passés : une à deux minutes.
+          for _ in $(seq 15); do attendre 200 /api/sante && break || sleep 10; done
           attendre 200 /api/sante
-          attendre 401 /api/user
           curl -sS -H 'Accept-Encoding: gzip' -D - -o /dev/null "$API/api/villas" | tee entetes
           grep -qi '^content-encoding: gzip' entetes
           if grep -i '^x-powered-by' entetes; then exit 1; fi
