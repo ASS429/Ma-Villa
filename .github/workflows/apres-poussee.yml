@@ -1,0 +1,68 @@
+# La version poussée est-elle vraiment en ligne ? Render a déjà « oublié » un
+# déploiement sans le dire (2 novembre 2026), et Railway garde l'ancienne version
+# quand la nouvelle ne démarre pas.
+#
+# En échec, GitHub envoie un e-mail. Lecture seule : rien n'est écrit en production.
+name: Après publication
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apres-publication
+  cancel-in-progress: true
+
+jobs:
+  en-ligne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Le site et l'API servent ce commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVANT: ${{ github.event.before }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/compare/$AVANT...$GITHUB_SHA" --jq '.files[].filename' > fichiers
+          # attendre <nom> <adresse> <texte attendu> : vingt minutes au plus.
+          attendre() {
+            for _ in $(seq 40); do
+              curl -fsS --max-time 20 "$2?$(date +%s)" 2>/dev/null | grep -qF "$3" && { echo "en ligne : $1"; return 0; }
+              sleep 30
+            done
+            echo "::error::$1 ne sert toujours pas $3"
+            return 1
+          }
+          retard=0
+          if grep -q '^backend/' fichiers; then
+            attendre "l'API" https://ma-villa-production.up.railway.app/api/configuration "\"version\":\"${GITHUB_SHA:0:7}\"" || retard=1
+          fi
+          # Le service worker porte le numéro du commit construit (vite.config.ts).
+          if grep -q '^Ma-Villa/' fichiers; then
+            attendre "le site" https://passetemps.sn/sw.js "${GITHUB_SHA:0:12}" || retard=1
+          fi
+          exit $retard
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Un visiteur ouvre les pages
+        working-directory: Ma-Villa
+        env:
+          E2E_SITE: https://passetemps.sn
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts @playwright/test@1.66.0 @axe-core/playwright@4
+          npx playwright install --with-deps chromium
+          npx playwright test pages.spec.mjs --grep visiteur
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visite
+          path: Ma-Villa/e2e/.captures
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14

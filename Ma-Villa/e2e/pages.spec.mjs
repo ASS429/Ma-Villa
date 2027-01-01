@@ -21,12 +21,24 @@ const PAGES = {
   ],
 }
 
+/** En ligne, l'annonce et l'article n° 1 n'existent pas : on prend les premiers de la liste. */
+async function existante(page, chemin) {
+  if (!process.env.E2E_SITE) return chemin
+  const liste = chemin.includes('hebergements') ? '/hebergements/' : '/boutique/'
+  await page.goto(liste)
+  const lien = page.locator(`a[href^="${liste}"]`).filter({ hasNot: page.locator('nav') })
+  await lien.first().waitFor()
+  const hrefs = await lien.evaluateAll((a) => a.map((x) => x.getAttribute('href')))
+  const id = hrefs.map((h) => h.match(/\/(\d+)\/?$/)?.[1]).find(Boolean)
+  return chemin.replace('/1', `/${id}`)
+}
+
 for (const [role, pages] of Object.entries(PAGES)) {
   test.describe(role, () => {
     if (role !== 'visiteur') test.use({ storageState: `e2e/.sessions/${role}.json` })
     for (const chemin of pages) {
       test(chemin, async ({ page }) => {
-        await page.goto(chemin)
+        await page.goto(chemin.includes('/1') ? await existante(page, chemin) : chemin)
         await controler(page, `${role}${chemin.replaceAll('/', '_')}`)
       })
     }

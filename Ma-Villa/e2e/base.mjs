@@ -7,6 +7,10 @@ export { expect }
 export const test = base.extend({
   page: async ({ page }, use) => {
     const erreurs = []
+    // Sur un site en ligne, on regarde et on n'écrit jamais.
+    if (process.env.E2E_SITE) {
+      await page.route('**/*', (r) => (['GET', 'HEAD', 'OPTIONS'].includes(r.request().method()) ? r.continue() : r.abort()))
+    }
     page.on('pageerror', (e) => erreurs.push(e.message))
     // « Failed to load resource » double la réponse du serveur, contrôlée juste après.
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) erreurs.push(m.text()) })

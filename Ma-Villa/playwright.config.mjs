@@ -11,16 +11,20 @@
 // publication du site sans jamais s'en servir.
 import { defineConfig, devices } from '@playwright/test'
 
+// Adresse d'un site déjà en ligne : on le visite sans compte et sans rien y écrire
+// (voir .github/workflows/apres-poussee.yml).
+const enLigne = process.env.E2E_SITE
+
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'e2e/.resultats',
-  globalSetup: './e2e/sessions.mjs',
+  globalSetup: enLigne ? undefined : './e2e/sessions.mjs',
   fullyParallel: true,
   workers: 4,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: enLigne ?? 'http://localhost:4173',
     locale: 'fr-FR',
     timezoneId: 'Africa/Dakar',
     // Un service worker répondrait à la place du site qu'on vient de construire.
@@ -32,7 +36,7 @@ export default defineConfig({
     { name: 'telephone', use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
   ],
-  webServer: [
+  webServer: enLigne ? undefined : [
     { command: 'node e2e/api.mjs', url: 'http://localhost:8000/up', timeout: 120_000 },
     { command: 'npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173', timeout: 60_000 },
   ],

@@ -119,11 +119,14 @@ async function fichesPubliees() {
   // fiches n'ayant pas bougé — et l'ancienne ville garderait sa page.
   const villes = [...new Set(villas.map((v) => v.ville).filter(Boolean))]
 
-  return new Set([
-    ...villes.map((v) => `${SITE}/destinations/${enSlug(v)}/`),
-    ...villas.map((v) => `${SITE}/hebergements/${v.id}/`),
-    ...(oeuvres ?? []).map((o) => `${SITE}/boutique/${o.id}/`),
-  ])
+  const chemins = [
+    ...villes.map((v) => `/destinations/${enSlug(v)}/`),
+    ...villas.map((v) => `/hebergements/${v.id}/`),
+    ...(oeuvres ?? []).map((o) => `/boutique/${o.id}/`),
+  ]
+
+  // Chaque page a sa jumelle anglaise.
+  return new Set(chemins.flatMap((c) => [`${SITE}${c}`, `${SITE}/en${c}`]))
 }
 
 /* ── Ce que le site sert déjà ─────────────────────────────────── */
@@ -151,6 +154,7 @@ async function fichesDuPlanDeSite() {
  */
 function estUneFiche(url) {
   const segments = url.replace(SITE, '').split('/').filter(Boolean)
+  if (segments[0] === 'en') segments.shift()
 
   return segments.length === 2
     && (segments[0] === 'hebergements' || segments[0] === 'boutique' || segments[0] === 'destinations')
