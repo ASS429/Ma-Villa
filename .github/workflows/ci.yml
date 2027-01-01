@@ -44,7 +44,7 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           # La version de l'image de production (backend/Dockerfile).
@@ -89,7 +89,7 @@ jobs:
       run:
         working-directory: Ma-Villa
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -116,7 +116,7 @@ jobs:
       run:
         working-directory: Ma-Villa
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
