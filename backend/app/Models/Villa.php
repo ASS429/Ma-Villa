@@ -106,6 +106,9 @@ class Villa extends Model
         // Les agrégats d'abord : ils posent `villas.*`, qu'un `addSelect` brut
         // remplacerait sinon par sa seule expression.
         return $query
+            // L'application distribuée en avril 2026 lit `avis` sur chaque carte
+            // et plante sans lui : les notes seules, ni texte ni auteur.
+            ->with('avis:id,villa_id,note')
             ->withMin('tarifs as prix_min', 'prix')
             ->withAvg('avis as note_moyenne', 'note')
             ->withCount('avis')

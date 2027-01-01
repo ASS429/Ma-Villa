@@ -81,7 +81,9 @@ class ReponsesPubliquesTest extends TestCase
 
     public function test_la_liste_et_les_logements_tiennent_a_leur_liste(): void
     {
-        $this->seulement(self::VILLA, $this->getJson('/api/villas')->assertOk()->json('data.0'), 'La liste');
+        $carte = $this->getJson('/api/villas')->assertOk()->json('data.0');
+        $this->seulement([...self::VILLA, 'avis'], $carte, 'La liste');
+        $this->seulement(['id', 'villa_id', 'note'], $carte['avis'][0], 'La note sur une carte');
         $this->seulement(self::LOGEMENT, $this->getJson("/api/villas/{$this->villa->id}/logements")->assertOk()->json('0'), 'Les logements');
 
         $detail = $this->getJson("/api/villas/{$this->villa->id}/logements/{$this->logement->id}")->assertOk();
