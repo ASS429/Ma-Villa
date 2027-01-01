@@ -2,12 +2,13 @@ import { describe, expect, test } from 'vitest'
 import dates from '../../backend/tests/cas/dates-prises.json'
 import prix from '../../backend/tests/cas/prix-sejour.json'
 import telephones from '../../backend/tests/cas/telephone.json'
-import { enSlug as slugDuPrerendu, lieuCourt } from '../scripts/villes.mjs'
+import { enSlug as slugDuPrerendu, lieuCourt, titreDuType as titreDuPrerendu, TYPES_EN } from '../scripts/villes.mjs'
+import { METIER } from '../src/i18n/metier'
 import { lieu } from '../src/lib/lieu'
 import { chevauche } from '../src/lib/occupation'
 import { prixSejour } from '../src/lib/prix'
 import { chiffresDuNumero, numeroLocal } from '../src/lib/telephone'
-import { enSlug } from '../src/lib/villes'
+import { enSlug, titreDuType } from '../src/lib/villes'
 import type { Tarif } from '../src/types'
 
 // Les mêmes cas que `backend/tests/Feature/CasPartagesTest.php`.
@@ -48,5 +49,20 @@ describe('le pré-rendu nomme les pages comme l’application', () => {
   ])('lieu : %s, %s', (quartier, ville, attendu) => {
     expect(lieuCourt(quartier, ville)).toBe(attendu)
     expect(lieu(quartier, ville)).toBe(attendu)
+  })
+
+  test.each([
+    ['studio', 'Studios', 'fr', 'Studios meublés à louer à Thiès'],
+    ['chambre', 'Chambres', 'fr', 'Chambres meublées à louer à Thiès'],
+    ['hotel', 'Hôtels', 'fr', 'Hôtels à louer à Thiès'],
+    ['studio', 'Studios', 'en', 'Furnished studios to rent in Thiès'],
+    ['hotel', 'Hotels', 'en', 'Hotels to rent in Thiès'],
+  ] as const)('type : %s (%s, %s)', (cle, pluriel, langue, attendu) => {
+    expect(titreDuType(cle, pluriel, 'Thiès', langue)).toBe(attendu)
+    expect(titreDuPrerendu(cle, pluriel, 'Thiès', langue)).toBe(attendu)
+  })
+
+  test('les types portent le même nom anglais', () => {
+    for (const [cle, { pluriel }] of Object.entries(METIER.en.categorie)) expect(TYPES_EN[cle as keyof typeof TYPES_EN]).toBe(pluriel)
   })
 })

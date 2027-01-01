@@ -168,7 +168,21 @@ class VillaController extends Controller
             ->selectRaw('villas.ville as ville, min(tarifs.prix) as prix_min')
             ->pluck('prix_min', 'ville');
 
-        $destinations = $villes->map(function ($ligne) use ($planchers) {
+        // Combien d'annonces de chaque type dans chaque ville : ce qui décide des
+        // pages « Studios à louer à Thiès ».
+        $types = DB::table('logements')
+            ->join('villas', 'villas.id', '=', 'logements.villa_id')
+            ->join('categories', 'categories.id', '=', 'logements.categorie_id')
+            ->where('villas.statut', 'validee')
+            ->whereIn('categories.cle', Categorie::actives()->pluck('cle'))
+            ->groupBy('villas.ville', 'categories.cle')
+            ->selectRaw('villas.ville as ville, categories.cle as cle, count(distinct villas.id) as nb')
+            ->orderByDesc('nb')
+            ->orderBy('cle')
+            ->get()
+            ->groupBy('ville');
+
+        $destinations = $villes->map(function ($ligne) use ($planchers, $types) {
             // La vitrine ne sert plus qu'à la photo : une annonce sans photo ne
             // peut pas illustrer une destination.
             $vitrine = Villa::where('statut', 'validee')
@@ -184,6 +198,8 @@ class VillaController extends Controller
                 'prix_min' => $planchers[$ligne->ville] ?? null,
                 'photo'    => $vitrine?->photos->first()?->url,
                 'photo_tailles' => (bool) $vitrine?->photos->first()?->tailles,
+                'types'    => ($types[$ligne->ville] ?? collect())
+                    ->map(fn ($t) => ['cle' => $t->cle, 'nb' => (int) $t->nb])->values(),
             ];
         });
 

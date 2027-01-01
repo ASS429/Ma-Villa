@@ -9,17 +9,18 @@ import { VillaCardSkeleton } from '../../components/Skeleton'
 import Button, { ButtonLink } from '../../components/ui/Button'
 import { useRequete } from '../../lib/useRequete'
 import { useProgression, recouverte, arriveeVersLeMilieu } from '../../lib/useProgression'
-import { chargerDestinations } from '../../lib/destinations'
+import { chargerDestinations, TYPE_MINIMUM } from '../../lib/destinations'
 import ScrollReveal from '../../components/ScrollReveal'
 import { TitreBascule } from '../../components/Effets'
 import { TEXTES_ACCUEIL } from '../../i18n/accueil'
 import { useConfig } from '../../context/ConfigContext'
-import { enSlug } from '../../lib/villes'
+import { enSlug, titreDuType } from '../../lib/villes'
 import { fcfa } from '../../lib/format'
 import { petitesTailles } from '../../lib/photo'
 import type { PageResult, VillaResume } from '../../types'
 import { useLangue } from '../../i18n/langue'
 import { TEXTES_RECHERCHE } from '../../i18n/recherche'
+import { nomCategorie } from '../../i18n/metier'
 
 /**
  * Une page par destination : « Hébergements à Saly ».
@@ -39,10 +40,14 @@ import { TEXTES_RECHERCHE } from '../../i18n/recherche'
  * critère — la ville viendrait du chemin *et* des paramètres, et retirer le
  * filtre aurait laissé la page se contredire. Une page d'entrée n'a pas besoin
  * des filtres : elle montre, et renvoie vers la liste pour affiner.
+ *
+ * `/destinations/thies/studios/` est la même page réduite à un type : les gens
+ * tapent « studio meublé thiès ». Un type n'y a droit qu'à partir de trois
+ * annonces (`TYPE_MINIMUM`) ; en dessous, la page se lit mais ne s'indexe pas.
  */
 export default function Destination() {
-  const { ville: slug } = useParams()
-  const { annonces, chargee } = useConfig()
+  const { ville: slug, type: slugType } = useParams()
+  const { annonces, categories, chargee } = useConfig()
   const { langue, lien } = useLangue()
   const t = TEXTES_RECHERCHE[langue].destination
   const chiffres = TEXTES_ACCUEIL[langue].hero.chiffres
@@ -61,14 +66,15 @@ export default function Destination() {
 
   // La ville canonique, retrouvée depuis l'adresse. On ne fait jamais confiance
   // au slug pour l'affichage : « saly » doit redevenir « Saly ».
-  const ville = annonces.villes.find((v) => enSlug(v) === slug)
+  const categorie = slugType ? categories.find((c) => enSlug(c.nom_pluriel) === slugType) : undefined
+  const ville = slugType && !categorie ? undefined : annonces.villes.find((v) => enSlug(v) === slug)
 
   const { donnees, chargement, erreur, reessayer } = useRequete<PageResult<VillaResume>>(
     (signal) => (ville
-      ? api.get(`/villas?ville=${encodeURIComponent(ville)}`, { signal })
+      ? api.get('/villas', { params: { ville, categorie: categorie?.cle }, signal })
         .then((r) => r.data)
       : Promise.resolve(null as unknown as PageResult<VillaResume>)),
-    ville ?? '',
+    `${ville ?? ''}/${categorie?.cle ?? ''}`,
   )
 
   const villas = donnees?.data ?? []
@@ -123,7 +129,7 @@ export default function Destination() {
   // ville entière, comme le pré-rendu — Dakar s'annonçait à 12 au lieu de 22.
   const ici = destinations.find((d) => d.ville === ville)
   const total = donnees?.total ?? villas.length
-  const plancher = ici?.prix_min != null ? Number(ici.prix_min) : villas.reduce<number | null>((min, v) => {
+  const plancher = !categorie && ici?.prix_min != null ? Number(ici.prix_min) : villas.reduce<number | null>((min, v) => {
     const p = v.prix_min == null ? null : Number(v.prix_min)
     return p == null ? min : (min == null || p < min ? p : min)
   }, null)
@@ -131,21 +137,32 @@ export default function Destination() {
   const photo = ici?.photo ? { url: ici.photo, tailles: ici.photo_tailles } : villas[0]?.photos?.[0]
   const autres = destinations.filter((d) => d.ville !== ville)
 
-  const description = villas.length
-    ? t.description(total, nom, plancher != null ? fcfa(plancher) : null)
-    : t.descriptionVide(nom)
+  const pluriel = categorie ? nomCategorie(categorie, langue, true) : null
+  const titre = categorie && pluriel ? titreDuType(categorie.cle, pluriel, nom, langue) : t.titre(nom)
+  const aPartirDe = plancher != null ? fcfa(plancher) : null
+  const description = pluriel
+    ? t.descriptionType(titre, total, aPartirDe)
+    : villas.length ? t.description(total, nom, aPartirDe) : t.descriptionVide(nom)
+
+  // Les types qui ont leur page ici ; sur l'une d'elles, le retour à la ville.
+  const types = (ici?.types ?? []).filter((x) => x.nb >= TYPE_MINIMUM && x.cle !== categorie?.cle)
+    .flatMap((x) => {
+      const c = categories.find((y) => y.cle === x.cle)
+      return c ? [{ ...x, nom: nomCategorie(c, langue, true), slug: enSlug(c.nom_pluriel) }] : []
+    })
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text-1)' }}>
       <Seo
-        titre={t.titre(nom)}
+        titre={titre}
         description={description}
-        chemin={lien(`/destinations/${slug}/`)}
+        chemin={lien(`/destinations/${slug}/${slugType ? `${slugType}/` : ''}`)}
+        indexable={!categorie || !donnees || total >= TYPE_MINIMUM}
         image={villas[0]?.photos?.[0]?.url}
         donneesStructurees={{
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: t.titre(nom),
+          name: titre,
           description,
           about: { '@type': 'Place', name: nom, address: { '@type': 'PostalAddress', addressLocality: nom, addressCountry: 'SN' } },
         }}
@@ -163,7 +180,7 @@ export default function Destination() {
           <TitreBascule
             as="h1"
             immediat
-            avant={t.titre(nom)}
+            avant={titre}
             className="max-w-3xl"
             style={{ font: 'var(--t-h1)', letterSpacing: 'var(--t-h1-ls)' }}
           />
@@ -180,6 +197,23 @@ export default function Destination() {
         {/* Au téléphone, les chiffres de la photo disent déjà l'essentiel : la phrase
             entière y repoussait la première annonce de cinq lignes. */}
         <p className={`${villas.length ? 'hidden md:block ' : ''}mb-8 max-w-3xl`} style={{ color: 'var(--text-2)' }}>{description}</p>
+
+        {(categorie || types.length > 0) && (
+          <nav aria-label={t.parType(nom)} className="mb-8">
+            <ul className="feuille-pastilles">
+              {categorie && (
+                <li><Link to={lien(`/destinations/${slug}/`)} className="pastille-choix inline-flex items-center">{t.tousTypes}</Link></li>
+              )}
+              {types.map((x) => (
+                <li key={x.cle}>
+                  <Link to={lien(`/destinations/${slug}/${x.slug}/`)} className="pastille-choix inline-flex items-center">
+                    {x.nom} ({x.nb})
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {erreur && (
           <div className="mb-8">
@@ -209,7 +243,7 @@ export default function Destination() {
         <div className="mt-10 flex flex-wrap gap-3">
           {/* Douze annonces par page : s'il en reste, le dire, et y mener en premier. */}
           <ButtonLink
-            to={`${lien('/hebergements')}?ville=${encodeURIComponent(nom)}`}
+            to={`${lien('/hebergements')}?ville=${encodeURIComponent(nom)}${categorie ? `&categorie=${categorie.cle}` : ''}`}
             variante={total > villas.length ? 'primaire' : 'secondaire'}
           >
             {total > villas.length ? t.voirToutes(total, nom) : t.affiner(nom)}

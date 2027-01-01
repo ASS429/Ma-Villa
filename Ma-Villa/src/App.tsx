@@ -481,6 +481,7 @@ function routesClient(p: string) {
           n'entre pas au plan de site. C'est la porte d'entrée depuis Google
           sur « location villa Saly ». */}
       <Route path={`${p}/destinations/:ville`} element={<Destination />} />
+      <Route path={`${p}/destinations/:ville/:type`} element={<Destination />} />
 
       {/* Les services aux voyageurs, chacun sa page — permanents. */}
       <Route path={`${p}/transport`} element={<PageService famille="transport" />} />

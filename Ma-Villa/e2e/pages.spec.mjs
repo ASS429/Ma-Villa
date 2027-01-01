@@ -4,7 +4,7 @@ import { test, controler } from './base.mjs'
 
 const PAGES = {
   visiteur: [
-    '/', '/hebergements', '/hebergements/1/', '/destinations/saly', '/transport', '/restauration',
+    '/', '/hebergements', '/hebergements/1/', '/destinations/saly', '/destinations/saly/villas', '/transport', '/restauration',
     '/login', '/register', '/mot-de-passe-oublie',
     '/conditions-generales', '/confidentialite', '/annulation', '/mentions-legales', '/conditions-vente',
     '/boutique', '/boutique/1', '/boutique/panier', '/boutique/1/commander', '/cette-page-n-existe-pas',

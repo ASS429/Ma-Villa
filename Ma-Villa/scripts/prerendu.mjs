@@ -35,7 +35,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { enSlug, lieuCourt } from './villes.mjs'
+import { enSlug, lieuCourt, titreDuType, TYPES_EN } from './villes.mjs'
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -152,11 +152,11 @@ function resumer(texte, max = 155) {
 
 /* ── Récupération des villas ──────────────────────────────────── */
 
-async function toutesLesVillas() {
+async function toutesLesVillas(filtre = '') {
   const villas = []
 
   for (let page = 1; page <= 50; page++) {
-    const reponse = await fetch(`${API}/villas?page=${page}`, {
+    const reponse = await fetch(`${API}/villas?page=${page}${filtre}`, {
       headers: { Accept: 'application/json' },
       // Railway démarre à froid : mieux vaut attendre que renoncer trop tôt.
       signal: AbortSignal.timeout(30_000),
@@ -205,6 +205,7 @@ async function ouvertures() {
   return {
     transport: Boolean(corps.services?.transport),
     restauration: Boolean(corps.services?.restauration),
+    types: corps.categories ?? [],
   }
 }
 
@@ -525,6 +526,45 @@ function pageDestination(ville, fiches) {
   }
 }
 
+/* ── Une page par type dans une ville ─────────────────────────── */
+
+/** Jumeau de `TYPE_MINIMUM` de `src/lib/destinations.ts` : en dessous, la page serait trop maigre. */
+const TYPE_MINIMUM = 3
+
+/** « Studios meublés à louer à Thiès », à `/destinations/thies/studios/`. */
+function pageType(type, ville, fiches, langue) {
+  const en = langue === 'en'
+  const pluriel = en ? (TYPES_EN[type.cle] ?? type.nom_pluriel) : type.nom_pluriel
+  const titre = titreDuType(type.cle, pluriel, ville, langue)
+  const plancher = fiches.map((f) => f.prixNombre).filter((p) => p != null).sort((a, b) => a - b)[0]
+  const n = fiches.length
+  // Jumeau de `destination.descriptionType` de `src/i18n/recherche.ts`.
+  const description = en
+    ? `${titre}: ${n} listings${plancher != null ? `, from ${fcfa(plancher)}` : ''}. Photos, prices in FCFA and a free quote.`
+    : `${titre} : ${n} annonces${plancher != null ? `, à partir de ${fcfa(plancher)}` : ''}. Photos, tarifs en FCFA et devis gratuit.`
+  const chemin = `destinations/${enSlug(ville)}/${enSlug(type.nom_pluriel)}`
+
+  return {
+    langue,
+    chemin: en ? enAnglais(chemin) : chemin,
+    jumelle: en ? chemin : enAnglais(chemin),
+    titre: `${titre} — PasseTemps`,
+    description,
+    image: fiches.find((f) => f.image)?.image,
+    nom: titre,
+    libelle: en ? `${pluriel} in ${ville} — ${n}` : `${pluriel} à ${ville} — ${n}`,
+    fiches,
+    donnees: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: titre,
+      description,
+      ...(en ? { inLanguage: 'en' } : {}),
+      about: { '@type': 'Place', name: ville, address: { '@type': 'PostalAddress', addressLocality: ville, addressCountry: 'SN' } },
+    },
+  }
+}
+
 const PAGES_FIXES = [
   {
     chemin: '',
@@ -777,6 +817,10 @@ function corps(page, repertoire) {
     morceaux.push(listeDeLiens(oeuvres))
   } else if (chemin.startsWith('destinations/')) {
     morceaux.push(listeDeLiens(page.fiches ?? []))
+    // Les autres pages de la même ville : ses types, et la ville elle-même.
+    const racine = page.chemin.replace(/(destinations\/[^/]+).*/, '$1')
+    const soeurs = destinations.filter((p) => p.chemin !== page.chemin && `${p.chemin}/`.startsWith(`${racine}/`))
+    if (soeurs.length) morceaux.push(listeDeLiens(soeurs))
     morceaux.push(`<p>${lien(langue === 'en' ? '/en/hebergements/' : '/hebergements/', m.voirTous)}</p>`)
   } else if (chemin.startsWith('hebergements/') || chemin.startsWith('boutique/')) {
     const fiche = chemin.startsWith('hebergements/')
@@ -1043,14 +1087,20 @@ async function principal() {
   let apiJoignable = true
   // Prudent à dessein, à l'inverse de la boutique : ces pages sont neuves, et
   // une API muette ne doit pas en annoncer une qui serait fermée.
-  let ouvert = { transport: false, restauration: false }
+  let ouvert = { transport: false, restauration: false, types: [] }
+  // Les annonces de chaque type, par identifiant.
+  const parType = new Map()
 
   try {
     villas = await toutesLesVillas()
     console.log(`  ${villas.length} villa(s) publiée(s) récupérée(s)`)
 
     ouvert = await ouvertures()
-    console.log(`  ouverts : ${Object.entries(ouvert).filter(([, v]) => v).map(([k]) => k).join(', ') || 'aucun service'}`)
+    console.log(`  ouverts : ${['transport', 'restauration'].filter((k) => ouvert[k]).join(', ') || 'aucun service'}`)
+
+    for (const type of ouvert.types) {
+      parType.set(type, new Set((await toutesLesVillas(`&categorie=${type.cle}`)).map((v) => v.id)))
+    }
 
     const catalogue = await toutesLesOeuvres()
     boutiqueOuverte = catalogue !== null
@@ -1089,6 +1139,15 @@ async function principal() {
   const destinationsEn = villesTriees.map(([ville, liste], i) =>
     jumelleDestination(ville, liste.map((f) => fichesEn[fiches.indexOf(f)]), destinations[i]))
   for (const d of destinations) d.jumelle = enAnglais(d.chemin)
+
+  for (const ville of [...parVille.keys()]) {
+    for (const [type, ids] of parType) {
+      const rangs = villas.flatMap((v, i) => (v.ville === ville && ids.has(v.id) ? [i] : []))
+      if (rangs.length < TYPE_MINIMUM) continue
+      destinations.push(pageType(type, ville, rangs.map((i) => fiches[i]), 'fr'))
+      destinationsEn.push(pageType(type, ville, rangs.map((i) => fichesEn[i]), 'en'))
+    }
+  }
 
   const fixes = PAGES_FIXES
     .filter((p) => !p.siBoutiqueOuverte || boutiqueOuverte)

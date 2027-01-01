@@ -53,4 +53,31 @@ class CategoriesVitrineTest extends TestCase
         $this->assertNotContains('studio', $cles);
         $this->assertContains('auberge', $cles);
     }
+
+    /** Ce nombre ouvre la page « Chambres à louer à Saly » : la liste doit le tenir. */
+    public function test_chaque_ville_compte_ses_types_comme_la_liste_les_montre(): void
+    {
+        foreach (range(1, 3) as $_) {
+            $this->annonce('chambre')->update(['ville' => 'Saly']);
+        }
+        $this->annonce('studio')->update(['ville' => 'Saly']);
+        $this->annonce('studio', publiee: false)->update(['ville' => 'Saly']);
+        $this->annonce('studio')->update(['ville' => 'Thiès']);
+
+        // Deux chambres dans la même annonce : une seule annonce.
+        $saly = Villa::where('ville', 'Saly')->first();
+        $saly->logements()->create([
+            'type' => 'chambre', 'categorie_id' => Categorie::where('cle', 'chambre')->value('id'),
+            'nom' => 'La seconde', 'capacite' => 2, 'disponible' => true,
+        ]);
+
+        $villes = collect($this->getJson('/api/destinations')->assertOk()->json())->keyBy('ville');
+
+        $this->assertSame([['cle' => 'chambre', 'nb' => 3], ['cle' => 'studio', 'nb' => 1]], $villes['Saly']['types']);
+        $this->assertSame([['cle' => 'studio', 'nb' => 1]], $villes['Thiès']['types']);
+
+        foreach ($villes['Saly']['types'] as $type) {
+            $this->assertSame($type['nb'], $this->getJson('/api/villas?ville=Saly&categorie='.$type['cle'])->assertOk()->json('total'));
+        }
+    }
 }

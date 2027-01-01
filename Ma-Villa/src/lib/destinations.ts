@@ -6,7 +6,12 @@ export interface Destination {
   prix_min: number | string | null
   photo: string | null
   photo_tailles?: boolean
+  /** Combien d'annonces de chaque type. Absent tant que l'API n'est pas à jour. */
+  types?: { cle: string; nb: number }[]
 }
+
+/** En dessous, un type n'a pas sa page dans une ville. Jumeau de `prerendu.mjs`. */
+export const TYPE_MINIMUM = 3
 
 let enCours: Promise<Destination[]> | null = null
 

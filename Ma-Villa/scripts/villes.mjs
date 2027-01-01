@@ -48,3 +48,23 @@ export function lieuCourt(quartier, ville) {
     .map((p) => p.texte)
     .join(', ')
 }
+
+/**
+ * Le titre d'une page « type dans une ville » : « Studios meublés à louer à Thiès ».
+ * Jumeau de celui de `src/lib/villes.ts`, comparé par `tests/partages.test.ts`.
+ */
+const MEUBLES = {
+  villa: 'meublées', residence: 'meublées', chambre: 'meublées', studio: 'meublés', appartement: 'meublés',
+}
+
+export function titreDuType(cle, pluriel, ville, langue) {
+  const meuble = MEUBLES[cle]
+  if (langue === 'en') return `${meuble ? `Furnished ${pluriel.toLowerCase()}` : pluriel} to rent in ${ville}`
+  return `${pluriel}${meuble ? ` ${meuble}` : ''} à louer à ${ville}`
+}
+
+/** Les types en anglais, comme `METIER.en.categorie` de `src/i18n/metier.ts`. */
+export const TYPES_EN = {
+  villa: 'Villas', appartement: 'Apartments', residence: 'Residences', studio: 'Studios',
+  chambre: 'Rooms', hotel: 'Hotels', auberge: 'Guesthouses',
+}

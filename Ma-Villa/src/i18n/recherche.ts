@@ -124,6 +124,11 @@ const fr = {
     description: (n: number, ville: string, plancher: string | null) =>
       `${n} hébergement${n > 1 ? 's' : ''} à louer à ${ville}${plancher ? `, à partir de ${plancher}` : ''} — villas, résidences, appartements et chambres, tarifs affichés en FCFA.`,
     descriptionVide: (ville: string) => `Villas, résidences, appartements et chambres à louer à ${ville}, au Sénégal.`,
+    // Jumeau de `pageType` de `scripts/prerendu.mjs`.
+    descriptionType: (titre: string, n: number, plancher: string | null) =>
+      `${titre} : ${n} annonce${n > 1 ? 's' : ''}${plancher ? `, à partir de ${plancher}` : ''}. Photos, tarifs en FCFA et devis gratuit.`,
+    parType: (ville: string) => `Par type d’hébergement à ${ville}`,
+    tousTypes: 'Tous les types',
     // « Hébergements à Dakar » ne contenait aucun mot de la demande : les gens
     // tapent « chambre meublée à louer », « studio meublé thies ». Même mesure
     // qu'ailleurs en novembre 2026 — Dakar faisait 106 impressions pour 2,8 %
@@ -254,6 +259,10 @@ const en: typeof fr = {
     description: (n: number, ville: string, plancher: string | null) =>
       `${n} place${n > 1 ? 's' : ''} to rent in ${ville}${plancher ? `, from ${plancher}` : ''} — villas, residences, apartments and rooms, prices shown in FCFA.`,
     descriptionVide: (ville: string) => `Villas, residences, apartments and rooms to rent in ${ville}, Senegal.`,
+    descriptionType: (titre: string, n: number, plancher: string | null) =>
+      `${titre}: ${n} listing${n > 1 ? 's' : ''}${plancher ? `, from ${plancher}` : ''}. Photos, prices in FCFA and a free quote.`,
+    parType: (ville: string) => `By type of place in ${ville}`,
+    tousTypes: 'All types',
     titre: (ville: string) => `Furnished places to rent in ${ville}`,
     eyebrow: 'Destination',
     aucune: (ville: string) => `No listing in ${ville} for now.`,
