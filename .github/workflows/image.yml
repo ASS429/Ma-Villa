@@ -109,7 +109,7 @@ jobs:
           curl -fsS "$API/api/villas/$villa" > villa.json
           jq -c 'first((.data // .).logements[] | .id as $l | .tarifs[] | select(.type_tarif == "nuitee")
             | {logement_id: $l, tarif_id: .id, nb_personnes: 1, client_nom: "Essai", telephone: "77 000 00 00"})
-            + {date_debut: (now + 40*86400 | strftime("%Y-%m-%d")), date_fin: (now + 50*86400 | strftime("%Y-%m-%d"))}' villa.json > demande.json
+            + {date_debut: (now + 40*86400 | strftime("%Y-%m-%d")), date_fin: (now + 75*86400 | strftime("%Y-%m-%d"))}' villa.json > demande.json
           curl -sS --fail-with-body -H 'Accept: application/json' -H 'Content-Type: application/json' \
             -d @demande.json "$API/api/devis" > devis.json || { cat devis.json; exit 1; }
           pdf=$(jq -r .pdf devis.json)
