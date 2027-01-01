@@ -107,3 +107,46 @@ jobs:
       - run: npm run verifier:site
       - name: Alertes de sécurité des paquets servis
         run: npm audit --omit=dev --audit-level=high
+
+  parcours:
+    name: Parcours au navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Ma-Villa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Ma-Villa/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, gmp, pdo_sqlite, bcmath, exif, mbstring, sodium
+          coverage: none
+          tools: composer:v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: backend
+      - run: npm ci
+      # Hors de package.json : voir playwright.config.mjs.
+      - run: npm install --no-save --no-package-lock @playwright/test@1.66.0 @axe-core/playwright@4
+      - run: npx playwright install --with-deps chromium
+      - run: npx vite build
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parcours
+          path: |
+            Ma-Villa/e2e/.captures
+            Ma-Villa/e2e/.resultats
+          include-hidden-files: true
+          retention-days: 14
