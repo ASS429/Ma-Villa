@@ -52,7 +52,7 @@ jobs:
           extensions: gd, gmp, pdo_pgsql, pdo_sqlite, bcmath, exif, mbstring, sodium
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('backend/composer.lock') }}
@@ -128,7 +128,7 @@ jobs:
           extensions: gd, gmp, pdo_sqlite, bcmath, exif, mbstring, sodium
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('backend/composer.lock') }}
