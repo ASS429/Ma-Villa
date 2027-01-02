@@ -2056,7 +2056,7 @@ html.video-mode[data-theme="dark"] {
     cursor: pointer;
   }
   .recherche-compacte.sur-hero {
-    background: rgba(255, 255, 255, 0.94);
+    background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
     border-color: rgba(255, 255, 255, 0.5);
   }
   .recherche-compacte:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
