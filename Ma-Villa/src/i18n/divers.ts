@@ -15,6 +15,11 @@ const fr = {
     ajouter: 'Ajouter',
     refuser: 'Ne pas installer',
   },
+  voeu: {
+    titre: (prenom?: string) => `Bonne année 2027${prenom ? `, ${prenom}` : ''}\u00a0!`,
+    texte: 'Toute l’équipe PasseTemps vous souhaite de beaux séjours.',
+    fermer: 'Fermer le message de bonne année',
+  },
   version: { texte: 'Une version plus récente de PasseTemps est disponible.', recharger: 'Recharger' },
   legal: {
     miseAJour: 'Dernière mise à jour :',
@@ -35,6 +40,11 @@ const en: typeof fr = {
     horsLigne: 'Your bookings available offline.',
     ajouter: 'Add',
     refuser: 'Do not install',
+  },
+  voeu: {
+    titre: (prenom?: string) => `Happy New Year 2027${prenom ? `, ${prenom}` : ''}!`,
+    texte: 'The whole PasseTemps team wishes you wonderful stays.',
+    fermer: 'Close the New Year message',
   },
   version: { texte: 'A newer version of PasseTemps is available.', recharger: 'Reload' },
   legal: {

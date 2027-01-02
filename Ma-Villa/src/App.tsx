@@ -30,6 +30,7 @@ import NavigationBasse from './components/app/NavigationBasse'
 import ContactFlottant from './components/app/ContactFlottant'
 import Effets, { MotsQuiSallument, TitreBascule } from './components/Effets'
 import InvitationInstallation from './components/app/InvitationInstallation'
+import VoeuNouvelAn from './components/app/VoeuNouvelAn'
 import NouvelleVersion from './components/NouvelleVersion'
 import { ButtonLink } from './components/ui/Button'
 import Seo from './components/Seo'
@@ -634,6 +635,7 @@ export default function App() {
       {/* Proposée seulement après quelques écrans, et jamais deux fois après
           un refus : le navigateur ne redonne pas de seconde chance. */}
       <InvitationInstallation />
+      <VoeuNouvelAn />
       <RenouvellementNotifications />
       <EcransSuivants />
     </>

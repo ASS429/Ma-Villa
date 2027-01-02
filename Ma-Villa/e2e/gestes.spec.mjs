@@ -26,3 +26,19 @@ test('demander un devis depuis une annonce', async ({ page }, info) => {
   const pdf = await page.request.get(await page.locator('.devis-pret a').getAttribute('href'))
   expect(pdf.headers()['content-type']).toContain('application/pdf')
 })
+
+// À retirer avec le vœu, après le 15 janvier 2027 (src/lib/voeu.ts).
+test('la bonne année : une fois, jamais devant une commande', async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-05T10:00:00Z')
+  const voeu = page.locator('.voeu')
+  await page.goto('/boutique/1/commander')
+  await expect(page.locator('h1:visible').first()).toBeVisible()
+  await expect(voeu).toHaveCount(0)
+  await page.goto('/hebergements')
+  await expect(voeu).toContainText('Bonne année 2027')
+  await voeu.getByRole('button').click()
+  await expect(voeu).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.locator('h1:visible').first()).toBeVisible()
+  await expect(voeu).toHaveCount(0)
+})

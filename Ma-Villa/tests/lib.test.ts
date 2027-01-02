@@ -9,6 +9,7 @@ import { versPage } from '../src/lib/page'
 import { ajouterAuPanier } from '../src/lib/panier'
 import { petitesTailles } from '../src/lib/photo'
 import { lireProvenance } from '../src/lib/provenance'
+import { retenirVoeu, voeuAFaire } from '../src/lib/voeu'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
@@ -103,4 +104,19 @@ test('le panier s’arrête à ce que le stock permet', () => {
   ajouterAuPanier(1, 'M', 2, 3)
   ajouterAuPanier(1, 'L', 1, 3)
   expect(JSON.parse(garde.get('panier')!)).toEqual([{ id: 1, taille: 'M', quantite: 3 }, { id: 1, taille: 'L', quantite: 1 }])
+})
+
+test('la bonne année se souhaite une fois, et plus après le 15 janvier', () => {
+  const garde = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (c: string) => garde.get(c) ?? null, setItem: (c: string, v: string) => garde.set(c, v) })
+  vi.useFakeTimers({ now: new Date('2027-01-15T23:59:00Z') })
+  expect(voeuAFaire()).toBe(true)
+  retenirVoeu()
+  expect(voeuAFaire()).toBe(false)
+  garde.clear()
+  vi.setSystemTime(new Date('2027-01-16T00:00:00Z'))
+  expect(voeuAFaire()).toBe(false)
+  vi.stubGlobal('localStorage', { getItem: () => { throw new Error('refusé') } })
+  vi.setSystemTime(new Date('2027-01-02T12:00:00Z'))
+  expect(voeuAFaire()).toBe(false)
 })

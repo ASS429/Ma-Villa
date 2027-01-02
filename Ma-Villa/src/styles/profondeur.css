@@ -364,6 +364,101 @@
 .invite-install-fermer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ════════════════════════════════════════════════════════════════
+   8 bis. VŒU DU NOUVEL AN 2027 — à retirer après le 15 janvier
+
+   Sous l'en-tête et non en bas : le bas porte déjà la navigation, la barre de
+   fiche, le contact et la recherche de l'accueil. Trois couches composées, la
+   carte et deux gerbes d'étincelles (`::before`, `::after`).
+   ════════════════════════════════════════════════════════════════ */
+
+.voeu {
+  --voeu-cache: 0;
+  --voeu-pas: -16px;
+  position: fixed;
+  z-index: 50;
+  top: calc(var(--safe-t) + 110px);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(400px, calc(100vw - 24px));
+  padding: 10px 6px 10px 16px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-flottant);
+  animation: voeu-passe 9s var(--ease-out) 600ms both;
+}
+.voeu-icone { flex: none; color: var(--gold); }
+.voeu-texte { flex: 1; min-width: 0; }
+.voeu-titre { margin: 0; font: var(--t-body); font-weight: 600; color: var(--text-1); overflow-wrap: anywhere; }
+.voeu-detail { margin: 2px 0 0; font: var(--t-body-sm); color: var(--text-2); }
+.voeu-fermer {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.voeu-fermer:hover { background: var(--bg-elevated); color: var(--text-1); }
+.voeu-fermer:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Lire ou atteindre la croix suspend le départ. */
+@media (hover: hover) { .voeu:hover { animation-play-state: paused; } }
+.voeu:focus-within { animation-play-state: paused; }
+
+/* Mouvement réduit : la carte est là, entière, puis s'en va. Rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+  .voeu { --voeu-cache: 1; --voeu-pas: 0px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voeu::before,
+  .voeu::after {
+    content: '';
+    position: absolute;
+    z-index: -1; /* sur le fond de la carte, sous son texte */
+    top: -80px;
+    width: 160px;
+    height: 160px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 5%, var(--gold-soft) 4px, transparent 5px),
+      radial-gradient(circle at 82% 18%, var(--accent) 3px, transparent 4px),
+      radial-gradient(circle at 95% 50%, var(--gold-soft) 4px, transparent 5px),
+      radial-gradient(circle at 82% 82%, var(--accent) 3px, transparent 4px),
+      radial-gradient(circle at 50% 95%, var(--gold-soft) 4px, transparent 5px),
+      radial-gradient(circle at 18% 82%, var(--accent) 3px, transparent 4px),
+      radial-gradient(circle at 5% 50%, var(--gold-soft) 4px, transparent 5px),
+      radial-gradient(circle at 18% 18%, var(--accent) 3px, transparent 4px),
+      radial-gradient(circle at 62% 23%, var(--gold-soft) 2px, transparent 3px),
+      radial-gradient(circle at 77% 62%, var(--gold-soft) 2px, transparent 3px),
+      radial-gradient(circle at 38% 77%, var(--gold-soft) 2px, transparent 3px),
+      radial-gradient(circle at 23% 38%, var(--gold-soft) 2px, transparent 3px);
+    animation: voeu-gerbe 1s var(--ease-out) 900ms 3 both;
+  }
+  .voeu::before { left: -36px; }
+  .voeu::after { right: -36px; animation-delay: 1300ms; }
+}
+
+@keyframes voeu-passe {
+  from, to { opacity: var(--voeu-cache); translate: 0 var(--voeu-pas); }
+  6%, 95%  { opacity: 1; translate: 0 0; }
+}
+@keyframes voeu-gerbe {
+  from { opacity: 0; transform: scale(.1); }
+  15%, 55% { opacity: 1; }
+  to   { opacity: 0; transform: scale(1) rotate(20deg); }
+}
+
+/* ════════════════════════════════════════════════════════════════
    9. RÉGLAGE DES NOTIFICATIONS
    ════════════════════════════════════════════════════════════════ */
 
